@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { getImageUrl } from '@/utils/backend';
+import { getImageUrl } from '../../../utils/backend';
 
 interface RdvWorkshop {
   id: string;

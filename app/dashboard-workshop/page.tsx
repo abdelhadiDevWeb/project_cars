@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { useUser } from "@/contexts/UserContext";
+import { useUser } from "../../contexts/UserContext";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { getImageUrl } from "@/utils/backend";
-import { useT } from "@/utils/i18n";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { getImageUrl } from "../../utils/backend";
+import { useT } from "../../utils/i18n";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 interface Stats {
   pendingAppointments: number;

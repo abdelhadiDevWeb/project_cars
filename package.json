@@ -5,8 +5,12 @@
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--max-old-space-size=8192 node ./node_modules/next/dist/bin/next dev --turbo",
     "dev:webpack": "cross-env NODE_OPTIONS=--max-old-space-size=8192 node ./node_modules/next/dist/bin/next dev --webpack",
+    "prebuild": "node scripts/check-i18n-duplicates.js",
     "build": "cross-env NODE_OPTIONS=--max-old-space-size=8192 node ./node_modules/next/dist/bin/next build --webpack",
+    "build:cpanel": "npm run build && npm run prepare:cpanel",
+    "prepare:cpanel": "node scripts/prepare-cpanel-standalone.js",
     "start": "next start",
+    "start:cpanel": "node .next/standalone/server.js",
     "lint": "eslint"
   },
   "dependencies": {

@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import LanguageSwitcher from '@/components/LanguageSwitcher';
+import LanguageSwitcher from './LanguageSwitcher';
 
 export default function GlobalLanguageSwitcher() {
   const pathname = usePathname();

@@ -3,12 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
-import { getImageUrl } from "@/utils/backend";
-import ChatModal from "@/components/ChatModal";
-import { useUser } from "@/contexts/UserContext";
-import { useLanguage } from "@/contexts/LanguageContext";
-import { useT } from "@/utils/i18n";
+import { useState, useEffect, Suspense } from "react";
+import { getImageUrl } from "../../../utils/backend";
+import ChatModal from "../../../components/ChatModal";
+import CarSponsorPanel from "../../../components/CarSponsorPanel";
+import { useUser } from "../../../contexts/UserContext";
+import { useLanguage } from "../../../contexts/LanguageContext";
+import { useT } from "../../../utils/i18n";
 import QRCode from "react-qr-code";
 
 interface Car {
@@ -821,6 +822,12 @@ export default function CarDetailsPage() {
                     </div>
                   </div>
                 </div>
+              )}
+
+              {isOwner && car.status === 'actif' && (
+                <Suspense fallback={<div className="h-24 animate-pulse bg-purple-50 rounded-2xl" />}>
+                  <CarSponsorPanel carId={car._id} carLabel={carName} />
+                </Suspense>
               )}
 
               {owner && !isOwner && (

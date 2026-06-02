@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { getImageUrl } from '@/utils/backend';
+import { getImageUrl } from '../../../utils/backend';
 
 interface Admin {
   id: string;

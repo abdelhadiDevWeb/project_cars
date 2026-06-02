@@ -2,10 +2,10 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
-import { useUser } from '@/contexts/UserContext';
-import { useLanguage } from '@/contexts/LanguageContext';
-import { useT } from '@/utils/i18n';
-import { getBackendUrl } from '@/utils/backend';
+import { useUser } from '../contexts/UserContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import { useT } from '../utils/i18n';
+import { getBackendUrl } from '../utils/backend';
 
 interface Message {
   id: string;

@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
-import { useUser } from "@/contexts/UserContext";
+import { useUser } from "../../../contexts/UserContext";
 import { useRouter } from "next/navigation";
-import { getImageUrl } from "@/utils/backend";
-import { useT } from "@/utils/i18n";
+import { getImageUrl } from "../../../utils/backend";
+import { useT } from "../../../utils/i18n";
 import WorkshopLocationPicker, {
   type WorkshopLocationValue,
-} from "@/components/WorkshopLocationPicker";
+} from "../../../components/WorkshopLocationPicker";
 
 const mapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 

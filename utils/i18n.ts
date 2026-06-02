@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useLanguage, type AppLanguage } from '@/contexts/LanguageContext';
+import { useLanguage, type AppLanguage } from '../contexts/LanguageContext';
 
 type Dictionary = Record<AppLanguage, Record<string, string>>;
 
@@ -522,8 +522,6 @@ const DICT: Dictionary = {
     'Créneaux disponibles ({n}) - Cliquez pour sélectionner :':
       'Créneaux disponibles ({n}) - Cliquez pour sélectionner :',
     'Créneaux non disponibles ({n}) :': 'Créneaux non disponibles ({n}) :',
-    'Création...': 'Création...',
-    'Confirmer': 'Confirmer',
     'Image de vérification {n}': 'Image de vérification {n}',
     'Voir le rapport PDF': 'Voir le rapport PDF',
     'Notifications par email': 'Notifications par email',
@@ -582,7 +580,6 @@ const DICT: Dictionary = {
     'En attente': 'En attente',
     'Actif': 'Actif',
     'Vendu': 'Vendu',
-    'Prix': 'Prix',
     'Couleur': 'Couleur',
     'Nombre de portes': 'Nombre de portes',
     'Boîte de vitesses': 'Boîte de vitesses',
@@ -1363,8 +1360,6 @@ const DICT: Dictionary = {
     'Créneaux disponibles ({n}) - Cliquez pour sélectionner :':
       'Available slots ({n}) - Click to select:',
     'Créneaux non disponibles ({n}) :': 'Unavailable slots ({n}):',
-    'Création...': 'Creating...',
-    'Confirmer': 'Confirm',
     'Image de vérification {n}': 'Verification image {n}',
     },
     {
@@ -1422,7 +1417,6 @@ const DICT: Dictionary = {
     'En attente': 'Pending',
     'Actif': 'Active',
     'Vendu': 'Sold',
-    'Prix': 'Price',
     'Couleur': 'Color',
     'Nombre de portes': 'Number of doors',
     'Boîte de vitesses': 'Gearbox',

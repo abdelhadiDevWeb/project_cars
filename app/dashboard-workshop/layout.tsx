@@ -4,11 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useUser } from "@/contexts/UserContext";
-import { getImageUrl, getBackendUrl } from "@/utils/backend";
+import { useUser } from "../../contexts/UserContext";
+import { getImageUrl, getBackendUrl } from "../../utils/backend";
 import { io, Socket } from 'socket.io-client';
-import { useT } from "@/utils/i18n";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useT } from "../../utils/i18n";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 export default function WorkshopDashboardLayout({
   children,

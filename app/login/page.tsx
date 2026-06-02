@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useUser } from "@/contexts/UserContext";
-import { useT } from "@/utils/i18n";
+import { useUser } from "../../contexts/UserContext";
+import { useT } from "../../utils/i18n";
 
 export default function LoginPage() {
   const router = useRouter();

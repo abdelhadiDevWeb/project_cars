@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useT } from "@/utils/i18n";
+import { useT } from "../../../utils/i18n";
 
 interface CarVerification {
   ok: boolean;

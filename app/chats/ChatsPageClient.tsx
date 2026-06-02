@@ -4,12 +4,12 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useUser } from '@/contexts/UserContext';
-import { useLanguage } from '@/contexts/LanguageContext';
-import { getImageUrl, getBackendUrl } from '@/utils/backend';
-import { useT } from '@/utils/i18n';
+import { useUser } from '../../contexts/UserContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { getImageUrl, getBackendUrl } from '../../utils/backend';
+import { useT } from '../../utils/i18n';
 import { io, Socket } from 'socket.io-client';
-import ChatModal from '@/components/ChatModal';
+import ChatModal from '../../components/ChatModal';
 
 interface Chat {
   id: string;

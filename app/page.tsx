@@ -4,12 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { useUser } from "@/contexts/UserContext";
-import { getImageUrl, getBackendUrl } from "@/utils/backend";
-import ChatModal from "@/components/ChatModal";
+import { useUser } from "../contexts/UserContext";
+import { getImageUrl, getBackendUrl } from "../utils/backend";
+import ChatModal from "../components/ChatModal";
 import { io, Socket } from 'socket.io-client';
-import logo from "@/images/logo.png";
-import { useT } from "@/utils/i18n";
+import logo from "../images/logo.png";
+import { useT } from "../utils/i18n";
 
 interface Car {
   _id: string;

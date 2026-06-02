@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
-import { UserProvider } from "@/contexts/UserContext";
-import { LanguageProvider } from "@/contexts/LanguageContext";
-import GlobalLanguageSwitcher from "@/components/GlobalLanguageSwitcher";
+import { UserProvider } from "../contexts/UserContext";
+import { LanguageProvider } from "../contexts/LanguageContext";
+import GlobalLanguageSwitcher from "../components/GlobalLanguageSwitcher";
 
 const inter = Inter({
   variable: "--font-inter",

@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
-import { useUser } from "@/contexts/UserContext";
+import { useUser } from "../../../contexts/UserContext";
 import { useRouter } from "next/navigation";
-import { getImageUrl } from "@/utils/backend";
-import { useT } from "@/utils/i18n";
+import { getImageUrl } from "../../../utils/backend";
+import { useT } from "../../../utils/i18n";
 
 export default function ProfilePage() {
   const router = useRouter();

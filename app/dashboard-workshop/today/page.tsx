@@ -1,12 +1,12 @@
 'use client';
 
 import { useState, useEffect } from "react";
-import { useUser } from "@/contexts/UserContext";
+import { useUser } from "../../../contexts/UserContext";
 import Image from "next/image";
-import { getImageUrl } from "@/utils/backend";
+import { getImageUrl } from "../../../utils/backend";
 import QRCode from "react-qr-code";
-import { useT } from "@/utils/i18n";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useT } from "../../../utils/i18n";
+import { useLanguage } from "../../../contexts/LanguageContext";
 
 interface Appointment {
   _id: string;

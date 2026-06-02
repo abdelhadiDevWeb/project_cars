@@ -22,6 +22,24 @@ export function haversineKm(
  * Strips diacritics, lowercases, collapses whitespace.
  * Returns `null` for empty/null inputs so callers can short-circuit.
  */
+export function formatDistanceKm(km: number | null): string | null {
+  if (km == null) return null;
+  if (km < 1) return `${Math.round(km * 1000)} m`;
+  return `${km.toFixed(1)} km`;
+}
+
+export function distanceKmToWorkshop(
+  userLat: number | null | undefined,
+  userLng: number | null | undefined,
+  workshop: { locationLat?: number | null; locationLng?: number | null } | null | undefined,
+): number | null {
+  if (userLat == null || userLng == null || !workshop) return null;
+  const wlat = workshop.locationLat;
+  const wlng = workshop.locationLng;
+  if (typeof wlat !== "number" || typeof wlng !== "number") return null;
+  return haversineKm(userLat, userLng, wlat, wlng);
+}
+
 export function normalizeRegion(region: string | null | undefined): string | null {
   if (!region) return null;
   return region

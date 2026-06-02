@@ -11,7 +11,7 @@ import {
   type WorkshopLocationAddressDetails,
   type WorkshopLocationPickerProps,
 } from './workshopLocationShared';
-import { acquireBestGeolocation } from '@/utils/acquireGeolocation';
+import { acquireBestGeolocation } from '../utils/acquireGeolocation';
 
 function parseNominatimAddress(addr: Record<string, string> | undefined): WorkshopLocationAddressDetails | null {
   if (!addr || typeof addr !== 'object') return null;

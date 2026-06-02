@@ -4,11 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { getImageUrl, getBackendUrl } from "@/utils/backend";
+import { getImageUrl, getBackendUrl } from "../../utils/backend";
 import { io, type Socket } from "socket.io-client";
-import { useUser } from "@/contexts/UserContext";
-import { useT } from "@/utils/i18n";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useUser } from "../../contexts/UserContext";
+import { useT } from "../../utils/i18n";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 export default function AdminDashboardLayout({
   children,

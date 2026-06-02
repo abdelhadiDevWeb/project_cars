@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { useT } from "@/utils/i18n";
+import { useT } from "../../utils/i18n";
 import WorkshopLocationPicker, {
   type WorkshopLocationValue,
-} from "@/components/WorkshopLocationPicker";
+} from "../../components/WorkshopLocationPicker";
 
 const mapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 

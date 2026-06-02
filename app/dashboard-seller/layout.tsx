@@ -3,13 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
-import { acquireBestGeolocation } from "@/utils/acquireGeolocation";
+import { acquireBestGeolocation } from "../../utils/acquireGeolocation";
 import { usePathname, useRouter } from "next/navigation";
-import { useUser } from "@/contexts/UserContext";
-import { getBackendUrl, getImageUrl } from "@/utils/backend";
+import { useUser } from "../../contexts/UserContext";
+import { getBackendUrl, getImageUrl } from "../../utils/backend";
 import { io, Socket } from 'socket.io-client';
-import { useT } from "@/utils/i18n";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useT } from "../../utils/i18n";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 export default function SellerDashboardLayout({
   children,

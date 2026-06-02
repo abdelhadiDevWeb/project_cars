@@ -1,15 +1,15 @@
 'use client';
 
 import { useState, useEffect, useMemo } from "react";
-import { useUser } from "@/contexts/UserContext";
-import { haversineKm, normalizeRegion } from "@/utils/geoDistance";
+import { useUser } from "../../../contexts/UserContext";
+import { distanceKmToWorkshop, formatDistanceKm, haversineKm, normalizeRegion } from "../../../utils/geoDistance";
 import SellerWorkshopBookCard from "./SellerWorkshopBookCard";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { getImageUrl } from "@/utils/backend";
+import { getImageUrl } from "../../../utils/backend";
 import { io, Socket } from 'socket.io-client';
-import { getBackendUrl } from '@/utils/backend';
-import { useT } from "@/utils/i18n";
+import { getBackendUrl } from '../../../utils/backend';
+import { useT } from "../../../utils/i18n";
 
 interface Workshop {
   _id: string;
@@ -150,12 +150,21 @@ export default function AppointmentsPage() {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [addressFiltered, nearestSorted, acceptedWorkshops]);
 
-  const workshopDistanceKm = (w: Workshop): number | null => {
-    if (user?.locationLat == null || user?.locationLng == null) return null;
-    const wlat = w.locationLat;
-    const wlng = w.locationLng;
-    if (typeof wlat !== "number" || typeof wlng !== "number") return null;
-    return haversineKm(user.locationLat, user.locationLng, wlat, wlng);
+  const workshopDistanceKm = (w: Workshop): number | null =>
+    distanceKmToWorkshop(user?.locationLat, user?.locationLng, w);
+
+  const appointmentWorkshopDistanceKm = (workshop: {
+    _id?: string;
+    id?: string;
+    locationLat?: number | null;
+    locationLng?: number | null;
+  } | null | undefined): number | null => {
+    if (!workshop) return null;
+    const direct = distanceKmToWorkshop(user?.locationLat, user?.locationLng, workshop);
+    if (direct != null) return direct;
+    const wid = String(workshop._id || workshop.id || "");
+    const fromList = workshops.find((w) => String(w._id || w.id) === wid);
+    return distanceKmToWorkshop(user?.locationLat, user?.locationLng, fromList);
   };
 
   // Check URL parameter for tab
@@ -960,6 +969,11 @@ export default function AppointmentsPage() {
             <div className="mb-4 p-4 bg-gray-50 rounded-lg">
               <p className="text-sm text-gray-600 mb-1">{t('Atelier')}</p>
               <p className="font-semibold text-gray-900">{selectedWorkshop.name}</p>
+              {formatDistanceKm(workshopDistanceKm(selectedWorkshop)) && (
+                <p className="text-xs font-semibold text-teal-700 mt-1">
+                  {formatDistanceKm(workshopDistanceKm(selectedWorkshop))}
+                </p>
+              )}
             </div>
 
             <div className="space-y-4">
@@ -1351,6 +1365,16 @@ export default function AppointmentsPage() {
                               {appointment.id_workshop?.name || t('Atelier')}
                         </span>
                           </div>
+                          {formatDistanceKm(appointmentWorkshopDistanceKm(appointment.id_workshop)) && (
+                            <div className="flex items-center gap-2">
+                              <svg className="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                              </svg>
+                              <span className="text-teal-700 font-semibold">
+                                {formatDistanceKm(appointmentWorkshopDistanceKm(appointment.id_workshop))}
+                              </span>
+                            </div>
+                          )}
                           <div className="flex items-center gap-2">
                             <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />

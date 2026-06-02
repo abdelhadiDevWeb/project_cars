@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import WorkshopLocationDetailsPanel from './WorkshopLocationDetailsPanel';
-import { acquireBestGeolocation } from '@/utils/acquireGeolocation';
+import { acquireBestGeolocation } from '../utils/acquireGeolocation';
 import {
   DEFAULT_CENTER,
   GOOGLE_CLOUD_BILLING_URL,

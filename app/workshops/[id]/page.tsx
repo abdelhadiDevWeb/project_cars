@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { useUser } from "@/contexts/UserContext";
-import { useLanguage } from "@/contexts/LanguageContext";
-import { useT } from "@/utils/i18n";
+import { useUser } from "../../../contexts/UserContext";
+import { useLanguage } from "../../../contexts/LanguageContext";
+import { useT } from "../../../utils/i18n";
 
 interface Workshop {
   _id: string;

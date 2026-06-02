@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect } from "react";
-import { useUser } from "@/contexts/UserContext";
-import { useT } from "@/utils/i18n";
+import { useUser } from "../../../contexts/UserContext";
+import { useT } from "../../../utils/i18n";
 import dynamic from "next/dynamic";
 
 interface Stats {

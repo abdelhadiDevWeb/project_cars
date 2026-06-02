@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { getImageUrl } from "@/utils/backend";
+import { getImageUrl } from "../../../utils/backend";
 import QRCode from "react-qr-code";
-import { useT } from "@/utils/i18n";
+import { useT } from "../../../utils/i18n";
 import SponsorSection from "./SponsorSection";
 
 interface Car {

@@ -2,10 +2,10 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { useUser } from '@/contexts/UserContext';
+import { useUser } from '../../../contexts/UserContext';
 import { io, Socket } from 'socket.io-client';
-import { useT } from '@/utils/i18n';
-import { getBackendUrl } from '@/utils/backend';
+import { useT } from '../../../utils/i18n';
+import { getBackendUrl } from '../../../utils/backend';
 
 interface Chat {
   id: string;

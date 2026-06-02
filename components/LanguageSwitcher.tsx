@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useLanguage, type AppLanguage } from '@/contexts/LanguageContext';
+import { useLanguage, type AppLanguage } from '../contexts/LanguageContext';
 
 const LANG_LABELS: Record<AppLanguage, string> = {
   fr: 'FR',

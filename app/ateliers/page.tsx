@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { getImageUrl } from "@/utils/backend";
-import { useT } from "@/utils/i18n";
+import { getImageUrl } from "../../utils/backend";
+import { useT } from "../../utils/i18n";
 
 interface Workshop {
   _id: string;

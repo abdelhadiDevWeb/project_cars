@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useT } from "@/utils/i18n";
+import { useT } from "../../../utils/i18n";
 
 export default function AddCarPage() {
   const router = useRouter();

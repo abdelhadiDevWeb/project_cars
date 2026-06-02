@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useT } from "@/utils/i18n";
+import { useT } from "../../utils/i18n";
 
 type Step = "email" | "code" | "password" | "done";
 

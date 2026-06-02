@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useT } from "@/utils/i18n";
+import { useT } from "../../utils/i18n";
 
 interface FAQItem {
   question: string;

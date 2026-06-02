@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useEffect } from "react";
-import { useUser } from "@/contexts/UserContext";
-import { useT } from "@/utils/i18n";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useUser } from "../../../contexts/UserContext";
+import { useT } from "../../../utils/i18n";
+import { useLanguage } from "../../../contexts/LanguageContext";
 
 interface Facture {
   _id: string;
