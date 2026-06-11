@@ -5,6 +5,14 @@ import { fileURLToPath } from "node:url";
 /** Directory containing this config (`client/`) — absolute path required by Turbopack. */
 const clientDir = path.dirname(fileURLToPath(import.meta.url));
 
+function normalizeBackendUrl(url: string): string {
+  const trimmed = url.endsWith("/") ? url.slice(0, -1) : url;
+  if (/^https:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(trimmed)) {
+    return trimmed.replace(/^https:/i, "http:");
+  }
+  return trimmed;
+}
+
 const nextConfig: NextConfig = {
   /** cPanel Node.js: deploy `.next/standalone` + run `npm run start:cpanel` (see DEPLOY_CPANEL.md). */
   output: "standalone",
@@ -29,17 +37,16 @@ const nextConfig: NextConfig = {
     return config;
   },
   images: {
-    remotePatterns: [
+     remotePatterns: [
+    {
+      protocol: 'https',
+      hostname: 'api.carsure.dz',
+      pathname: '/uploads/**',
+    },
       {
         protocol: 'http',
         hostname: 'localhost',
         port: '7000',
-        pathname: '/uploads/**',
-      },
-      {
-        protocol: 'http',
-        hostname: 'localhost',
-        port: '8001',
         pathname: '/uploads/**',
       },
       {
@@ -53,11 +60,11 @@ const nextConfig: NextConfig = {
     // Proxy Next.js /api/* to Bun backend.
     // Keep default aligned with server_bun PORT (7000) and utils/backend.ts.
     // Override with BACKEND_URL or NEXT_PUBLIC_BACKEND_URL when needed.
-    const rawBackend =
+    const backend = normalizeBackendUrl(
       process.env.BACKEND_URL ||
       process.env.NEXT_PUBLIC_BACKEND_URL ||
-      "http://localhost:7000";
-    const backend = rawBackend.endsWith("/") ? rawBackend.slice(0, -1) : rawBackend;
+      "http://localhost:7000"
+    );
     return [
       {
         source: "/api/:path*",

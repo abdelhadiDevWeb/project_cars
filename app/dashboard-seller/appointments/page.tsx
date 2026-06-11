@@ -153,6 +153,18 @@ export default function AppointmentsPage() {
   const workshopDistanceKm = (w: Workshop): number | null =>
     distanceKmToWorkshop(user?.locationLat, user?.locationLng, w);
 
+  /** Hide time slots that are already past when the selected date is today. */
+  const filterPastTimeSlotsForToday = (date: string, times: string[]): string[] => {
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    if (date !== todayStr) return times;
+    const nowMinutes = today.getHours() * 60 + today.getMinutes();
+    return times.filter((time) => {
+      const [h, m] = time.split(":").map(Number);
+      return h * 60 + m > nowMinutes;
+    });
+  };
+
   const appointmentWorkshopDistanceKm = (workshop: {
     _id?: string;
     id?: string;
@@ -486,8 +498,13 @@ export default function AppointmentsPage() {
         if (res.ok) {
           const data = await res.json();
           if (data.ok) {
-            setAvailableTimes(data.availableTimes || []);
+            const times = filterPastTimeSlotsForToday(
+              appointmentDate,
+              data.availableTimes || [],
+            );
+            setAvailableTimes(times);
             setUnavailableTimes(data.unavailableTimes || []);
+            setAppointmentTime((prev) => (prev && times.includes(prev) ? prev : ""));
           }
         }
 
@@ -619,10 +636,10 @@ export default function AppointmentsPage() {
     }
   };
 
-  // Get minimum date (today)
+  // Get minimum date (today, local calendar)
   const getMinDate = () => {
     const today = new Date();
-    return today.toISOString().split('T')[0];
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   };
 
   if (userLoading) {

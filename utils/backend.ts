@@ -1,22 +1,32 @@
+const DEFAULT_BACKEND_URL = "http://localhost:7000";
+
+/** Local Bun server is HTTP; https://localhost in .env breaks dev proxy and Socket.IO. */
+function normalizeBackendUrl(url: string): string {
+  const trimmed = url.replace(/\/$/, "");
+  if (/^https:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(trimmed)) {
+    return trimmed.replace(/^https:/i, "http:");
+  }
+  return trimmed;
+}
+
 /**
  * Get the backend URL from environment variables
  * Falls back to default if not set
- * 
+ *
  * Note: For client-side access, use NEXT_PUBLIC_BACKEND_URL in .env.local
  */
 export function getBackendUrl(): string {
   // In Next.js, environment variables prefixed with NEXT_PUBLIC_ are available on the client
   if (typeof window !== 'undefined') {
     const backendUrl =
-      process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:7000";
-    return backendUrl.replace(/\/$/, "");
+      process.env.NEXT_PUBLIC_BACKEND_URL || DEFAULT_BACKEND_URL;
+    return normalizeBackendUrl(backendUrl);
   }
   const backendUrl =
     process.env.BACKEND_URL ||
     process.env.NEXT_PUBLIC_BACKEND_URL ||
-    "http://localhost:7000";
-  // Remove trailing slash if present
-  return backendUrl.replace(/\/$/, '');
+    DEFAULT_BACKEND_URL;
+  return normalizeBackendUrl(backendUrl);
 }
 
 /**
