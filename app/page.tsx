@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../utils/api";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
@@ -10,6 +11,8 @@ import ChatModal from "../components/ChatModal";
 import { io, Socket } from 'socket.io-client';
 import logo from "../images/logo.png";
 import { useT } from "../utils/i18n";
+import { isPublicCarSponsorActive } from "../utils/sponsorPayment";
+import { handleIncomingMessageNotification } from "../utils/chatNotifications";
 
 interface Car {
   _id: string;
@@ -114,13 +117,43 @@ export default function Home() {
   const [messageNotifications, setMessageNotifications] = useState<any[]>([]);
   const [userImages, setUserImages] = useState<Record<string, string>>({}); // Store user images by user ID
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [showMobileNav, setShowMobileNav] = useState(false);
   const [currentUserImage, setCurrentUserImage] = useState<string | null>(null);
   const heroRef = useScrollReveal(true); // Hero section should be visible immediately
   const statsRef = useRef<HTMLDivElement>(null);
 
+  const [sponsorNow, setSponsorNow] = useState(Date.now());
+
+  useEffect(() => {
+    const interval = setInterval(() => setSponsorNow(Date.now()), 60_000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    if (showMobileNav || showAdvancedFilters) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [showMobileNav, showAdvancedFilters]);
+
+  const closeMobileNav = () => setShowMobileNav(false);
+  const openMobileNav = () => {
+    setShowUserMenu(false);
+    setShowMobileNav(true);
+  };
+
   const sponsoredCars = useMemo(
-    () => cars.filter((c) => c.status === 'actif' && c.sponsor),
-    [cars]
+    () =>
+      cars.filter(
+        (c) =>
+          c.status === 'actif' &&
+          isPublicCarSponsorActive(c.sponsor, sponsorNow)
+      ),
+    [cars, sponsorNow]
   );
   const sponsorScrollRef = useRef<HTMLDivElement>(null);
 
@@ -209,11 +242,11 @@ export default function Home() {
       
       const queryString = params.toString();
       const url = `/api/car/active${queryString ? `?${queryString}` : ''}`;
-      const res = await fetch(url);
+      const res = await fetch(getApiUrl(url));
       
       if (res.ok) {
-        const data = await res.json();
-        if (data.ok && data.cars) {
+        const data = await safeJsonResponse(res);
+        if (data?.ok && Array.isArray(data.cars)) {
           setCars(data.cars);
         }
       }
@@ -235,10 +268,10 @@ export default function Home() {
       if (!user || !user._id) return;
       
       try {
-        const res = await fetch(`/api/user-image/${user._id}`);
+        const res = await fetch(getApiUrl(`/api/user-image/${user._id}`));
         if (res.ok) {
-          const data = await res.json();
-          if (data.ok && data.userImage && data.userImage.image) {
+          const data = await safeJsonResponse(res);
+          if (data?.ok && data.userImage?.image) {
             setCurrentUserImage(data.userImage.image);
           }
         }
@@ -265,10 +298,10 @@ export default function Home() {
         userIds.map(async (userId) => {
           if (!userId) return;
           try {
-            const res = await fetch(`/api/user-image/${userId}`);
+            const res = await fetch(getApiUrl(`/api/user-image/${userId}`));
             if (res.ok) {
-              const data = await res.json();
-              if (data.ok && data.userImage && data.userImage.image) {
+              const data = await safeJsonResponse(res);
+              if (data?.ok && data.userImage?.image) {
                 imagesMap[userId] = data.userImage.image;
               }
             }
@@ -322,11 +355,11 @@ export default function Home() {
     const fetchStats = async () => {
       try {
         setStatsLoading(true);
-        const res = await fetch('/api/stats');
+        const res = await fetch(getApiUrl('/api/stats'));
         
         if (res.ok) {
-          const data = await res.json();
-          if (data.ok && data.stats) {
+          const data = await safeJsonResponse(res);
+          if (data?.ok && data.stats) {
             setStats({
               activeCars: data.stats.activeCars || 0,
               verifiedUsers: data.stats.verifiedUsers || 0,
@@ -348,14 +381,14 @@ export default function Home() {
   const fetchUnreadCount = useCallback(async () => {
     if (!token) return;
     try {
-      const res = await fetch('/api/chat/my-chats', {
+      const res = await fetch(getApiUrl('/api/chat/my-chats'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
 
-      const data = await res.json();
-      if (data.ok && data.chats) {
+      const data = await safeJsonResponse(res);
+      if (data?.ok && Array.isArray(data.chats)) {
         const total = data.chats.reduce((sum: number, chat: any) => sum + chat.unreadCount, 0);
         setTotalUnreadMessages(total);
       }
@@ -375,32 +408,32 @@ export default function Home() {
       },
     });
 
+    const userId = String(user._id || user.id || '');
     newSocket.on('connect', () => {
-      console.log('Socket connected for home page');
-      newSocket.emit('join_user', user._id);
-      // Fetch initial unread count
+      if (userId) newSocket.emit('join_user', userId);
       fetchUnreadCount();
     });
 
-    // Listen for new messages
-    newSocket.on('new_message', (message: any) => {
-      // Update unread count
+    newSocket.on('new_message', () => {
       fetchUnreadCount();
     });
 
-    // Listen for notifications
-    newSocket.on('new_notification', (notification: any) => {
-      if (notification.type === 'message' && notification.id_receiver === user._id) {
-        // Update unread count when message notification arrives
+    newSocket.on('new_notification', (data: any) => {
+      void handleIncomingMessageNotification(data, token).then(({ notification, suppressed }) => {
+        if (!notification || notification.type !== 'message' || suppressed) {
+          if (suppressed) fetchUnreadCount();
+          return;
+        }
+
         fetchUnreadCount();
-        // Store notification to display it
-        setMessageNotifications(prev => {
-          // Check if notification already exists (avoid duplicates)
-          const exists = prev.some(n => n.id === notification.id);
+        setMessageNotifications((prev) => {
+          const notificationId = notification.id || notification._id;
+          if (!notificationId) return prev;
+          const exists = prev.some((n) => n.id === String(notificationId));
           if (exists) return prev;
-          return [notification, ...prev].slice(0, 5); // Keep only last 5 notifications
+          return [{ ...notification, id: String(notificationId) }, ...prev].slice(0, 5);
         });
-      }
+      });
     });
 
     newSocket.on('disconnect', () => {
@@ -411,7 +444,7 @@ export default function Home() {
 
     return () => {
       if (newSocket) {
-        newSocket.emit('leave_user', user._id);
+        if (userId) newSocket.emit('leave_user', userId);
         newSocket.disconnect();
       }
     };
@@ -461,10 +494,10 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white overflow-x-hidden w-full">
       {/* Message Notifications Toast */}
       {messageNotifications.length > 0 && (
-        <div className="fixed top-20 right-4 z-[9999] space-y-2 max-w-sm">
+        <div className="fixed top-16 sm:top-20 left-3 right-3 sm:left-auto sm:right-4 z-[9999] space-y-2 sm:max-w-sm">
           {messageNotifications.map((notification) => (
             <div
               key={notification.id}
@@ -499,12 +532,12 @@ export default function Home() {
       )}
 
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-white/98 backdrop-blur-lg border-b border-gray-200/60 shadow-md transition-all duration-300">
-        <nav className="container mx-auto px-4 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
+      <header className="sticky top-0 z-50 bg-white/98 backdrop-blur-lg border-b border-gray-200/60 shadow-md transition-all duration-300 relative">
+        <nav className="container mx-auto px-3 sm:px-4 lg:px-8 py-2.5 sm:py-4">
+          <div className="flex items-center justify-between gap-2 min-w-0">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-3 group cursor-pointer">
-              <div className="relative w-16 h-16 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-xl p-2 shadow-lg group-hover:shadow-xl transition-all duration-300 group-hover:scale-105">
+            <Link href="/" className="flex items-center gap-2 sm:gap-3 cursor-pointer min-w-0 flex-1 lg:flex-none">
+              <div className="relative w-10 h-10 sm:w-14 sm:h-14 lg:w-[4.5rem] lg:h-[4.5rem] shrink-0">
                 <Image
                   src={logo}
                   alt="CarSure DZ Logo"
@@ -513,12 +546,12 @@ export default function Home() {
                   priority
                 />
               </div>
-              <span className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent font-[var(--font-poppins)]">
+              <span className="hidden min-[360px]:inline text-base sm:text-xl lg:text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent font-[var(--font-poppins)] truncate">
                 CarSure DZ
               </span>
             </Link>
 
-            {/* Navigation Links */}
+            {/* Navigation Links - Desktop */}
             <div className="hidden lg:flex items-center gap-6">
               <Link
                 href="/vendeurs-certifies"
@@ -541,7 +574,6 @@ export default function Home() {
                 {t('FAQ')}
                 <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-teal-600 transition-all duration-200 group-hover:w-full"></span>
               </Link>
-              {/* Dashboard Link - Only show if authenticated */}
               {isAuthenticated && (userType === 'workshop' || (userType === 'user' && userRole !== 'admin')) && (
                 <Link
                   href={userType === 'workshop' ? '/dashboard-workshop' : '/dashboard-seller'}
@@ -554,9 +586,9 @@ export default function Home() {
             </div>
 
             {/* User Actions */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
               {isLoading ? (
-                <div className="px-6 py-2.5 flex items-center justify-center">
+                <div className="px-3 sm:px-6 py-2 flex items-center justify-center">
                   <svg className="animate-spin h-5 w-5 text-teal-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -564,53 +596,49 @@ export default function Home() {
                 </div>
               ) : (
                 <>
-                  {/* Chat Icon - Only show if authenticated and not admin */}
                   {isAuthenticated && (userType === 'workshop' || (userType === 'user' && userRole !== 'admin')) && (
                     <Link
                       href="/chats"
                       onClick={async (e) => {
-                        // Mark all message notifications as read when clicking chat icon
                         if (token && totalUnreadMessages > 0) {
                           try {
-                            await fetch('/api/notification/read-all-messages', {
+                            await fetch(getApiUrl('/api/notification/read-all-messages'), {
                               method: 'PUT',
                               headers: {
                                 'Authorization': `Bearer ${token}`,
                                 'Content-Type': 'application/json',
                               },
                             });
-                            // Clear message notifications from state
                             setMessageNotifications([]);
-                            // Refresh unread count
                             fetchUnreadCount();
                           } catch (error) {
                             console.error('Error marking message notifications as read:', error);
                           }
                         }
                       }}
-                      className="relative p-3 text-gray-700 hover:text-teal-600 transition-all duration-200 hover:bg-teal-50 rounded-xl"
+                      className="relative p-2 sm:p-3 text-gray-700 hover:text-teal-600 transition-all duration-200 hover:bg-teal-50 rounded-xl"
                       title={t("Mes chats")}
                     >
-                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                       </svg>
                       {totalUnreadMessages > 0 && (
-                        <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs font-bold border-2 border-white animate-pulse">
+                        <span className="absolute -top-0.5 -right-0.5 w-4 h-4 sm:w-5 sm:h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] sm:text-xs font-bold border-2 border-white animate-pulse">
                           {totalUnreadMessages > 9 ? '9+' : totalUnreadMessages}
                         </span>
                       )}
                     </Link>
                   )}
 
-                  {/* User Dropdown - Only show if authenticated */}
                   {isAuthenticated && user ? (
                     <div className="relative">
                       <button
                         onClick={() => setShowUserMenu(!showUserMenu)}
-                        className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+                        className="flex items-center gap-1.5 sm:gap-3 px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+                        aria-label={t('Menu utilisateur')}
                       >
                         {currentUserImage ? (
-                          <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-teal-500 shadow-lg">
+                          <div className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden border-2 border-teal-500 shadow-lg shrink-0">
                             <Image
                               src={getImageUrl(currentUserImage) || '/images/default-avatar.png'}
                               alt={user.firstName ? `${user.firstName} ${user.lastName}` : user.name || 'User'}
@@ -620,7 +648,7 @@ export default function Home() {
                             />
                           </div>
                         ) : (
-                          <div className="w-10 h-10 bg-gradient-to-br from-teal-600 to-cyan-500 rounded-full flex items-center justify-center text-white font-semibold shadow-lg">
+                          <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-teal-600 to-cyan-500 rounded-full flex items-center justify-center text-white text-xs sm:text-sm font-semibold shadow-lg shrink-0">
                             {user.firstName ? (
                               `${user.firstName.charAt(0)}${user.lastName?.charAt(0) || ''}`
                             ) : user.name ? (
@@ -628,39 +656,34 @@ export default function Home() {
                             ) : 'U'}
                           </div>
                         )}
-                        <svg className={`w-5 h-5 text-gray-400 hidden md:block transition-transform ${showUserMenu ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className={`w-4 h-4 sm:w-5 sm:h-5 text-gray-400 hidden sm:block transition-transform ${showUserMenu ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                         </svg>
                       </button>
                       
-                      {/* Dropdown Menu */}
                       {showUserMenu && (
                         <>
-                          {/* Backdrop */}
                           <div 
                             className="fixed inset-0 z-40" 
                             onClick={() => setShowUserMenu(false)}
                           ></div>
                           
-                          {/* Menu */}
-                          <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-gray-200 z-50">
+                          <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] bg-white rounded-xl shadow-lg border border-gray-200 z-50">
                             <div className="py-2">
-                              {/* User Info */}
                               <div className="px-4 py-3 border-b border-gray-200">
-                                <p className="font-semibold text-gray-900 text-sm">
+                                <p className="font-semibold text-gray-900 text-sm truncate">
                                   {user.firstName ? `${user.firstName} ${user.lastName}` : user.name || 'Utilisateur'}
                                 </p>
                                 <p className="text-xs text-gray-500 truncate">{user.email}</p>
                               </div>
                               
-                              {/* Dashboard Link */}
                               {userType === 'workshop' ? (
                                 <Link
                                   href="/dashboard-workshop"
                                   onClick={() => setShowUserMenu(false)}
                                   className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2"
                                 >
-                                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                                   </svg>
                                   {t("Tableau de bord")}
@@ -671,31 +694,28 @@ export default function Home() {
                                   onClick={() => setShowUserMenu(false)}
                                   className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2"
                                 >
-                                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                                   </svg>
                                   {t("Tableau de bord")}
                                 </Link>
                               ) : null}
                               
-                              {/* Profile Link */}
                               {userType === 'user' && userRole !== 'admin' && (
                                 <Link
                                   href={`/users/${user._id}`}
                                   onClick={() => setShowUserMenu(false)}
                                   className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2"
                                 >
-                                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                   </svg>
                                   {t("Mon profil")}
                                 </Link>
                               )}
                               
-                              {/* Divider */}
                               <div className="border-t border-gray-200 my-2"></div>
                               
-                              {/* Logout */}
                               <button
                                 onClick={() => {
                                   setShowUserMenu(false);
@@ -703,7 +723,7 @@ export default function Home() {
                                 }}
                                 className="w-full text-left px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2"
                               >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                                 </svg>
                                 {t("Déconnexion")}
@@ -714,16 +734,145 @@ export default function Home() {
                       )}
                     </div>
                   ) : (
-                    <Link href="/login" className="px-6 py-2.5 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white rounded-xl font-semibold transition-all duration-200 text-sm shadow-lg hover:shadow-xl">
+                    <Link href="/login" className="hidden sm:inline-flex px-4 sm:px-6 py-2 sm:py-2.5 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white rounded-xl font-semibold transition-all duration-200 text-sm shadow-lg hover:shadow-xl whitespace-nowrap">
                       {t("Se Connecter")}
                     </Link>
                   )}
                 </>
               )}
+
+              {/* Mobile menu toggle */}
+              <button
+                type="button"
+                onClick={() => (showMobileNav ? closeMobileNav() : openMobileNav())}
+                className="lg:hidden p-2 text-gray-700 hover:text-teal-600 hover:bg-teal-50 rounded-xl transition-colors"
+                aria-label={showMobileNav ? t('Fermer le menu') : t('Ouvrir le menu')}
+                aria-expanded={showMobileNav}
+              >
+                {showMobileNav ? (
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                ) : (
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                  </svg>
+                )}
+              </button>
             </div>
           </div>
         </nav>
       </header>
+
+      {/* Mobile Navigation Drawer */}
+      {showMobileNav && (
+        <div className="lg:hidden fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-label={t('Menu')}>
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={closeMobileNav} />
+          <nav className="absolute inset-y-0 right-0 w-[min(320px,88vw)] bg-white shadow-2xl flex flex-col animate-slide-in-right">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-gradient-to-r from-teal-50 to-cyan-50">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="relative w-9 h-9 shrink-0">
+                  <Image src={logo} alt="CarSure DZ" fill className="object-contain" />
+                </div>
+                <span className="font-bold text-gray-900 font-[var(--font-poppins)] truncate">CarSure DZ</span>
+              </div>
+              <button
+                type="button"
+                onClick={closeMobileNav}
+                className="p-2 text-gray-600 hover:bg-white rounded-xl transition-colors shrink-0"
+                aria-label={t('Fermer le menu')}
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1">
+              {[
+                { href: '/vendeurs-certifies', label: t('Vendeurs Certifiés'), icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z' },
+                { href: '/ateliers', label: t('Ateliers'), icon: 'M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z' },
+                { href: '/faq', label: t('FAQ'), icon: 'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
+                { href: '/contact', label: t('Contact'), icon: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' },
+              ].map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={closeMobileNav}
+                  className="flex items-center gap-3 px-4 py-3.5 text-gray-700 hover:text-teal-700 hover:bg-teal-50 rounded-xl font-medium text-sm transition-colors"
+                >
+                  <svg className="w-5 h-5 text-teal-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={item.icon} />
+                  </svg>
+                  {item.label}
+                </Link>
+              ))}
+
+              {isAuthenticated && (userType === 'workshop' || (userType === 'user' && userRole !== 'admin')) && (
+                <Link
+                  href={userType === 'workshop' ? '/dashboard-workshop' : '/dashboard-seller'}
+                  onClick={closeMobileNav}
+                  className="flex items-center gap-3 px-4 py-3.5 text-gray-700 hover:text-teal-700 hover:bg-teal-50 rounded-xl font-medium text-sm transition-colors"
+                >
+                  <svg className="w-5 h-5 text-teal-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                  </svg>
+                  {t('Dashboard')}
+                </Link>
+              )}
+
+              {isAuthenticated && (userType === 'workshop' || (userType === 'user' && userRole !== 'admin')) && (
+                <Link
+                  href="/chats"
+                  onClick={closeMobileNav}
+                  className="flex items-center gap-3 px-4 py-3.5 text-gray-700 hover:text-teal-700 hover:bg-teal-50 rounded-xl font-medium text-sm transition-colors"
+                >
+                  <svg className="w-5 h-5 text-teal-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                  </svg>
+                  {t('Mes chats')}
+                  {totalUnreadMessages > 0 && (
+                    <span className="ml-auto bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                      {totalUnreadMessages > 9 ? '9+' : totalUnreadMessages}
+                    </span>
+                  )}
+                </Link>
+              )}
+            </div>
+
+            <div className="px-4 py-4 border-t border-gray-100 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              {isAuthenticated && user ? (
+                <div className="space-y-3">
+                  <div className="px-4 py-3 bg-gray-50 rounded-xl">
+                    <p className="font-semibold text-gray-900 text-sm truncate">
+                      {user.firstName ? `${user.firstName} ${user.lastName}` : user.name || 'Utilisateur'}
+                    </p>
+                    <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMobileNav();
+                      logout();
+                    }}
+                    className="w-full px-4 py-3 text-red-600 hover:bg-red-50 rounded-xl font-semibold text-sm transition-colors border border-red-100"
+                  >
+                    {t('Déconnexion')}
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={closeMobileNav}
+                  className="block w-full px-4 py-3.5 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl font-semibold text-sm text-center shadow-lg"
+                >
+                  {t('Se Connecter')}
+                </Link>
+              )}
+            </div>
+          </nav>
+        </div>
+      )}
 
       {/* Sponsored Cars Section */}
       {sponsoredCars.length > 0 && (
@@ -772,7 +921,7 @@ export default function Home() {
                   <Link
                     key={`sp-${car._id || car.id}`}
                     href={`/cars/${car._id || car.id}`}
-                    className="group flex-shrink-0 w-[300px] snap-start bg-white rounded-2xl shadow-lg hover:shadow-xl border-2 border-amber-200/60 hover:border-amber-400 transition-all duration-300 overflow-hidden hover:-translate-y-1"
+                    className="group flex-shrink-0 w-[min(280px,85vw)] sm:w-[300px] snap-start bg-white rounded-2xl shadow-lg hover:shadow-xl border-2 border-amber-200/60 hover:border-amber-400 transition-all duration-300 overflow-hidden hover:-translate-y-1"
                   >
                     <div className="relative h-40 bg-gray-100">
                       {imgUrl ? (
@@ -822,7 +971,7 @@ export default function Home() {
       )}
 
       {/* Hero Section - Modern Design */}
-      <section className="relative min-h-screen flex items-center overflow-hidden bg-white -mt-1">
+      <section className="relative min-h-0 sm:min-h-screen flex items-center overflow-hidden bg-white -mt-1">
         {/* Grid Pattern Overlay */}
         <div className="absolute inset-0 opacity-5">
           <div className="absolute inset-0" style={{
@@ -910,10 +1059,10 @@ export default function Home() {
             </div>
 
             {/* Right Side - Car Image */}
-            <div className="relative h-[300px] sm:h-[380px] lg:h-[450px] xl:h-[520px] w-full lg:w-auto order-first lg:order-last lg:mt-2 xl:mt-4">
-              <div className="relative w-full h-full">
+            <div className="relative h-[260px] sm:h-[380px] lg:h-[450px] xl:h-[520px] w-full lg:w-auto order-first lg:order-last lg:mt-2 xl:mt-4">
+              <div className="relative w-full h-full max-w-full">
                 {/* Main Image Container with Modern Frame */}
-                <div className="relative w-full h-full rounded-3xl overflow-hidden shadow-2xl bg-gradient-to-br from-white to-gray-50 p-4 lg:p-6 border-4 border-white/80">
+                <div className="relative w-full h-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl bg-gradient-to-br from-white to-gray-50 p-2 sm:p-4 lg:p-6 border-2 sm:border-4 border-white/80">
                   <div className="relative w-full h-full rounded-2xl overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
                     {heroSlides.map((slide, index) => (
                       <div
@@ -959,56 +1108,56 @@ export default function Home() {
                   {/* Navigation Arrows */}
                   <button
                     onClick={() => setCurrentHeroIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)}
-                    className="absolute left-2 top-1/2 transform -translate-y-1/2 z-20 w-12 h-12 bg-white/90 backdrop-blur-md rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all hover:scale-110 border border-white/50"
+                    className="absolute left-1 sm:left-2 top-1/2 transform -translate-y-1/2 z-20 w-9 h-9 sm:w-12 sm:h-12 bg-white/90 backdrop-blur-md rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all hover:scale-110 border border-white/50"
                     aria-label="Previous car"
                     disabled={heroSlides.length <= 1}
                   >
-                    <svg className="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-5 h-5 sm:w-6 sm:h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                     </svg>
                   </button>
                   <button
                     onClick={() => setCurrentHeroIndex((prev) => (prev + 1) % heroSlides.length)}
-                    className="absolute right-2 top-1/2 transform -translate-y-1/2 z-20 w-12 h-12 bg-white/90 backdrop-blur-md rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all hover:scale-110 border border-white/50"
+                    className="absolute right-1 sm:right-2 top-1/2 transform -translate-y-1/2 z-20 w-9 h-9 sm:w-12 sm:h-12 bg-white/90 backdrop-blur-md rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all hover:scale-110 border border-white/50"
                     aria-label="Next car"
                     disabled={heroSlides.length <= 1}
                   >
-                    <svg className="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-5 h-5 sm:w-6 sm:h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </button>
+
+                  {/* Certifié / Non certifié badge - top-left of hero image */}
+                  {heroSlides.length > 0 && (
+                    <div
+                      className={`absolute top-3 left-3 sm:top-4 sm:left-4 z-30 px-3 py-1.5 sm:px-4 sm:py-2 text-white rounded-full text-[11px] sm:text-xs font-bold shadow-xl flex items-center gap-1.5 sm:gap-2 whitespace-nowrap ${
+                        heroSlides[currentHeroIndex]?.certified
+                          ? 'bg-gradient-to-r from-teal-500 to-cyan-500'
+                          : 'bg-gradient-to-r from-amber-500 to-orange-600'
+                      }`}
+                    >
+                      {heroSlides[currentHeroIndex]?.certified ? (
+                        <>
+                          <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                          </svg>
+                          {t('Certifié')}
+                        </>
+                      ) : (
+                        <>
+                          <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                          </svg>
+                          {t('Non certifié')}
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
                 
                 {/* Decorative Elements - Enhanced */}
-                <div className="absolute -top-6 -right-6 w-40 h-40 bg-gradient-to-br from-teal-400/30 to-cyan-400/30 rounded-full blur-3xl -z-10 animate-pulse"></div>
-                <div className="absolute -bottom-6 -left-6 w-48 h-48 bg-gradient-to-br from-blue-400/30 to-teal-400/30 rounded-full blur-3xl -z-10 animate-pulse animation-delay-2000"></div>
-                
-                {/* Floating badge follows the current carousel slide */}
-                {heroSlides.length > 0 && (
-                  <div
-                    className={`absolute -top-4 left-4 z-20 px-4 py-2 text-white rounded-full text-xs font-bold shadow-xl flex items-center gap-2 ${
-                      heroSlides[currentHeroIndex]?.certified
-                        ? 'bg-gradient-to-r from-teal-500 to-cyan-500'
-                        : 'bg-gradient-to-r from-amber-500 to-orange-600'
-                    }`}
-                  >
-                    {heroSlides[currentHeroIndex]?.certified ? (
-                      <>
-                        <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                        </svg>
-                        {t('Certifié')}
-                      </>
-                    ) : (
-                      <>
-                        <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                        </svg>
-                        {t('Non certifié')}
-                      </>
-                    )}
-                  </div>
-                )}
+                <div className="absolute -top-6 -right-6 w-40 h-40 bg-gradient-to-br from-teal-400/30 to-cyan-400/30 rounded-full blur-3xl -z-10 animate-pulse pointer-events-none"></div>
+                <div className="absolute -bottom-6 -left-6 w-48 h-48 bg-gradient-to-br from-blue-400/30 to-teal-400/30 rounded-full blur-3xl -z-10 animate-pulse animation-delay-2000 pointer-events-none"></div>
               </div>
             </div>
           </div>
@@ -1016,19 +1165,22 @@ export default function Home() {
       </section>
 
       {/* Search/Filter Section */}
-      <section id="search" className="container mx-auto px-4 lg:px-8 py-8 -mt-20 relative z-20 mt-8">
-        <div className="bg-white/98 backdrop-blur-lg rounded-3xl shadow-2xl p-6 lg:p-8 border-2 border-gray-200/60 hover:shadow-3xl transition-all duration-300">
-          <div className="mb-6 flex items-center justify-between">
-            <div>
-              <h2 className="text-3xl font-bold bg-gradient-to-r from-blue-900 to-teal-700 bg-clip-text text-transparent mb-2 font-[var(--font-poppins)]">
+      <section id="search" className="container mx-auto px-4 lg:px-8 py-6 sm:py-8 relative z-20">
+        <div className="bg-white/98 backdrop-blur-lg rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-6 lg:p-8 border-2 border-gray-200/60 hover:shadow-3xl transition-all duration-300">
+          <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+            <div className="min-w-0">
+              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold bg-gradient-to-r from-blue-900 to-teal-700 bg-clip-text text-transparent mb-1 sm:mb-2 font-[var(--font-poppins)]">
                 {t('Dernières Offres Certifiées')}
               </h2>
-              <p className="text-gray-600">{t('Recherchez parmi nos véhicules vérifiés')}</p>
+              <p className="text-sm sm:text-base text-gray-600">{t('Recherchez parmi nos véhicules vérifiés')}</p>
             </div>
             <button
               type="button"
-              onClick={() => setShowAdvancedFilters(true)}
-              className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-md text-sm flex items-center gap-2 relative"
+              onClick={() => {
+                setShowMobileNav(false);
+                setShowAdvancedFilters(true);
+              }}
+              className="self-start sm:self-auto shrink-0 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-md text-sm flex items-center justify-center gap-2 relative whitespace-nowrap"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
@@ -1049,7 +1201,7 @@ export default function Home() {
               onChange={(e) => handleFilterChange('brand', e.target.value)}
               placeholder={t('Marque')}
               list="brands-list"
-              className="px-5 py-3.5 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/30 transition-all font-medium text-gray-700 text-sm shadow-md hover:shadow-lg hover:border-teal-300 focus:scale-105"
+              className="w-full min-w-0 px-4 sm:px-5 py-3 sm:py-3.5 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/30 transition-all font-medium text-gray-700 text-sm shadow-md hover:shadow-lg hover:border-teal-300"
             />
             <datalist id="brands-list">
               <option value="Volkswagen">Volkswagen</option>
@@ -1074,7 +1226,7 @@ export default function Home() {
               value={searchFilters.model}
               onChange={(e) => handleFilterChange('model', e.target.value)}
               placeholder={t('Modèle')}
-              className="px-5 py-3.5 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/30 transition-all font-medium text-gray-700 text-sm shadow-md hover:shadow-lg hover:border-teal-300 focus:scale-105"
+              className="w-full min-w-0 px-4 sm:px-5 py-3 sm:py-3.5 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/30 transition-all font-medium text-gray-700 text-sm shadow-md hover:shadow-lg hover:border-teal-300"
             />
             
             <input
@@ -1083,7 +1235,7 @@ export default function Home() {
               onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
               placeholder={t('Prix Maximum')}
               min="0"
-              className="px-5 py-3.5 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/30 transition-all font-medium text-gray-700 text-sm shadow-md hover:shadow-lg hover:border-teal-300 focus:scale-105"
+              className="w-full min-w-0 px-4 sm:px-5 py-3 sm:py-3.5 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/30 transition-all font-medium text-gray-700 text-sm shadow-md hover:shadow-lg hover:border-teal-300"
             />
             
             <input
@@ -1092,13 +1244,13 @@ export default function Home() {
               onChange={(e) => handleFilterChange('maxKm', e.target.value)}
               placeholder={t('Km Maximum')}
               min="0"
-              className="px-5 py-3.5 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/30 transition-all font-medium text-gray-700 text-sm shadow-md hover:shadow-lg hover:border-teal-300 focus:scale-105"
+              className="w-full min-w-0 px-4 sm:px-5 py-3 sm:py-3.5 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/30 transition-all font-medium text-gray-700 text-sm shadow-md hover:shadow-lg hover:border-teal-300"
             />
             
             <button 
               type="submit"
               disabled={isSearching}
-              className="px-8 py-3.5 bg-gradient-to-r from-teal-500 via-cyan-500 to-teal-500 hover:from-teal-600 hover:via-cyan-600 hover:to-teal-600 text-white rounded-xl font-bold transition-all duration-300 flex items-center justify-center gap-2 shadow-xl hover:shadow-2xl hover:shadow-teal-500/50 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105 transform hover:-translate-y-1"
+              className="w-full px-4 sm:px-8 py-3 sm:py-3.5 bg-gradient-to-r from-teal-500 via-cyan-500 to-teal-500 hover:from-teal-600 hover:via-cyan-600 hover:to-teal-600 text-white rounded-xl font-bold transition-all duration-300 flex items-center justify-center gap-2 shadow-xl hover:shadow-2xl hover:shadow-teal-500/50 disabled:opacity-50 disabled:cursor-not-allowed md:col-span-2 lg:col-span-1"
             >
               {isSearching ? (
                 <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -1119,7 +1271,7 @@ export default function Home() {
       {/* Advanced Filters Modal */}
       {showAdvancedFilters && (
         <div 
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               setShowAdvancedFilters(false);
@@ -1127,27 +1279,29 @@ export default function Home() {
           }}
         >
           <div 
-            className="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col border-2 border-gray-200/60 animate-scale-in"
+            className="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full sm:max-w-4xl h-[92dvh] sm:h-auto sm:max-h-[90vh] flex flex-col border-2 border-gray-200/60 animate-scale-in"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="bg-gradient-to-r from-purple-500 via-indigo-500 to-purple-600 p-6 rounded-t-3xl flex items-center justify-between flex-shrink-0">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center">
-                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="bg-gradient-to-r from-purple-500 via-indigo-500 to-purple-600 px-4 py-4 sm:p-6 rounded-t-3xl sm:rounded-t-3xl flex items-center justify-between gap-3 flex-shrink-0">
+              <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center shrink-0">
+                  <svg className="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
                   </svg>
                 </div>
-                <div>
-                  <h3 className="text-2xl font-bold text-white font-[var(--font-poppins)]">{t('Filtres avancés')}</h3>
-                  <p className="text-white/80 text-sm">{t('Affinez votre recherche')}</p>
+                <div className="min-w-0">
+                  <h3 className="text-lg sm:text-2xl font-bold text-white font-[var(--font-poppins)] truncate">{t('Filtres avancés')}</h3>
+                  <p className="text-white/80 text-xs sm:text-sm truncate">{t('Affinez votre recherche')}</p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setShowAdvancedFilters(false)}
-                className="w-10 h-10 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center text-white transition-colors"
+                className="w-9 h-9 sm:w-10 sm:h-10 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center text-white transition-colors shrink-0"
+                aria-label={t('Fermer')}
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -1160,11 +1314,12 @@ export default function Home() {
                 handleSearch(e);
                 setShowAdvancedFilters(false);
               }}
-              className="p-6 space-y-6 overflow-y-auto flex-1 modal-scroll"
+              className="flex flex-col flex-1 min-h-0"
             >
+              <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-y-auto flex-1 modal-scroll">
               {/* Brand and Model */}
-              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 border border-gray-200">
-                <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-4 sm:p-6 border border-gray-200">
+                <h4 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4 flex items-center gap-2">
                   <svg className="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
@@ -1213,14 +1368,14 @@ export default function Home() {
               </div>
 
               {/* Price Range */}
-              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 border border-gray-200">
-                <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-4 sm:p-6 border border-gray-200">
+                <h4 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4 flex items-center gap-2">
                   <svg className="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   Prix (DA)
                 </h4>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Prix minimum</label>
                     <input
@@ -1247,14 +1402,14 @@ export default function Home() {
               </div>
 
               {/* Kilométrage Range */}
-              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 border border-gray-200">
-                <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-4 sm:p-6 border border-gray-200">
+                <h4 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4 flex items-center gap-2">
                   <svg className="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   Kilométrage (km)
                 </h4>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Km minimum</label>
                     <input
@@ -1281,14 +1436,14 @@ export default function Home() {
               </div>
 
               {/* Year Range */}
-              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 border border-gray-200">
-                <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-4 sm:p-6 border border-gray-200">
+                <h4 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4 flex items-center gap-2">
                   <svg className="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
                   Année
                 </h4>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Année minimum</label>
                     <input
@@ -1317,8 +1472,8 @@ export default function Home() {
               </div>
 
               {/* Additional Filters */}
-              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 border border-gray-200">
-                <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-4 sm:p-6 border border-gray-200">
+                <h4 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4 flex items-center gap-2">
                   <svg className="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -1448,18 +1603,20 @@ export default function Home() {
                   </div>
                 </div>
               </div>
+              </div>
 
-              {/* Action Buttons */}
-              <div className="flex gap-4 pt-4 border-t border-gray-200 flex-shrink-0">
+              {/* Action Buttons - sticky footer on mobile */}
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 p-4 sm:p-6 pt-3 sm:pt-4 border-t border-gray-200 flex-shrink-0 bg-white rounded-b-3xl pb-[max(1rem,env(safe-area-inset-bottom))]">
                 <button
                   type="submit"
-                  className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl hover:scale-105 flex items-center justify-center gap-2"
+                  className="w-full sm:flex-1 px-4 sm:px-6 py-3 bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl sm:hover:scale-105 flex items-center justify-center gap-2 text-sm sm:text-base"
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
                   Appliquer les filtres
                 </button>
+                <div className="grid grid-cols-2 sm:contents gap-2 sm:gap-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -1483,17 +1640,18 @@ export default function Home() {
                     fetchActiveCars();
                     setShowAdvancedFilters(false);
                   }}
-                  className="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all border border-gray-300"
+                  className="w-full sm:w-auto px-4 sm:px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all border border-gray-300 text-sm sm:text-base"
                 >
                   Réinitialiser
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowAdvancedFilters(false)}
-                  className="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all border border-gray-300"
+                  className="w-full sm:w-auto px-4 sm:px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all border border-gray-300 text-sm sm:text-base"
                 >
                   Annuler
                 </button>
+                </div>
               </div>
             </form>
           </div>
@@ -1501,15 +1659,15 @@ export default function Home() {
       )}
 
       {/* Main Content - Cars and Statistics */}
-      <section className="container mx-auto px-4 lg:px-8 py-12 pt-16">
-        <div className="grid lg:grid-cols-3 gap-8">
+      <section className="container mx-auto px-4 lg:px-8 py-8 sm:py-12 pt-8 sm:pt-16">
+        <div className="grid lg:grid-cols-3 gap-6 sm:gap-8">
           {/* Car Listings */}
           <div className="lg:col-span-2">
-            <div className="mb-10">
-              <h2 className="text-5xl font-bold bg-gradient-to-r from-blue-900 via-teal-700 to-cyan-600 bg-clip-text text-transparent mb-3 font-[var(--font-poppins)]">
+            <div className="mb-6 sm:mb-10">
+              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-blue-900 via-teal-700 to-cyan-600 bg-clip-text text-transparent mb-2 sm:mb-3 font-[var(--font-poppins)]">
               {t('Dernières Offres Certifiées')}
             </h2>
-              <p className="text-gray-600 text-lg">{t('Home listings intro')}</p>
+              <p className="text-gray-600 text-sm sm:text-lg">{t('Home listings intro')}</p>
             </div>
             
             {loadingCars ? (
@@ -1581,15 +1739,15 @@ export default function Home() {
                       </div>
                     </Link>
                     
-                    <div className="p-6 space-y-4">
+                    <div className="p-4 sm:p-6 space-y-3 sm:space-y-4">
                       <Link href={`/cars/${car._id || car.id}`}>
-                        <h3 className="text-2xl font-bold bg-gradient-to-r from-blue-900 via-teal-700 to-cyan-600 bg-clip-text text-transparent font-[var(--font-poppins)] group-hover:from-teal-600 group-hover:via-cyan-500 group-hover:to-teal-600 transition-all duration-300">
+                        <h3 className="text-lg sm:text-2xl font-bold bg-gradient-to-r from-blue-900 via-teal-700 to-cyan-600 bg-clip-text text-transparent font-[var(--font-poppins)] group-hover:from-teal-600 group-hover:via-cyan-500 group-hover:to-teal-600 transition-all duration-300 break-words">
                           {car.brand} {car.model}
                         </h3>
                       </Link>
                       
                       {car.owner && (
-                        <div className="flex items-center gap-2 text-sm">
+                        <div className="flex items-center gap-2 text-sm min-w-0">
                           {userImages[car.owner._id] ? (
                             <div className="relative w-8 h-8 rounded-full overflow-hidden border-2 border-teal-400">
                               <Image
@@ -1605,12 +1763,12 @@ export default function Home() {
                               {car.owner.firstName[0]}{car.owner.lastName[0]}
                             </div>
                           )}
-                          <div className="flex-1">
+                          <div className="flex-1 min-w-0">
                             <span className="text-gray-500 text-xs">{t('Vendeur')}</span>
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <Link 
                                 href={`/users/${car.owner._id}`}
-                                className="text-teal-600 hover:text-teal-700 font-semibold hover:underline"
+                                className="text-teal-600 hover:text-teal-700 font-semibold hover:underline truncate max-w-full"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 {car.owner.firstName} {car.owner.lastName}
@@ -1628,7 +1786,7 @@ export default function Home() {
                       </div>
                     )}
                   
-                      <div className="flex items-center gap-4 text-gray-600 text-sm bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 border border-gray-200/50">
+                      <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-gray-600 text-sm bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-3 sm:p-4 border border-gray-200/50">
                         <span className="flex items-center gap-2.5">
                           <div className="w-10 h-10 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
                             <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1649,22 +1807,22 @@ export default function Home() {
                     
                     {/* VIN on separate line */}
                     {car.vin && (
-                      <div className="flex items-center gap-2 text-teal-600 font-semibold text-sm pt-2 border-t border-gray-200">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <div className="flex items-center gap-2 text-teal-600 font-semibold text-sm pt-2 border-t border-gray-200 min-w-0">
+                        <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
-                        <span className="font-mono">VIN: {car.vin}</span>
+                        <span className="font-mono truncate">VIN: {car.vin}</span>
                       </div>
                     )}
                     
-                      <div className="flex items-center justify-between pt-2 border-t border-gray-200">
-                        <div>
-                          <span className="text-3xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent font-[var(--font-poppins)]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-200">
+                        <div className="min-w-0">
+                          <span className="text-xl sm:text-3xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent font-[var(--font-poppins)]">
                             {car.price.toLocaleString()} DA
                       </span>
                         </div>
                         {car.status === 'actif' ? (
-                          <div className="flex items-center gap-1.5 bg-gradient-to-r from-green-400 to-emerald-500 text-white px-4 py-2 rounded-full text-xs font-bold shadow-md">
+                          <div className="flex items-center gap-1.5 bg-gradient-to-r from-green-400 to-emerald-500 text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[10px] sm:text-xs font-bold shadow-md shrink-0">
                             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                               <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                             </svg>
@@ -1714,7 +1872,7 @@ export default function Home() {
 
           {/* Statistics Sidebar */}
           <div ref={statsRef} id="stats-section" className="lg:col-span-1">
-            <div className="bg-white/98 backdrop-blur-lg rounded-3xl shadow-2xl p-6 border-2 border-gray-200/60 sticky top-24 hover:shadow-3xl transition-all duration-300">
+            <div className="bg-white/98 backdrop-blur-lg rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-6 border-2 border-gray-200/60 lg:sticky lg:top-24 hover:shadow-3xl transition-all duration-300">
               <div className="mb-6">
                 <h2 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent mb-2 font-[var(--font-poppins)]">
                   CarSure DZ
@@ -1723,42 +1881,42 @@ export default function Home() {
               </div>
               
               <div className="space-y-5">
-                <div className="group flex items-center gap-5 p-6 bg-gradient-to-br from-green-50 via-emerald-50 to-green-50 border-2 border-green-200/60 rounded-2xl hover:shadow-xl transition-all duration-300 hover:scale-105 hover:-translate-y-1 hover:border-green-300">
-                  <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center text-white flex-shrink-0 shadow-xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
-                    <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                <div className="group flex items-center gap-3 sm:gap-5 p-4 sm:p-6 bg-gradient-to-br from-green-50 via-emerald-50 to-green-50 border-2 border-green-200/60 rounded-2xl hover:shadow-xl transition-all duration-300 sm:hover:scale-105 sm:hover:-translate-y-1 hover:border-green-300">
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center text-white flex-shrink-0 shadow-xl">
+                    <svg className="w-6 h-6 sm:w-8 sm:h-8" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                     </svg>
                   </div>
                   <div>
-                    <p className="text-4xl font-bold bg-gradient-to-r from-green-600 via-emerald-600 to-green-600 bg-clip-text text-transparent font-[var(--font-poppins)]">
+                    <p className="text-2xl sm:text-4xl font-bold bg-gradient-to-r from-green-600 via-emerald-600 to-green-600 bg-clip-text text-transparent font-[var(--font-poppins)]">
                       {stats.activeCars.toLocaleString()}
                     </p>
                     <p className="text-gray-700 text-sm font-semibold">{t('Véhicules certifiés')}</p>
                   </div>
                 </div>
                 
-                <div className="group flex items-center gap-5 p-6 bg-gradient-to-br from-blue-50 via-cyan-50 to-blue-50 border-2 border-blue-200/60 rounded-2xl hover:shadow-xl transition-all duration-300 hover:scale-105 hover:-translate-y-1 hover:border-blue-300">
-                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-2xl flex items-center justify-center text-white flex-shrink-0 shadow-xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
-                    <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                <div className="group flex items-center gap-3 sm:gap-5 p-4 sm:p-6 bg-gradient-to-br from-blue-50 via-cyan-50 to-blue-50 border-2 border-blue-200/60 rounded-2xl hover:shadow-xl transition-all duration-300 sm:hover:scale-105 sm:hover:-translate-y-1 hover:border-blue-300">
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-2xl flex items-center justify-center text-white flex-shrink-0 shadow-xl">
+                    <svg className="w-6 h-6 sm:w-8 sm:h-8" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
                     </svg>
                   </div>
                   <div>
-                    <p className="text-4xl font-bold bg-gradient-to-r from-blue-600 via-cyan-600 to-blue-600 bg-clip-text text-transparent font-[var(--font-poppins)]">
+                    <p className="text-2xl sm:text-4xl font-bold bg-gradient-to-r from-blue-600 via-cyan-600 to-blue-600 bg-clip-text text-transparent font-[var(--font-poppins)]">
                       {stats.verifiedUsers.toLocaleString()}
                     </p>
                     <p className="text-gray-700 text-sm font-semibold">{t('Utilisateurs vérifiés')}</p>
                   </div>
                 </div>
                 
-                <div className="group flex items-center gap-5 p-6 bg-gradient-to-br from-orange-50 via-amber-50 to-orange-50 border-2 border-orange-200/60 rounded-2xl hover:shadow-xl transition-all duration-300 hover:scale-105 hover:-translate-y-1 hover:border-orange-300">
-                  <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-amber-600 rounded-2xl flex items-center justify-center text-white flex-shrink-0 shadow-xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
-                    <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                <div className="group flex items-center gap-3 sm:gap-5 p-4 sm:p-6 bg-gradient-to-br from-orange-50 via-amber-50 to-orange-50 border-2 border-orange-200/60 rounded-2xl hover:shadow-xl transition-all duration-300 sm:hover:scale-105 sm:hover:-translate-y-1 hover:border-orange-300">
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-orange-500 to-amber-600 rounded-2xl flex items-center justify-center text-white flex-shrink-0 shadow-xl">
+                    <svg className="w-6 h-6 sm:w-8 sm:h-8" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
                     </svg>
                   </div>
                   <div>
-                    <p className="text-4xl font-bold bg-gradient-to-r from-orange-600 via-amber-600 to-orange-600 bg-clip-text text-transparent font-[var(--font-poppins)]">
+                    <p className="text-2xl sm:text-4xl font-bold bg-gradient-to-r from-orange-600 via-amber-600 to-orange-600 bg-clip-text text-transparent font-[var(--font-poppins)]">
                       {stats.verifiedWorkshops.toLocaleString()}
                     </p>
                     <p className="text-gray-700 text-sm font-semibold">{t('Ateliers partenaires')}</p>
@@ -1781,9 +1939,9 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white mt-20">
-        <div className="container mx-auto px-4 lg:px-8 py-12">
-          <div className="grid md:grid-cols-4 gap-8">
+      <footer className="bg-gray-900 text-white mt-12 sm:mt-20 pb-20 sm:pb-12">
+        <div className="container mx-auto px-4 lg:px-8 py-8 sm:py-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <div className="relative w-12 h-12">
@@ -1799,17 +1957,34 @@ export default function Home() {
               <p className="text-gray-400 text-sm">{t('Votre plateforme de confiance pour acheter et vendre des véhicules certifiés en Algérie.')}</p>
             </div>
             {[
-              { title: t('Navigation'), links: [t('Achéteurs Certifiés'), t('Vendeurs Certifiés'), t('Ateliers'), t('FAQ')] },
-              { title: t('Support'), links: [t('Contact'), t('Aide'), t('Blog')] },
+              {
+                title: t('Navigation'),
+                links: [
+                  { label: t('Vendeurs Certifiés'), href: '/vendeurs-certifies' },
+                  { label: t('Ateliers'), href: '/ateliers' },
+                  { label: t('FAQ'), href: '/faq' },
+                  { label: t('Se Connecter'), href: '/login' },
+                ],
+              },
+              {
+                title: t('Support'),
+                links: [
+                  { label: t('Contact'), href: '/contact' },
+                  { label: t('Aide'), href: '/aide' },
+                ],
+              },
             ].map((section, i) => (
               <div key={i}>
                 <h3 className="font-bold mb-4 font-[var(--font-poppins)]">{section.title}</h3>
                 <ul className="space-y-2">
-                  {section.links.map((link, j) => (
-                    <li key={j}>
-                      <a href="#" className="text-gray-400 hover:text-white transition-colors text-sm">
-                        {link}
-                      </a>
+                  {section.links.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="text-gray-400 hover:text-white transition-colors text-sm"
+                      >
+                        {link.label}
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -1835,7 +2010,7 @@ export default function Home() {
             </div>
           </div>
           <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400 text-sm">
-            <p>&copy; 2024 CarSure DZ. {t('Tous droits réservés.')}</p>
+            <p>&copy; {new Date().getFullYear()} CarSure DZ. {t('Tous droits réservés.')}</p>
           </div>
         </div>
       </footer>

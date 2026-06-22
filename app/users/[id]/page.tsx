@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -36,6 +37,18 @@ interface Rate {
   createdAt: string;
 }
 
+interface SellerCar {
+  _id: string;
+  id?: string;
+  brand: string;
+  model: string;
+  year: number;
+  km: number;
+  price: number;
+  status: string;
+  images: string[];
+}
+
 export default function UserDetailsPage() {
   const params = useParams();
   const router = useRouter();
@@ -56,6 +69,8 @@ export default function UserDetailsPage() {
   const [ratingStar, setRatingStar] = useState(0);
   const [ratingMessage, setRatingMessage] = useState('');
   const [isSubmittingRate, setIsSubmittingRate] = useState(false);
+  const [userCars, setUserCars] = useState<SellerCar[]>([]);
+  const [loadingUserCars, setLoadingUserCars] = useState(true);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -64,7 +79,7 @@ export default function UserDetailsPage() {
         setError('');
 
         // Fetch user data
-        const userRes = await fetch(`/api/auth/user/${userId}`);
+        const userRes = await fetch(getApiUrl(`/api/auth/user/${userId}`));
         
         if (!userRes.ok) {
           setError(t("Utilisateur non trouvé"));
@@ -72,15 +87,15 @@ export default function UserDetailsPage() {
           return;
         }
 
-        const userData = await userRes.json();
+        const userData = await safeJsonResponse(userRes);
         if (userData.ok && userData.user) {
           setUser(userData.user);
         }
 
         // Fetch profile image
-        const imageRes = await fetch(`/api/user-image/${userId}`);
+        const imageRes = await fetch(getApiUrl(`/api/user-image/${userId}`));
         if (imageRes.ok) {
-          const imageData = await imageRes.json();
+          const imageData = await safeJsonResponse(imageRes);
           if (imageData.ok && imageData.userImage) {
             setProfileImage(imageData.userImage.image);
           }
@@ -103,10 +118,10 @@ export default function UserDetailsPage() {
     const fetchRates = async () => {
       try {
         setLoadingRates(true);
-        const res = await fetch(`/api/rate/user/${userId}`);
+        const res = await fetch(getApiUrl(`/api/rate/user/${userId}`));
         
         if (res.ok) {
-          const data = await res.json();
+          const data = await safeJsonResponse(res);
           if (data.ok) {
             setRates(data.rates || []);
             setAverageRating(data.averageRating || 0);
@@ -125,6 +140,63 @@ export default function UserDetailsPage() {
     }
   }, [userId]);
 
+  useEffect(() => {
+    const normalizeCars = (cars: SellerCar[]) =>
+      cars.map((car) => ({
+        ...car,
+        _id: String(car._id || car.id || ''),
+        id: String(car._id || car.id || ''),
+      }));
+
+    const fetchUserCars = async () => {
+      try {
+        setLoadingUserCars(true);
+
+        // Dedicated endpoint (newer backends)
+        let res = await fetch(getApiUrl(`/api/car/by-owner/${userId}`));
+        let data = await safeJsonResponse(res);
+        if (res.ok && data?.ok && Array.isArray(data.cars)) {
+          setUserCars(normalizeCars(data.cars));
+          return;
+        }
+
+        // Filter by owner on /active (works on production API today)
+        res = await fetch(getApiUrl(`/api/car/active?ownerId=${encodeURIComponent(userId)}`));
+        data = await safeJsonResponse(res);
+        if (res.ok && data?.ok && Array.isArray(data.cars)) {
+          setUserCars(normalizeCars(data.cars));
+          return;
+        }
+
+        // Last resort: fetch all active listings and filter client-side
+        res = await fetch(getApiUrl('/api/car/active'));
+        data = await safeJsonResponse(res);
+        if (res.ok && data?.ok && Array.isArray(data.cars)) {
+          const filtered = data.cars.filter((car: SellerCar & { owner?: { _id?: string; id?: string } | string }) => {
+            const ownerRef = car.owner;
+            const ownerRefId =
+              typeof ownerRef === 'object' && ownerRef !== null
+                ? ownerRef._id || ownerRef.id
+                : ownerRef;
+            return String(ownerRefId) === String(userId);
+          });
+          setUserCars(normalizeCars(filtered));
+        } else {
+          setUserCars([]);
+        }
+      } catch (error) {
+        console.error('Error fetching user cars:', error);
+        setUserCars([]);
+      } finally {
+        setLoadingUserCars(false);
+      }
+    };
+
+    if (userId) {
+      fetchUserCars();
+    }
+  }, [userId]);
+
   // Check if user can rate this seller
   useEffect(() => {
     const checkCanRate = async () => {
@@ -134,14 +206,14 @@ export default function UserDetailsPage() {
       }
 
       try {
-        const res = await fetch(`/api/rate/user/${userId}/can-rate`, {
+        const res = await fetch(getApiUrl(`/api/rate/user/${userId}/can-rate`), {
           headers: {
             'Authorization': `Bearer ${token}`,
           },
         });
         
         if (res.ok) {
-          const data = await res.json();
+          const data = await safeJsonResponse(res);
           if (data.ok) {
             setCanRate(data.canRate || false);
           }
@@ -158,14 +230,14 @@ export default function UserDetailsPage() {
       }
 
       try {
-        const res = await fetch(`/api/rate/user/${userId}/my-rate`, {
+        const res = await fetch(getApiUrl(`/api/rate/user/${userId}/my-rate`), {
           headers: {
             'Authorization': `Bearer ${token}`,
           },
         });
         
         if (res.ok) {
-          const data = await res.json();
+          const data = await safeJsonResponse(res);
           if (data.ok && data.rate) {
             setUserRate(data.rate);
             setRatingStar(data.rate.star);
@@ -196,7 +268,7 @@ export default function UserDetailsPage() {
 
     try {
       setIsSubmittingRate(true);
-      const res = await fetch('/api/rate', {
+      const res = await fetch(getApiUrl('/api/rate'), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -211,14 +283,14 @@ export default function UserDetailsPage() {
       });
 
       if (res.ok) {
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (data.ok) {
           alert(userRate ? t('Note mise à jour avec succès') : t('Note ajoutée avec succès'));
           setShowRateModal(false);
           // Refresh rates
-          const ratesRes = await fetch(`/api/rate/user/${userId}`);
+          const ratesRes = await fetch(getApiUrl(`/api/rate/user/${userId}`));
           if (ratesRes.ok) {
-            const ratesData = await ratesRes.json();
+            const ratesData = await safeJsonResponse(ratesRes);
             if (ratesData.ok) {
               setRates(ratesData.rates || []);
               setAverageRating(ratesData.averageRating || 0);
@@ -226,20 +298,20 @@ export default function UserDetailsPage() {
             }
           }
           // Refresh user rate
-          const userRateRes = await fetch(`/api/rate/user/${userId}/my-rate`, {
+          const userRateRes = await fetch(getApiUrl(`/api/rate/user/${userId}/my-rate`), {
             headers: {
               'Authorization': `Bearer ${token}`,
             },
           });
           if (userRateRes.ok) {
-            const userRateData = await userRateRes.json();
+            const userRateData = await safeJsonResponse(userRateRes);
             if (userRateData.ok && userRateData.rate) {
               setUserRate(userRateData.rate);
             }
           }
         }
       } else {
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         alert(data.message || t("Erreur lors de l'envoi de la note"));
       }
     } catch (error) {
@@ -248,6 +320,16 @@ export default function UserDetailsPage() {
     } finally {
       setIsSubmittingRate(false);
     }
+  };
+
+  const getCarStatusBadge = (status: string) => {
+    if (status === 'actif') {
+      return { label: t('Certifié'), className: 'bg-gradient-to-r from-teal-500 to-cyan-500' };
+    }
+    if (status === 'en_attente') {
+      return { label: t('En attente'), className: 'bg-gradient-to-r from-amber-500 to-orange-500' };
+    }
+    return { label: t('Non certifié'), className: 'bg-gradient-to-r from-gray-500 to-gray-600' };
   };
 
   if (loading) {
@@ -452,6 +534,80 @@ export default function UserDetailsPage() {
                   {canRate && (
                     <p className="text-sm text-gray-500 mt-2">{t('Soyez le premier à noter ce vendeur !')}</p>
                   )}
+                </div>
+              )}
+            </div>
+
+            {/* Seller listings */}
+            <div className="border-t border-gray-200 pt-6 mt-6">
+              <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] mb-6">
+                {t('Annonces de ce vendeur')}
+              </h2>
+
+              {loadingUserCars ? (
+                <div className="text-center py-8">
+                  <svg className="animate-spin h-8 w-8 text-teal-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                </div>
+              ) : userCars.length > 0 ? (
+                <div className="grid sm:grid-cols-2 gap-5">
+                  {userCars.map((car) => {
+                    const carId = car._id || car.id;
+                    const imgUrl = car.images?.[0] ? getImageUrl(car.images[0]) : null;
+                    const statusBadge = getCarStatusBadge(car.status);
+                    return (
+                      <Link
+                        key={carId}
+                        href={`/cars/${carId}`}
+                        className="group overflow-hidden rounded-2xl border-2 border-gray-100 bg-white shadow-md transition-all hover:-translate-y-1 hover:border-teal-300 hover:shadow-xl"
+                      >
+                        <div className="relative h-44 overflow-hidden bg-gray-100">
+                          {imgUrl ? (
+                            <Image
+                              src={imgUrl}
+                              alt={`${car.brand} ${car.model}`}
+                              fill
+                              className="object-cover transition-transform duration-300 group-hover:scale-105"
+                              unoptimized
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-200 to-gray-300">
+                              <svg className="h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                              </svg>
+                            </div>
+                          )}
+                          <div className="absolute bottom-2 right-2 rounded-lg bg-white/90 px-2 py-1 text-xs font-semibold text-gray-800 shadow">
+                            {car.year}
+                          </div>
+                          <div className={`absolute top-2 left-2 rounded-full px-3 py-1 text-xs font-bold text-white shadow ${statusBadge.className}`}>
+                            {statusBadge.label}
+                          </div>
+                        </div>
+                        <div className="p-4">
+                          <h3 className="truncate text-lg font-bold text-gray-900 group-hover:text-teal-700">
+                            {car.brand} {car.model}
+                          </h3>
+                          <div className="mt-2 flex items-center justify-between gap-2 text-sm text-gray-600">
+                            <span>{car.km.toLocaleString()} km</span>
+                            <span className="font-bold text-teal-600">
+                              {car.price.toLocaleString()} {t('DA')}
+                            </span>
+                          </div>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-gray-200 bg-gray-50 py-8 text-center">
+                  <svg className="mx-auto mb-3 h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10m9 0H6m7 0h5l1.5 4h-6.5" />
+                  </svg>
+                  <p className="text-gray-600">{t('Aucune annonce active pour ce vendeur')}</p>
                 </div>
               )}
             </div>

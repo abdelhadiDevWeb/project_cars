@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import { useState, useEffect } from "react";
 import { useUser } from "../../../contexts/UserContext";
 import Image from "next/image";
@@ -7,6 +8,13 @@ import { getImageUrl } from "../../../utils/backend";
 import QRCode from "react-qr-code";
 import { useT } from "../../../utils/i18n";
 import { useLanguage } from "../../../contexts/LanguageContext";
+import {
+  dashboardPageClassWorkshop,
+  dashboardTitleClass,
+  dashboardSubtitleClass,
+  dashboardCardClass,
+  dashboardStatValueClassMd,
+} from "../../../hooks/useDashboardSidebar";
 
 interface Appointment {
   _id: string;
@@ -80,7 +88,7 @@ export default function TodayPage() {
 
       try {
         setLoading(true);
-        const res = await fetch('/api/workshop-stats/today', {
+        const res = await fetch(getApiUrl('/api/workshop-stats/today'), {
           headers: {
             'Authorization': `Bearer ${token}`,
           },
@@ -95,7 +103,7 @@ export default function TodayPage() {
           return;
         }
 
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
 
         if (res.ok && data.ok) {
           setAppointments(data.appointments || []);
@@ -111,14 +119,14 @@ export default function TodayPage() {
   const fetchNotifications = async () => {
     if (!user || !token) return;
     try {
-      const res = await fetch('/api/notification', {
+      const res = await fetch(getApiUrl('/api/notification'), {
         headers: { 'Authorization': `Bearer ${token}` },
         cache: 'no-store',
       });
 
       if (!res.ok) return;
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (data.ok && Array.isArray(data.notifications)) {
         const filtered = data.notifications.filter((n: any) => n.type !== 'other');
         setNotifications(filtered);
@@ -238,7 +246,7 @@ export default function TodayPage() {
       }
 
       // Update appointment status
-      const res = await fetch(`/api/rdv-workshop/${appointmentId}/status`, {
+      const res = await fetch(getApiUrl(`/api/rdv-workshop/${appointmentId}/status`), {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -255,7 +263,7 @@ export default function TodayPage() {
         return;
       }
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       if (!res.ok) {
         setError(data?.message || t("Erreur lors de la mise à jour du statut"));
@@ -310,7 +318,7 @@ export default function TodayPage() {
           // Create facture
           if (factureTotal > 0) {
             try {
-              const factureRes = await fetch('/api/facture', {
+              const factureRes = await fetch(getApiUrl('/api/facture'), {
                 method: 'POST',
                 headers: {
                   'Authorization': `Bearer ${token}`,
@@ -324,7 +332,7 @@ export default function TodayPage() {
               });
 
               if (!factureRes.ok) {
-                console.error('Error creating facture:', await factureRes.json());
+                console.error('Error creating facture:', await safeJsonResponse(factureRes));
               }
             } catch (factureError) {
               console.error('Error creating facture:', factureError);
@@ -334,13 +342,13 @@ export default function TodayPage() {
       }
 
       // Refresh appointments
-      const refreshRes = await fetch('/api/workshop-stats/today', {
+      const refreshRes = await fetch(getApiUrl('/api/workshop-stats/today'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
       if (refreshRes.ok) {
-        const refreshData = await refreshRes.json();
+        const refreshData = await safeJsonResponse(refreshRes);
         if (refreshData.ok && refreshData.appointments) {
           setAppointments(refreshData.appointments);
           setStats(refreshData.stats || { total: 0, completed: 0, pending: 0, progress: 0 });
@@ -376,7 +384,7 @@ export default function TodayPage() {
         formData.append('images', file);
       });
 
-      const res = await fetch(`/api/rdv-workshop/${selectedAppointment._id || selectedAppointment.id}/images`, {
+      const res = await fetch(getApiUrl(`/api/rdv-workshop/${selectedAppointment._id || selectedAppointment.id}/images`), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -384,7 +392,7 @@ export default function TodayPage() {
         body: formData,
       });
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       if (!res.ok) {
         setError(data?.message || t("Erreur lors de l'upload des images"));
@@ -394,13 +402,13 @@ export default function TodayPage() {
 
       // Refresh appointments
       let updatedAppointment = null;
-      const refreshRes = await fetch('/api/workshop-stats/today', {
+      const refreshRes = await fetch(getApiUrl('/api/workshop-stats/today'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
       if (refreshRes.ok) {
-        const refreshData = await refreshRes.json();
+        const refreshData = await safeJsonResponse(refreshRes);
         if (refreshData.ok && refreshData.appointments) {
           setAppointments(refreshData.appointments);
           
@@ -455,7 +463,7 @@ export default function TodayPage() {
       const formData = new FormData();
       formData.append('rapport_pdf', selectedPdf);
 
-      const res = await fetch(`/api/rdv-workshop/${selectedAppointment._id || selectedAppointment.id}/pdf`, {
+      const res = await fetch(getApiUrl(`/api/rdv-workshop/${selectedAppointment._id || selectedAppointment.id}/pdf`), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -463,7 +471,7 @@ export default function TodayPage() {
         body: formData,
       });
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       if (!res.ok) {
         setError(data?.message || t("Erreur lors de l'upload du PDF"));
@@ -473,13 +481,13 @@ export default function TodayPage() {
 
       // Refresh appointments
       let updatedAppointment = null;
-      const refreshRes = await fetch('/api/workshop-stats/today', {
+      const refreshRes = await fetch(getApiUrl('/api/workshop-stats/today'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
       if (refreshRes.ok) {
-        const refreshData = await refreshRes.json();
+        const refreshData = await safeJsonResponse(refreshRes);
         if (refreshData.ok && refreshData.appointments) {
           setAppointments(refreshData.appointments);
           
@@ -527,7 +535,7 @@ export default function TodayPage() {
 
   if (loading) {
     return (
-      <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100 flex items-center justify-center min-h-screen">
+      <div className={`${dashboardPageClassWorkshop} flex items-center justify-center min-h-[50vh]`}>
         <div className="text-center">
           <svg className="animate-spin h-12 w-12 text-blue-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -548,10 +556,10 @@ export default function TodayPage() {
   const pendingTodayCount = appointments.filter(a => a.status === 'en_attente').length;
 
   return (
-    <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2 flex items-center gap-3">
+    <div className={dashboardPageClassWorkshop}>
+      <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className={`${dashboardTitleClass} flex flex-wrap items-center gap-2 sm:gap-3`}>
             {t('Liste du jour')}
             {todayAppointmentsCount > 0 && (
               <span className="px-3 py-1 bg-blue-500 text-white rounded-full text-sm font-bold">
@@ -559,7 +567,7 @@ export default function TodayPage() {
               </span>
             )}
           </h1>
-          <p className="text-gray-600">{today}</p>
+          <p className={dashboardSubtitleClass}>{today}</p>
         </div>
         {pendingTodayCount > 0 && (
           <div className="px-4 py-2 bg-orange-100 border-2 border-orange-300 rounded-xl">
@@ -574,7 +582,7 @@ export default function TodayPage() {
       </div>
 
       {/* Notifications (socket) */}
-      <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 mb-6">
+      <div className={`${dashboardCardClass} mb-4 sm:mb-6`}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)]">
             {t('Notifications')}
@@ -615,12 +623,12 @@ export default function TodayPage() {
       </div>
 
       {/* Tab Buttons */}
-      <div className="mb-6 flex gap-4 bg-white rounded-2xl shadow-lg p-2 border border-gray-200">
+      <div className="mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4 bg-white rounded-2xl shadow-lg p-2 border border-gray-200">
         <button
           onClick={() => setActiveTab('accepted')}
-          className={`flex-1 px-6 py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 ${
+          className={`flex-1 w-full sm:w-auto px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 ${
             activeTab === 'accepted'
-              ? 'bg-gradient-to-r from-green-500 to-green-600 text-white shadow-lg transform scale-105'
+              ? 'bg-gradient-to-r from-green-500 to-green-600 text-white shadow-lg sm:transform sm:scale-105'
               : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
           }`}
         >
@@ -637,9 +645,9 @@ export default function TodayPage() {
         
         <button
           onClick={() => setActiveTab('en_cours')}
-          className={`flex-1 px-6 py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 ${
+          className={`flex-1 w-full sm:w-auto px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 ${
             activeTab === 'en_cours'
-              ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg transform scale-105'
+              ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg sm:transform sm:scale-105'
               : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
           }`}
         >
@@ -657,9 +665,9 @@ export default function TodayPage() {
         
         <button
           onClick={() => setActiveTab('finish')}
-          className={`flex-1 px-6 py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 ${
+          className={`flex-1 w-full sm:w-auto px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 ${
             activeTab === 'finish'
-              ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg transform scale-105'
+              ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg sm:transform sm:scale-105'
               : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
           }`}
         >
@@ -676,11 +684,11 @@ export default function TodayPage() {
       </div>
 
       {/* Progress Card */}
-      <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 mb-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)]">{t('Progression du jour')}</h2>
+      <div className={`${dashboardCardClass} mb-4 sm:mb-6`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4">
+          <h2 className="text-lg sm:text-xl font-bold text-gray-900 font-[var(--font-poppins)]">{t('Progression du jour')}</h2>
           <div className="text-right">
-            <p className="text-3xl font-bold text-blue-600 font-[var(--font-poppins)]">{stats.progress}%</p>
+            <p className={`${dashboardStatValueClassMd} text-blue-600`}>{stats.progress}%</p>
             <p className="text-sm text-gray-600">{t('{done} / {total} terminés', { done: stats.completed, total: stats.total })}</p>
           </div>
         </div>
@@ -697,7 +705,7 @@ export default function TodayPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4 mt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
           <div className="text-center p-4 bg-blue-50 rounded-xl">
             <p className="text-2xl font-bold text-blue-600 font-[var(--font-poppins)]">{stats.total}</p>
             <p className="text-sm text-gray-600 mt-1">{t('Total')}</p>
@@ -727,7 +735,7 @@ export default function TodayPage() {
 
       {/* En Cours Appointments Section */}
       {activeTab === 'en_cours' && (
-      <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
+      <div className={dashboardCardClass}>
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] flex items-center gap-2">
             <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -753,7 +761,7 @@ export default function TodayPage() {
               .map((appointment) => (
                 <div 
                   key={appointment._id || appointment.id} 
-                  className="p-6 rounded-xl border-2 border-blue-200 bg-blue-50/50 transition-all hover:shadow-lg"
+                  className="p-4 sm:p-6 rounded-xl border-2 border-blue-200 bg-blue-50/50 transition-all hover:shadow-lg"
                 >
                   <div className="flex flex-col lg:flex-row gap-6">
                     {/* Car Image */}
@@ -854,7 +862,7 @@ export default function TodayPage() {
                       </div>
 
                       {/* Actions */}
-                      <div className="flex flex-wrap gap-3">
+                      <div className="flex flex-col sm:flex-row flex-wrap gap-3">
                         {/* Only show button if both images and PDF are not uploaded */}
                         {(!appointment.images || appointment.images.length === 0 || !appointment.rapport_pdf) && (
                           <button
@@ -862,7 +870,7 @@ export default function TodayPage() {
                               setSelectedAppointment(appointment);
                               setShowUploadModal(true);
                             }}
-                            className="px-6 py-2.5 bg-purple-500 hover:bg-purple-600 text-white rounded-lg font-semibold transition-colors text-sm flex items-center gap-2"
+                            className="w-full sm:w-auto px-6 py-2.5 bg-purple-500 hover:bg-purple-600 text-white rounded-lg font-semibold transition-colors text-sm flex items-center justify-center gap-2"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
@@ -915,7 +923,7 @@ export default function TodayPage() {
 
       {/* Accepted Appointments Section */}
       {activeTab === 'accepted' && (
-      <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
+      <div className={dashboardCardClass}>
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] flex items-center gap-2">
             <svg className="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -939,7 +947,7 @@ export default function TodayPage() {
               .map((appointment) => (
                 <div 
                   key={appointment._id || appointment.id} 
-                  className="p-6 rounded-xl border-2 border-green-200 bg-green-50/50 transition-all hover:shadow-lg"
+                  className="p-4 sm:p-6 rounded-xl border-2 border-green-200 bg-green-50/50 transition-all hover:shadow-lg"
                 >
                   <div className="flex flex-col lg:flex-row gap-6">
                     {/* Car Image */}
@@ -1084,7 +1092,7 @@ export default function TodayPage() {
 
       {/* Finished Appointments Section */}
       {activeTab === 'finish' && (
-      <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
+      <div className={dashboardCardClass}>
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] flex items-center gap-2">
             <svg className="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1108,7 +1116,7 @@ export default function TodayPage() {
               .map((appointment) => (
                 <div 
                   key={appointment._id || appointment.id} 
-                  className="p-6 rounded-xl border-2 border-purple-200 bg-purple-50/50 transition-all hover:shadow-lg"
+                  className="p-4 sm:p-6 rounded-xl border-2 border-purple-200 bg-purple-50/50 transition-all hover:shadow-lg"
                 >
                   <div className="flex flex-col lg:flex-row gap-6">
                     {/* Car Image */}
@@ -1215,7 +1223,7 @@ export default function TodayPage() {
                           {appointment.images && appointment.images.length > 0 && (
                             <div className="mb-3">
                               <p className="text-xs text-gray-600 mb-2">{t('Images')} ({appointment.images.length})</p>
-                              <div className="grid grid-cols-4 gap-2">
+                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                 {appointment.images.slice(0, 4).map((image, index) => (
                                   <div key={index} className="relative h-16 rounded-lg overflow-hidden border border-gray-200">
                                     <Image
@@ -1350,8 +1358,8 @@ export default function TodayPage() {
             }}
           ></div>
           <div className="fixed inset-0 flex items-center justify-center z-50 p-4 animate-fadeIn">
-            <div className="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-gray-200 animate-slideUp modal-scroll-blue">
-              <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600 rounded-t-3xl">
+            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto border border-gray-200 animate-slideUp modal-scroll-blue">
+              <div className="p-4 sm:p-6 border-b border-gray-200 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600 rounded-t-3xl">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
@@ -1384,7 +1392,7 @@ export default function TodayPage() {
                 </div>
               </div>
 
-              <div className="p-6 space-y-6">
+              <div className="p-4 sm:p-6 space-y-6">
                 {/* Existing Images */}
                 {selectedAppointment.images && selectedAppointment.images.length > 0 && (
                   <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
@@ -1394,7 +1402,7 @@ export default function TodayPage() {
                       </svg>
                       {t('Images existantes ({n})', { n: selectedAppointment.images.length })}
                     </h3>
-                    <div className="grid grid-cols-3 gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
                       {selectedAppointment.images.map((image, index) => (
                         <div key={index} className="relative group">
                           <Image
@@ -1542,8 +1550,8 @@ export default function TodayPage() {
             }}
           ></div>
           <div className="fixed inset-0 flex items-center justify-center z-50 p-4 animate-fadeIn">
-            <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full border border-gray-200 animate-slideUp">
-              <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-purple-500 via-purple-600 to-indigo-600 rounded-t-3xl">
+            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto border border-gray-200 animate-slideUp">
+              <div className="p-4 sm:p-6 border-b border-gray-200 bg-gradient-to-r from-purple-500 via-purple-600 to-indigo-600 rounded-t-3xl">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
@@ -1575,7 +1583,7 @@ export default function TodayPage() {
                 </div>
               </div>
 
-              <div className="p-6 space-y-4">
+              <div className="p-4 sm:p-6 space-y-4">
                 <div className="space-y-3">
                   <button
                     onClick={() => setSelectedService('mécanique')}
@@ -1705,8 +1713,8 @@ export default function TodayPage() {
             }}
           ></div>
           <div className="fixed inset-0 flex items-center justify-center z-50 p-4 animate-fadeIn">
-            <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full border border-gray-200 animate-slideUp">
-              <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600 rounded-t-3xl">
+            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto border border-gray-200 animate-slideUp">
+              <div className="p-4 sm:p-6 border-b border-gray-200 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600 rounded-t-3xl">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
@@ -1737,7 +1745,7 @@ export default function TodayPage() {
                 </div>
               </div>
 
-              <div className="p-6 space-y-4">
+              <div className="p-4 sm:p-6 space-y-4">
                 <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
                   <p className="text-sm text-gray-700">
                     Si vous choisissez <strong>"Oui"</strong>, une facture sera automatiquement créée avec les détails de la vérification.
@@ -1747,7 +1755,7 @@ export default function TodayPage() {
                   </p>
                 </div>
 
-                <div className="flex gap-3 pt-4">
+                <div className="flex flex-col sm:flex-row gap-3 pt-4">
                   <button
                     onClick={() => {
                       setShowConfirmFactureModal(false);

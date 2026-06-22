@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -8,6 +9,13 @@ import { getImageUrl } from "../../../utils/backend";
 import QRCode from "react-qr-code";
 import { useT } from "../../../utils/i18n";
 import SponsorSection from "./SponsorSection";
+
+const MY_CARS_FILTERS = ['all', 'no_proccess', 'en_attente', 'actif', 'sponsor'] as const;
+type MyCarsFilter = (typeof MY_CARS_FILTERS)[number];
+
+function isMyCarsFilter(value: string | null): value is MyCarsFilter {
+  return !!value && (MY_CARS_FILTERS as readonly string[]).includes(value);
+}
 
 interface Car {
   _id: string;
@@ -69,6 +77,29 @@ export default function MyCarsPage() {
   const [imagesToDelete, setImagesToDelete] = useState<string[]>([]);
   const [carAppointments, setCarAppointments] = useState<Record<string, any[]>>({});
 
+  const setFilterAndUrl = (value: MyCarsFilter) => {
+    setFilter(value);
+    const params = new URLSearchParams(searchParams.toString());
+    if (value === 'all') {
+      params.delete('filter');
+    } else {
+      params.set('filter', value);
+    }
+    const qs = params.toString();
+    router.replace(qs ? `/dashboard-seller/my-cars?${qs}` : '/dashboard-seller/my-cars', {
+      scroll: false,
+    });
+  };
+
+  useEffect(() => {
+    const urlFilter = searchParams.get('filter');
+    if (isMyCarsFilter(urlFilter)) {
+      setFilter(urlFilter);
+    } else if (searchParams.get('sponsor_payment')) {
+      setFilter('sponsor');
+    }
+  }, [searchParams]);
+
   // Fetch cars from API
   useEffect(() => {
     const fetchCars = async () => {
@@ -79,7 +110,7 @@ export default function MyCarsPage() {
           return;
         }
 
-        const res = await fetch("/api/car/my-cars", {
+        const res = await fetch(getApiUrl("/api/car/my-cars"), {
           method: "GET",
           headers: {
             "Authorization": `Bearer ${token}`,
@@ -96,7 +127,7 @@ export default function MyCarsPage() {
           return;
         }
 
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (!res.ok) {
           setError(data?.message || t("Erreur lors du chargement des voitures"));
           setLoading(false);
@@ -159,14 +190,14 @@ export default function MyCarsPage() {
         const token = localStorage.getItem('token');
         if (!token) return;
 
-        const res = await fetch('/api/rdv-workshop/my-appointments', {
+        const res = await fetch(getApiUrl('/api/rdv-workshop/my-appointments'), {
           headers: {
             'Authorization': `Bearer ${token}`,
           },
         });
 
         if (res.ok) {
-          const data = await res.json();
+          const data = await safeJsonResponse(res);
           if (data.ok && data.appointments) {
             // Group appointments by car ID
             const appointmentsByCar: Record<string, any[]> = {};
@@ -284,7 +315,7 @@ export default function MyCarsPage() {
         // Add existing images to keep (always send, even if empty array)
         formData.append('existingImages', JSON.stringify(existingImages));
 
-        const res = await fetch(`/api/car/update/${carId}`, {
+        const res = await fetch(getApiUrl(`/api/car/update/${carId}`), {
           method: "PUT",
           headers: {
             "Authorization": `Bearer ${token}`,
@@ -302,7 +333,7 @@ export default function MyCarsPage() {
           return;
         }
 
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (!res.ok) {
           setError(data?.message || t("Erreur lors de la mise à jour"));
           setIsUpdating(false);
@@ -323,7 +354,7 @@ export default function MyCarsPage() {
       }
 
       // No images to update or delete, use JSON
-      const res = await fetch(`/api/car/update/${carId}`, {
+      const res = await fetch(getApiUrl(`/api/car/update/${carId}`), {
         method: "PUT",
         headers: {
           "Authorization": `Bearer ${token}`,
@@ -356,7 +387,7 @@ export default function MyCarsPage() {
         return;
       }
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (!res.ok) {
         setError(data?.message || t("Erreur lors de la mise à jour"));
         setIsUpdating(false);
@@ -403,7 +434,7 @@ export default function MyCarsPage() {
         return;
       }
 
-      const res = await fetch(`/api/car/delete/${carId}`, {
+      const res = await fetch(getApiUrl(`/api/car/delete/${carId}`), {
         method: "DELETE",
         headers: {
           "Authorization": `Bearer ${token}`,
@@ -420,7 +451,7 @@ export default function MyCarsPage() {
         return;
       }
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (!res.ok) {
         setError(data?.message || t("Erreur lors de la suppression"));
         setDeletingCarId(null);
@@ -468,15 +499,15 @@ export default function MyCarsPage() {
   };
 
   return (
-    <div className="p-6 bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100">
+      <div className="mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">{t('Mes voitures')}</h1>
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">{t('Mes voitures')}</h1>
           <p className="text-gray-600">{t('Gérez toutes vos annonces de véhicules')}</p>
         </div>
         <Link
           href="/dashboard-seller/add-car"
-          className="px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors shadow-lg flex items-center gap-2"
+          className="w-full sm:w-auto px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors shadow-lg flex items-center justify-center gap-2"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -496,18 +527,18 @@ export default function MyCarsPage() {
         )}
 
         {/* Filters */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 mb-6">
-          <div className="flex flex-wrap gap-3">
+        <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 border border-gray-200 mb-6 overflow-x-auto">
+          <div className="flex flex-wrap gap-3 min-w-0">
             {[
               { value: 'all', label: t('Toutes'), count: myCars.length },
               { value: 'no_proccess', label: t('Non traité'), count: myCars.filter(c => c.status === 'no_proccess').length },
               { value: 'en_attente', label: t('En attente'), count: myCars.filter(c => c.status === 'en_attente').length },
               { value: 'actif', label: t('Actives'), count: myCars.filter(c => c.status === 'actif').length },
-              { value: 'sold', label: t('Vendues'), count: myCars.filter(c => c.status === 'sold').length },
+              // { value: 'sold', label: t('Vendues'), count: myCars.filter(c => c.status === 'sold').length },
             ].map((filterOption) => (
               <button
                 key={filterOption.value}
-                onClick={() => setFilter(filterOption.value)}
+                onClick={() => setFilterAndUrl(filterOption.value as MyCarsFilter)}
                 className={`px-6 py-2 rounded-lg font-semibold transition-colors ${
                   filter === filterOption.value
                     ? 'bg-teal-500 text-white'
@@ -518,7 +549,7 @@ export default function MyCarsPage() {
               </button>
             ))}
             <button
-              onClick={() => setFilter('sponsor')}
+              onClick={() => setFilterAndUrl('sponsor')}
               className={`px-6 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2 ${
                 filter === 'sponsor'
                   ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md'
@@ -658,13 +689,13 @@ export default function MyCarsPage() {
                 </div>
                     )}
 
-                <div className="flex gap-2 pt-2">
+                <div className="flex flex-col sm:flex-row gap-2 pt-2">
                       <button
                         onClick={() => {
                           setViewingCar(car);
                           setSelectedImageIndex(0);
                         }}
-                    className="flex-1 px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors text-center text-sm"
+                    className="w-full sm:flex-1 px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors text-center text-sm"
                   >
                     {t('Voir')}
                       </button>
@@ -689,10 +720,10 @@ export default function MyCarsPage() {
 
             {/* Edit Modal */}
             {editingCar && (
-              <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fadeIn">
-                <div className="bg-white rounded-3xl shadow-2xl max-w-5xl w-full max-h-[95vh] border border-gray-200 animate-slideUp">
+              <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4 animate-fadeIn">
+                <div className="bg-white rounded-3xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto mx-3 sm:mx-4 border border-gray-200 animate-slideUp">
                   {/* Header with Gradient */}
-                  <div className="flex items-center justify-between p-6 bg-gradient-to-r from-teal-500 via-teal-600 to-cyan-500 rounded-t-3xl">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 p-4 sm:p-6 bg-gradient-to-r from-teal-500 via-teal-600 to-cyan-500 rounded-t-3xl">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
                         <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -718,7 +749,7 @@ export default function MyCarsPage() {
                     </button>
                   </div>
 
-                  <div className="p-6 space-y-6 overflow-y-auto max-h-[calc(95vh-120px)]">
+                  <div className="p-4 sm:p-6 space-y-6">
                     {/* Basic Information Card */}
                     <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 border border-gray-200 shadow-sm">
                       <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
@@ -980,7 +1011,7 @@ export default function MyCarsPage() {
                           <label className="block text-sm font-medium text-gray-700 mb-3">
                             Images existantes ({existingImages.length})
                           </label>
-                          <div className="grid grid-cols-4 gap-4">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                             {existingImages.map((imagePath, index) => (
                               <div key={index} className="relative group bg-white rounded-xl p-2 border-2 border-gray-200 hover:border-teal-400 transition-all shadow-sm hover:shadow-md">
                                 <Image
@@ -1063,7 +1094,7 @@ export default function MyCarsPage() {
                         {editImagePreviews.length > 0 && (
                           <div className="mt-4">
                             <p className="text-sm font-medium text-teal-700 mb-3">Nouvelles images ({editImagePreviews.length})</p>
-                            <div className="grid grid-cols-4 gap-4">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                               {editImagePreviews.map((preview, index) => (
                                 <div key={index} className="relative bg-white rounded-xl p-2 border-2 border-teal-200 hover:border-teal-400 transition-all shadow-sm hover:shadow-md">
                                   <Image
@@ -1093,11 +1124,11 @@ export default function MyCarsPage() {
                     </div>
 
                     {/* Action Buttons */}
-                    <div className="flex gap-4 pt-4 border-t border-gray-200 mt-auto">
+                    <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4 border-t border-gray-200 mt-auto">
                       <button
                         onClick={() => handleUpdate((editingCar._id || editingCar.id)!)}
                         disabled={isUpdating}
-                        className="flex-1 px-6 py-3 bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="w-full sm:flex-1 px-6 py-3 bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                       >
                         {isUpdating ? (
                           <>
@@ -1118,7 +1149,7 @@ export default function MyCarsPage() {
                       </button>
                       <button
                         onClick={() => setEditingCar(null)}
-                        className="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all border border-gray-300 hover:border-gray-400"
+                        className="w-full sm:w-auto px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all border border-gray-300 hover:border-gray-400"
                       >
                         Annuler
                       </button>
@@ -1130,9 +1161,9 @@ export default function MyCarsPage() {
 
             {/* Car Details Modal */}
             {viewingCar && (
-              <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fadeIn">
-                <div className="bg-white rounded-2xl shadow-2xl max-w-6xl w-full h-[95vh] flex flex-col border border-gray-200 animate-slideUp">
-                  <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200 px-6 pt-6">
+              <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4 animate-fadeIn">
+                <div className="bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-y-auto mx-3 sm:mx-4 flex flex-col border border-gray-200 animate-slideUp">
+                  <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200 px-4 sm:px-6 pt-4 sm:pt-6">
                     <h2 className="text-2xl font-bold text-gray-900 font-[var(--font-poppins)]">
                       Détails de la voiture
                     </h2>
@@ -1146,7 +1177,7 @@ export default function MyCarsPage() {
                     </button>
                   </div>
 
-                  <div className="flex-1 overflow-y-auto space-y-6 px-6 pb-6">
+                  <div className="flex-1 space-y-6 px-4 sm:px-6 pb-4 sm:pb-6">
                     {/* Main Image with Navigation */}
                     <div className="relative h-64 lg:h-96 rounded-2xl overflow-hidden border border-gray-200">
                       {viewingCar.images && viewingCar.images.length > 0 && getImageUrl(viewingCar.images[selectedImageIndex]) ? (
@@ -1229,11 +1260,11 @@ export default function MyCarsPage() {
 
                     {/* Car Information */}
                     <div className="bg-gray-50 rounded-2xl p-6 space-y-4">
-                      <h3 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)]">
+                      <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 font-[var(--font-poppins)]">
                         {viewingCar.brand} {viewingCar.model} {viewingCar.year}
                       </h3>
 
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                         <div className="p-4 bg-white rounded-lg">
                           <p className="text-sm text-gray-600 mb-1">Année</p>
                           <p className="text-lg font-semibold text-gray-900">{viewingCar.year}</p>
@@ -1375,10 +1406,10 @@ export default function MyCarsPage() {
                     </div>
 
                     {/* Action Buttons - Read-only view, no edit/delete */}
-                    <div className="flex justify-end gap-4 pt-4 border-t border-gray-200 mt-auto">
+                    <div className="flex flex-col sm:flex-row justify-end gap-3 sm:gap-4 pt-4 border-t border-gray-200 mt-auto">
                       <button
                         onClick={() => setViewingCar(null)}
-                        className="px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors"
+                        className="w-full sm:w-auto px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors"
                       >
                         Fermer
                       </button>

@@ -1,7 +1,16 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import {
+  dashboardPageClassAdmin,
+  dashboardTitleClass,
+  dashboardSubtitleClass,
+  dashboardCardClass,
+  dashboardStatCardClass,
+  dashboardStatValueClassMd,
+} from '../../../hooks/useDashboardSidebar';
 
 interface TypeAbonnement {
   id: string;
@@ -91,7 +100,7 @@ export default function AbonnementPage() {
   const syncExpiredAbonnements = async () => {
     try {
       const token = localStorage.getItem('token');
-      await fetch('/api/abonnement/client/sync-expired', {
+      await fetch(getApiUrl('/api/abonnement/client/sync-expired'), {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
       });
@@ -111,28 +120,28 @@ export default function AbonnementPage() {
       const token = localStorage.getItem('token');
 
       // Ensure status is synced with latest subscription expiry before loading lists
-      await fetch('/api/abonnement/client/sync-expired', {
+      await fetch(getApiUrl('/api/abonnement/client/sync-expired'), {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
       });
       
       const [typesRes, usersRes, workshopsRes, abonnementsRes] = await Promise.all([
-        fetch('/api/abonnement/types', {
+        fetch(getApiUrl('/api/abonnement/types'), {
           headers: { 'Authorization': `Bearer ${token}` },
         }),
-        fetch('/api/abonnement/users/inactive', {
+        fetch(getApiUrl('/api/abonnement/users/inactive'), {
           headers: { 'Authorization': `Bearer ${token}` },
         }),
-        fetch('/api/abonnement/workshops/inactive', {
+        fetch(getApiUrl('/api/abonnement/workshops/inactive'), {
           headers: { 'Authorization': `Bearer ${token}` },
         }),
-        fetch('/api/abonnement/client', {
+        fetch(getApiUrl('/api/abonnement/client'), {
           headers: { 'Authorization': `Bearer ${token}` },
         }),
       ]);
 
       if (typesRes.ok) {
-        const typesData = await typesRes.json();
+        const typesData = await safeJsonResponse(typesRes);
         if (typesData.ok) {
           const typesWithId = (typesData.types || []).map((type: any) => ({
             ...type,
@@ -148,7 +157,7 @@ export default function AbonnementPage() {
       }
 
       if (usersRes.ok) {
-        const usersData = await usersRes.json();
+        const usersData = await safeJsonResponse(usersRes);
         if (usersData.ok) {
           // Map _id to id for users if needed
           const usersWithId = (usersData.users || []).map((user: any) => ({
@@ -160,7 +169,7 @@ export default function AbonnementPage() {
       }
 
       if (workshopsRes.ok) {
-        const workshopsData = await workshopsRes.json();
+        const workshopsData = await safeJsonResponse(workshopsRes);
         if (workshopsData.ok) {
           // Map _id to id for workshops if needed
           const workshopsWithId = (workshopsData.workshops || []).map((workshop: any) => ({
@@ -172,7 +181,7 @@ export default function AbonnementPage() {
       }
 
       if (abonnementsRes.ok) {
-        const abonnementsData = await abonnementsRes.json();
+        const abonnementsData = await safeJsonResponse(abonnementsRes);
         if (abonnementsData.ok) {
           // Map _id to id for abonnements if needed
           const abonnementsWithId = (abonnementsData.abonnements || []).map((abonnement: any) => ({
@@ -199,7 +208,7 @@ export default function AbonnementPage() {
     try {
       setIsSubmitting(true);
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/abonnement/types', {
+      const response = await fetch(getApiUrl('/api/abonnement/types'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -212,7 +221,7 @@ export default function AbonnementPage() {
         }),
       });
 
-      const data = await response.json();
+      const data = await safeJsonResponse(response);
       if (data.ok) {
         setTypes([...types, data.type]);
         setNewType({ name: '', time: '', price: '' });
@@ -240,7 +249,7 @@ export default function AbonnementPage() {
     try {
       setIsSubmitting(true);
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/abonnement/types/bulk', {
+      const response = await fetch(getApiUrl('/api/abonnement/types/bulk'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -255,7 +264,7 @@ export default function AbonnementPage() {
         }),
       });
 
-      const data = await response.json();
+      const data = await safeJsonResponse(response);
       if (data.ok) {
         setTypes([...types, ...data.types]);
         setBulkTypes([{ name: '', time: '', price: '' }]);
@@ -293,7 +302,7 @@ export default function AbonnementPage() {
     try {
       setIsSubmitting(true);
       const token = localStorage.getItem('token');
-      const res = await fetch(`/api/abonnement/types/${editingTypeId}`, {
+      const res = await fetch(getApiUrl(`/api/abonnement/types/${editingTypeId}`), {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -305,7 +314,7 @@ export default function AbonnementPage() {
           price: Number(editTypeForm.price),
         }),
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (data.ok && data.type) {
         setShowEditTypeModal(false);
         setEditingTypeId(null);
@@ -334,11 +343,11 @@ export default function AbonnementPage() {
     try {
       setIsSubmitting(true);
       const token = localStorage.getItem('token');
-      const res = await fetch(`/api/abonnement/types/${tid}`, {
+      const res = await fetch(getApiUrl(`/api/abonnement/types/${tid}`), {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (data.ok) {
         await fetchData(false);
       } else {
@@ -359,11 +368,11 @@ export default function AbonnementPage() {
     try {
       setIsSubmitting(true);
       const token = localStorage.getItem('token');
-      const res = await fetch(`/api/abonnement/types/${tid}/toggle-status`, {
+      const res = await fetch(getApiUrl(`/api/abonnement/types/${tid}/toggle-status`), {
         method: 'PATCH',
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (data.ok) {
         await fetchData(false);
       } else {
@@ -386,7 +395,7 @@ export default function AbonnementPage() {
     try {
       setIsSubmitting(true);
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/abonnement/client', {
+      const response = await fetch(getApiUrl('/api/abonnement/client'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -399,7 +408,7 @@ export default function AbonnementPage() {
         }),
       });
 
-      const data = await response.json();
+      const data = await safeJsonResponse(response);
       if (data.ok) {
         alert('Abonnement créé avec succès');
         setSelectedType('');
@@ -428,7 +437,7 @@ export default function AbonnementPage() {
         { headers: { 'Authorization': `Bearer ${token}` } }
       );
       if (res.ok) {
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (data.ok && data.hasLast) {
           setLastAbonnement(data.abonnement);
         } else {
@@ -454,7 +463,7 @@ export default function AbonnementPage() {
     try {
       setIsSubmitting(true);
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/abonnement/client', {
+      const response = await fetch(getApiUrl('/api/abonnement/client'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -467,7 +476,7 @@ export default function AbonnementPage() {
         }),
       });
 
-      const data = await response.json();
+      const data = await safeJsonResponse(response);
       if (data.ok) {
         alert('Abonnement créé avec succès (copie du dernier)');
         setSelectedType('');
@@ -496,7 +505,7 @@ export default function AbonnementPage() {
 
   if (loading) {
     return (
-      <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100 min-h-screen flex items-center justify-center">
+      <div className={`${dashboardPageClassAdmin} flex items-center justify-center min-h-[50vh]`}>
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-solid border-teal-500 border-r-transparent"></div>
           <p className="mt-4 text-gray-600 font-medium">Chargement...</p>
@@ -514,34 +523,34 @@ export default function AbonnementPage() {
   );
 
   return (
-    <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100 min-h-screen">
+    <div className={dashboardPageClassAdmin}>
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-8 flex items-center justify-between">
-          <div>
-            <h1 className="text-4xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">
+        <div className="mb-4 sm:mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0 flex-1">
+            <h1 className={dashboardTitleClass}>
               Gestion des Abonnements
             </h1>
-            <p className="text-gray-600">
+            <p className={dashboardSubtitleClass}>
               Gérez les types d'abonnement et créez des abonnements pour les clients
             </p>
           </div>
-          <div className="flex flex-wrap gap-3 justify-end">
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-end gap-2 sm:gap-3 w-full lg:w-auto lg:shrink-0">
             <Link
               href="/dashboard-admin/sponsor"
-              className="px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl font-semibold hover:from-amber-600 hover:to-orange-600 transition-all shadow-lg hover:shadow-xl text-center"
+              className="inline-flex items-center justify-center px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl font-semibold hover:from-amber-600 hover:to-orange-600 transition-all shadow-lg hover:shadow-xl text-sm sm:text-base whitespace-nowrap"
             >
               Sponsoring & plans
             </Link>
             <button
               onClick={() => setShowAddTypeModal(true)}
-              className="px-6 py-3 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl font-semibold hover:from-teal-600 hover:to-cyan-600 transition-all shadow-lg hover:shadow-xl"
+              className="inline-flex items-center justify-center px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl font-semibold hover:from-teal-600 hover:to-cyan-600 transition-all shadow-lg hover:shadow-xl text-sm sm:text-base whitespace-nowrap"
             >
               + Ajouter Abonnement
             </button>
             <button
               onClick={() => setShowBulkAddModal(true)}
-              className="px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-500 text-white rounded-xl font-semibold hover:from-blue-600 hover:to-indigo-600 transition-all shadow-lg hover:shadow-xl"
+              className="inline-flex items-center justify-center px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-blue-500 to-indigo-500 text-white rounded-xl font-semibold hover:from-blue-600 hover:to-indigo-600 transition-all shadow-lg hover:shadow-xl text-sm sm:text-base whitespace-nowrap"
             >
               + Ajouter Plusieurs Abonnements
             </button>
@@ -550,7 +559,7 @@ export default function AbonnementPage() {
 
         {/* Types Section */}
         <div className="mb-8">
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+          <div className={`${dashboardCardClass} overflow-hidden p-0`}>
             <div className="bg-gradient-to-r from-teal-500 to-cyan-500 px-6 py-4">
               <h2 className="text-2xl font-bold text-white font-[var(--font-poppins)]">
                 Types d'Abonnement ({types.length})
@@ -582,7 +591,7 @@ export default function AbonnementPage() {
                     return (
                       <div
                         key={typeId || `type-${index}`}
-                        className="group relative bg-white rounded-3xl border-2 border-gray-200 hover:border-teal-400 transition-all duration-500 shadow-xl hover:shadow-2xl overflow-hidden transform hover:-translate-y-2 hover:scale-[1.02]"
+                        className="group relative bg-white rounded-2xl sm:rounded-3xl border-2 border-gray-200 hover:border-teal-400 transition-all duration-500 shadow-xl hover:shadow-2xl overflow-hidden sm:transform sm:hover:-translate-y-2 sm:hover:scale-[1.02]"
                       >
                         {/* Animated Background Pattern */}
                         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
@@ -591,7 +600,7 @@ export default function AbonnementPage() {
                         </div>
                         
                         {/* Gradient Header */}
-                        <div className={`bg-gradient-to-br ${colorScheme.gradient} p-6 text-white relative overflow-hidden`}>
+                        <div className={`bg-gradient-to-br ${colorScheme.gradient} p-4 sm:p-6 text-white relative overflow-hidden`}>
                           <div className="absolute inset-0 bg-black/10"></div>
                           <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -mr-20 -mt-20"></div>
                           <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/10 rounded-full -ml-16 -mb-16"></div>
@@ -606,7 +615,7 @@ export default function AbonnementPage() {
                                 #{index + 1}
                               </span>
                             </div>
-                            <h3 className="text-3xl font-bold font-[var(--font-poppins)] mb-2 drop-shadow-lg">{type.name}</h3>
+                            <h3 className="text-xl sm:text-2xl md:text-3xl font-bold font-[var(--font-poppins)] mb-2 drop-shadow-lg">{type.name}</h3>
                             <p className="text-sm text-white/90">Type d'abonnement</p>
                           </div>
                         </div>
@@ -718,9 +727,9 @@ export default function AbonnementPage() {
 
         {/* Inactive Users Section */}
         <div className="mb-8">
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
-            <div className="bg-gradient-to-r from-blue-500 to-teal-500 px-6 py-4 flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-white font-[var(--font-poppins)]">
+          <div className={`${dashboardCardClass} overflow-hidden p-0`}>
+            <div className="bg-gradient-to-r from-blue-500 to-teal-500 px-4 sm:px-6 py-3 sm:py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="text-lg sm:text-2xl font-bold text-white font-[var(--font-poppins)] min-w-0">
                 Utilisateurs Inactifs ({users.length})
               </h2>
               {users.length > 0 && (
@@ -729,7 +738,7 @@ export default function AbonnementPage() {
                     setShowCreateAbonnementModal(true);
                     setSelectedClient({ id: '', type: 'User' });
                   }}
-                  className="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg font-semibold transition-all"
+                  className="inline-flex items-center justify-center shrink-0 self-end sm:self-auto px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg font-semibold transition-all text-sm whitespace-nowrap"
                 >
                   Créer un Abonnement
                 </button>
@@ -745,7 +754,7 @@ export default function AbonnementPage() {
                     return (
                       <div
                         key={userId || `user-${index}`}
-                        className="group bg-gradient-to-br from-white via-blue-50/50 to-white p-6 rounded-2xl border-2 border-gray-200 hover:border-blue-400 transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer transform hover:-translate-y-1 hover:scale-[1.02]"
+                        className="group bg-gradient-to-br from-white via-blue-50/50 to-white p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 border-gray-200 hover:border-blue-400 transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer sm:transform sm:hover:-translate-y-1 sm:hover:scale-[1.02]"
                         onClick={() => {
                           if (userId) {
                             setSelectedClient({ id: userId, type: 'User' });
@@ -782,7 +791,7 @@ export default function AbonnementPage() {
         {/* Active Abonnements Section */}
         <div className="mb-8">
           <div className="bg-gradient-to-br from-white via-green-50/30 to-emerald-50/30 rounded-3xl shadow-2xl border-2 border-green-200/50 overflow-hidden">
-            <div className="bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500 px-8 py-6 relative overflow-hidden">
+            <div className="bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500 px-4 sm:px-8 py-4 sm:py-6 relative overflow-hidden">
               <div className="absolute inset-0 bg-black/10"></div>
               <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32"></div>
               <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full -ml-24 -mb-24"></div>
@@ -794,7 +803,7 @@ export default function AbonnementPage() {
                     </svg>
                   </div>
                   <div>
-                    <h2 className="text-3xl font-bold text-white font-[var(--font-poppins)] drop-shadow-lg">
+                    <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white font-[var(--font-poppins)] drop-shadow-lg">
                       Abonnements Actifs
                     </h2>
                     <p className="text-white/90 text-sm mt-1">Total: {activeAbonnements.length} abonnement(s)</p>
@@ -826,7 +835,7 @@ export default function AbonnementPage() {
                     return (
                       <div
                         key={abonnementId}
-                        className="group bg-white rounded-2xl border-2 border-gray-200 hover:border-teal-400 transition-all duration-300 shadow-lg hover:shadow-xl overflow-hidden transform hover:-translate-y-1"
+                        className="group bg-white rounded-xl sm:rounded-2xl border-2 border-gray-200 hover:border-teal-400 transition-all duration-300 shadow-lg hover:shadow-xl overflow-hidden sm:transform sm:hover:-translate-y-1"
                       >
                         {/* Header with gradient */}
                         <div className={`p-4 text-white relative overflow-hidden ${
@@ -973,10 +982,10 @@ export default function AbonnementPage() {
         {/* Inactive Abonnements Section */}
         <div className="mb-8">
           <div className="bg-gradient-to-br from-white via-red-50/30 to-rose-50/30 rounded-3xl shadow-2xl border-2 border-red-200/50 overflow-hidden">
-            <div className="bg-gradient-to-r from-red-500 via-rose-500 to-pink-500 px-8 py-6 relative overflow-hidden">
+            <div className="bg-gradient-to-r from-red-500 via-rose-500 to-pink-500 px-4 sm:px-8 py-4 sm:py-6 relative overflow-hidden">
               <div className="relative z-10 flex items-center justify-between">
                 <div>
-                  <h2 className="text-3xl font-bold text-white font-[var(--font-poppins)] drop-shadow-lg">
+                  <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white font-[var(--font-poppins)] drop-shadow-lg">
                     Abonnements Inactifs
                   </h2>
                   <p className="text-white/90 text-sm mt-1">Total: {inactiveAbonnements.length} abonnement(s)</p>
@@ -1023,9 +1032,9 @@ export default function AbonnementPage() {
 
         {/* Inactive Workshops Section */}
         <div>
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
-            <div className="bg-gradient-to-r from-purple-500 to-indigo-500 px-6 py-4 flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-white font-[var(--font-poppins)]">
+          <div className={`${dashboardCardClass} overflow-hidden p-0`}>
+            <div className="bg-gradient-to-r from-purple-500 to-indigo-500 px-4 sm:px-6 py-3 sm:py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="text-lg sm:text-2xl font-bold text-white font-[var(--font-poppins)] min-w-0">
                 Ateliers Inactifs ({workshops.length})
               </h2>
               {workshops.length > 0 && (
@@ -1034,7 +1043,7 @@ export default function AbonnementPage() {
                     setShowCreateAbonnementModal(true);
                     setSelectedClient({ id: '', type: 'Workshop' });
                   }}
-                  className="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg font-semibold transition-all"
+                  className="inline-flex items-center justify-center shrink-0 self-end sm:self-auto px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg font-semibold transition-all text-sm whitespace-nowrap"
                 >
                   Créer un Abonnement
                 </button>
@@ -1050,7 +1059,7 @@ export default function AbonnementPage() {
                     return (
                       <div
                         key={workshopId || `workshop-${index}`}
-                        className="group bg-gradient-to-br from-white via-purple-50/50 to-white p-6 rounded-2xl border-2 border-gray-200 hover:border-purple-400 transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer transform hover:-translate-y-1 hover:scale-[1.02]"
+                        className="group bg-gradient-to-br from-white via-purple-50/50 to-white p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 border-gray-200 hover:border-purple-400 transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer sm:transform sm:hover:-translate-y-1 sm:hover:scale-[1.02]"
                         onClick={() => {
                           if (workshopId) {
                             setSelectedClient({ id: workshopId, type: 'Workshop' });
@@ -1097,7 +1106,7 @@ export default function AbonnementPage() {
         {/* Edit subscription type (catalog) modal */}
         {showEditTypeModal && (
           <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 border-2 border-teal-200">
+            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto p-4 sm:p-6 border-2 border-teal-200">
               <h2 className="text-2xl font-bold text-gray-900 mb-6 font-[var(--font-poppins)]">
                 Modifier le type d&apos;abonnement
               </h2>
@@ -1165,7 +1174,7 @@ export default function AbonnementPage() {
         {/* Add Type Modal */}
         {showAddTypeModal && (
           <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl max-w-md w-full p-8 border-2 border-gray-200/50">
+            <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl w-full max-w-md mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto p-4 sm:p-6 border-2 border-gray-200/50">
               <h2 className="text-2xl font-bold text-gray-900 mb-6 font-[var(--font-poppins)]">
                 Ajouter Abonnement
               </h2>
@@ -1235,7 +1244,7 @@ export default function AbonnementPage() {
         {/* Bulk Add Types Modal */}
         {showBulkAddModal && (
           <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
-            <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl max-w-2xl w-full p-8 border-2 border-gray-200/50 my-8">
+            <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl w-full max-w-2xl mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto p-4 sm:p-6 border-2 border-gray-200/50 my-8">
               <h2 className="text-2xl font-bold text-gray-900 mb-6 font-[var(--font-poppins)]">
                 Ajouter Plusieurs Abonnements
               </h2>
@@ -1331,7 +1340,7 @@ export default function AbonnementPage() {
         {/* Create Abonnement Modal */}
         {showCreateAbonnementModal && (
           <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl max-w-md w-full p-8 border-2 border-gray-200/50">
+            <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl w-full max-w-md mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto p-4 sm:p-6 border-2 border-gray-200/50">
               <h2 className="text-2xl font-bold text-gray-900 mb-6 font-[var(--font-poppins)]">
                 Créer un Abonnement
               </h2>

@@ -1,11 +1,20 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../utils/api";
 import { useState, useEffect, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useUser } from '../contexts/UserContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useT } from '../utils/i18n';
 import { getBackendUrl } from '../utils/backend';
+import {
+  getUserRoomId,
+  getMessageSenderId,
+  getMessageChatId,
+  setActiveChat,
+  clearActiveChat,
+  markActiveChatAsRead,
+} from '../utils/chatNotifications';
 
 interface Message {
   id: string;
@@ -36,9 +45,17 @@ interface ChatModalProps {
   otherUserId: string;
   otherUserName: string;
   otherUserEmail: string;
+  initialChatId?: string;
 }
 
-export default function ChatModal({ isOpen, onClose, otherUserId, otherUserName, otherUserEmail }: ChatModalProps) {
+export default function ChatModal({
+  isOpen,
+  onClose,
+  otherUserId,
+  otherUserName,
+  otherUserEmail,
+  initialChatId,
+}: ChatModalProps) {
   const { user, token } = useUser();
   const { language } = useLanguage();
   const t = useT();
@@ -49,32 +66,58 @@ export default function ChatModal({ isOpen, onClose, otherUserId, otherUserName,
   const [socket, setSocket] = useState<Socket | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const chatIdRef = useRef<string | null>(null);
 
-  // Initialize socket connection
+  useEffect(() => {
+    chatIdRef.current = chatId;
+  }, [chatId]);
+
+  useEffect(() => {
+    setMessages([]);
+    setChatId(null);
+    setNewMessage('');
+    if (!isOpen) {
+      clearActiveChat();
+      return;
+    }
+    setActiveChat(otherUserId, initialChatId || null);
+    return () => clearActiveChat();
+  }, [isOpen, otherUserId, initialChatId]);
+
+  useEffect(() => {
+    if (isOpen && otherUserId) {
+      setActiveChat(otherUserId, chatId);
+    }
+  }, [isOpen, otherUserId, chatId]);
+
   useEffect(() => {
     if (!isOpen || !user || !token) return;
 
     const backendUrl = getBackendUrl();
+    const userId = getUserRoomId(user);
     const newSocket = io(backendUrl, {
-      transports: ['websocket'],
+      auth: { token },
+      transports: ['websocket', 'polling'],
       reconnection: true,
     });
 
     newSocket.on('connect', () => {
-      console.log('Socket connected');
-      // Join user room
-      newSocket.emit('join_user', user._id);
+      if (userId) newSocket.emit('join_user', userId);
     });
 
-    newSocket.on('disconnect', () => {
-      console.log('Socket disconnected');
-    });
-
-    // Listen for new messages
     newSocket.on('new_message', (message: Message) => {
-      setMessages(prev => {
-        // Check if message already exists to avoid duplicates
-        const exists = prev.some(m => m.id === message.id);
+      const activeChatId = chatIdRef.current;
+      const incomingChatId = getMessageChatId(message);
+      if (activeChatId && incomingChatId && incomingChatId !== activeChatId) return;
+
+      const senderId = getMessageSenderId(message);
+      const myId = getUserRoomId(user);
+      if (token && senderId && myId && senderId !== myId) {
+        void markActiveChatAsRead(token, senderId, activeChatId);
+      }
+
+      setMessages((prev) => {
+        const exists = prev.some((m) => m.id === message.id);
         if (exists) return prev;
         return [...prev, message];
       });
@@ -88,63 +131,73 @@ export default function ChatModal({ isOpen, onClose, otherUserId, otherUserName,
     };
   }, [isOpen, user, token]);
 
-  // Get or create chat and load messages
   useEffect(() => {
     if (!isOpen || !user || !token || !otherUserId) return;
 
-    // Check if user is trying to chat with themselves
-    if (user._id === otherUserId) {
-      console.warn('Cannot create chat with yourself');
-      // Close modal if user tries to chat with themselves
+    const myId = String(user._id || user.id || '');
+    if (myId === String(otherUserId)) {
       onClose();
       return;
     }
 
-    const getOrCreateChat = async () => {
-      // Don't show loading - just load messages silently
+    const loadChat = async () => {
       try {
-        const response = await fetch('/api/chat/get-or-create', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`,
-          },
-          body: JSON.stringify({ otherUserId }),
-        });
+        let openedChatId = initialChatId || null;
+        let loadedMessages: Message[] = [];
 
-        const data = await response.json();
-        if (data.ok) {
-          setChatId(data.chat.id);
-          // Remove duplicates from messages
-          const uniqueMessages = (data.messages || []).filter((msg: Message, index: number, self: Message[]) => 
-            index === self.findIndex((m: Message) => m.id === msg.id)
+        if (initialChatId) {
+          const response = await fetch(getApiUrl(`/api/chat/${initialChatId}/messages`), {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const data = await safeJsonResponse(response);
+          if (!data.ok) {
+            throw new Error(data.message || 'Failed to load messages');
+          }
+          openedChatId = initialChatId;
+          loadedMessages = data.messages || [];
+        } else {
+          const response = await fetch(getApiUrl('/api/chat/get-or-create'), {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ otherUserId }),
+          });
+          const data = await safeJsonResponse(response);
+          if (!data.ok) {
+            throw new Error(data.message || 'Failed to open chat');
+          }
+          openedChatId = data.chat.id as string;
+          loadedMessages = data.messages || [];
+        }
+
+        if (openedChatId) {
+          setChatId(openedChatId);
+          const uniqueMessages = loadedMessages.filter(
+            (msg: Message, index: number, self: Message[]) =>
+              index === self.findIndex((m: Message) => m.id === msg.id),
           );
           setMessages(uniqueMessages);
           scrollToBottom();
-        } else {
-          // Only log error if it's not a known error we handle
-          if (data.message && !data.message.includes('Erreur serveur')) {
-            console.error('Error getting chat:', data.message);
-          }
-          // If error is about chatting with yourself, close modal
-          if (data.message && (data.message.includes('vous-même') || data.message.includes('yourself'))) {
-            onClose();
-            return;
-          }
-          // For server errors, try to close modal gracefully
-          if (data.message && data.message.includes('Erreur serveur')) {
-            console.warn('Server error while getting chat, closing modal');
-            onClose();
-            return;
-          }
+
+          await fetch(getApiUrl(`/api/chat/${openedChatId}/mark-read`), {
+            method: 'PUT',
+            headers: { Authorization: `Bearer ${token}` },
+          });
         }
-      } catch (error) {
-        console.error('Error getting chat:', error);
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : '';
+        if (message.includes('vous-même') || message.includes('yourself')) {
+          onClose();
+          return;
+        }
+        console.error('Error loading chat:', error);
       }
     };
 
-    getOrCreateChat();
-  }, [isOpen, user, token, otherUserId, onClose]);
+    void loadChat();
+  }, [isOpen, user, token, otherUserId, initialChatId, onClose]);
 
   // Scroll to bottom when messages change
   useEffect(() => {
@@ -163,7 +216,7 @@ export default function ChatModal({ isOpen, onClose, otherUserId, otherUserName,
 
     setSending(true);
     try {
-      const response = await fetch('/api/chat/send-message', {
+      const response = await fetch(getApiUrl('/api/chat/send-message'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -176,7 +229,7 @@ export default function ChatModal({ isOpen, onClose, otherUserId, otherUserName,
         }),
       });
 
-        const data = await response.json();
+        const data = await safeJsonResponse(response);
         if (data.ok) {
           setMessages(prev => {
             // Check if message already exists to avoid duplicates
@@ -201,7 +254,8 @@ export default function ChatModal({ isOpen, onClose, otherUserId, otherUserName,
   if (!isOpen) return null;
 
   const isMyMessage = (message: Message) => {
-    return message.id_sender.id === user?._id;
+    const myId = String(user?._id || user?.id || '');
+    return getMessageSenderId(message) === myId;
   };
 
   return (

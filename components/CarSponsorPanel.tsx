@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../utils/api";
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useT } from '../utils/i18n';
@@ -53,10 +54,10 @@ export default function CarSponsorPanel({ carId, carLabel }: CarSponsorPanelProp
         setSponsor(null);
         return;
       }
-      const res = await fetch('/api/sponsor/my-sponsors', {
+      const res = await fetch(getApiUrl('/api/sponsor/my-sponsors'), {
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (res.ok && data.ok && Array.isArray(data.sponsors)) {
         const match =
           (data.sponsors as CarSponsor[]).find((s) => sponsorMatchesCarId(s, carId)) ?? null;
@@ -130,8 +131,8 @@ export default function CarSponsorPanel({ carId, carLabel }: CarSponsorPanelProp
     setShowPlanModal(true);
     setLoadingPlans(true);
     try {
-      const res = await fetch('/api/sponsor/plans');
-      const data = await res.json();
+      const res = await fetch(getApiUrl('/api/sponsor/plans'));
+      const data = await safeJsonResponse(res);
       setPlans(res.ok && data.ok ? data.plans : []);
     } catch {
       setPlans([]);
@@ -148,7 +149,7 @@ export default function CarSponsorPanel({ carId, carLabel }: CarSponsorPanelProp
 
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch('/api/sponsor/create', {
+      const res = await fetch(getApiUrl('/api/sponsor/create'), {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -156,7 +157,7 @@ export default function CarSponsorPanel({ carId, carLabel }: CarSponsorPanelProp
         },
         body: JSON.stringify({ id_car: carId, id_abonnement: selectedPlanId }),
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (!res.ok || !data.ok) {
         setCreateError(data?.message || t('Erreur lors de la création du sponsor'));
         setCreating(false);
@@ -205,10 +206,14 @@ export default function CarSponsorPanel({ carId, carLabel }: CarSponsorPanelProp
     }
 
     if (data.checkout_url) {
-      redirectToChargilyCheckout(data.checkout_url, () => {
-        setPaymentError(t('URL de paiement indisponible'));
-        setPayingNow(false);
-      });
+      redirectToChargilyCheckout(
+        data.checkout_url,
+        () => {
+          setPaymentError(t('URL de paiement indisponible'));
+          setPayingNow(false);
+        },
+        { historyPath: returnPath }
+      );
       return;
     }
 

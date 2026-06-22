@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../utils/api";
 import Link from "next/link";
 import { useState } from "react";
 import { useT } from "../../utils/i18n";
@@ -25,12 +26,12 @@ export default function ForgotPasswordPage() {
     setErrorKey(null);
     setIsLoading(true);
     try {
-      const res = await fetch("/api/auth/forgot-password/request", {
+      const res = await fetch(getApiUrl("/api/auth/forgot-password/request"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim().toLowerCase() }),
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (!res.ok) {
         setErrorKey(data?.message || "Une erreur est survenue");
         return;
@@ -57,7 +58,7 @@ export default function ForgotPasswordPage() {
     setErrorKey(null);
     setIsLoading(true);
     try {
-      const res = await fetch("/api/auth/forgot-password/verify-code", {
+      const res = await fetch(getApiUrl("/api/auth/forgot-password/verify-code"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -66,7 +67,7 @@ export default function ForgotPasswordPage() {
           type: accountType,
         }),
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (!res.ok || !data.resetToken) {
         setErrorKey(data?.message || "Code invalide ou expiré");
         return;
@@ -95,12 +96,12 @@ export default function ForgotPasswordPage() {
     setErrorKey(null);
     setIsLoading(true);
     try {
-      const res = await fetch("/api/auth/forgot-password/reset", {
+      const res = await fetch(getApiUrl("/api/auth/forgot-password/reset"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ resetToken, newPassword }),
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (!res.ok) {
         setErrorKey(
           data?.message || "Impossible de réinitialiser le mot de passe"

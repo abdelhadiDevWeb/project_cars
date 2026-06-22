@@ -1,4 +1,10 @@
-import { getBackendUrl } from './backend';
+/** Sponsor payment API — uses backend URL directly (CORS allowed for carsure.dz). */
+import { getApiUrl, safeJsonResponse } from './api';
+
+const sponsorPaymentPath = (suffix: string) => getApiUrl(`/api/sponsor/payment${suffix}`);
+
+/** Seller my-cars page with Sponsor tab — used for return URLs and browser back stack. */
+export const SPONSOR_SELLER_MY_CARS_PATH = '/dashboard-seller/my-cars?filter=sponsor';
 
 export interface SponsorPlan {
   id: string;
@@ -20,9 +26,27 @@ export interface CarSponsor {
 
 const CHECKOUT_FETCH_TIMEOUT_MS = 35_000;
 
+/** Public listing sponsor (from /car/active) — must be within start/end window. */
+export function isPublicCarSponsorActive(
+  sponsor: { start_date?: string; end_date?: string } | undefined | null,
+  now: number = Date.now()
+): boolean {
+  if (!sponsor?.end_date) return false;
+  const end = new Date(sponsor.end_date).getTime();
+  if (!Number.isFinite(end) || end <= now) return false;
+  if (sponsor.start_date) {
+    const start = new Date(sponsor.start_date).getTime();
+    if (Number.isFinite(start) && start > now) return false;
+  }
+  return true;
+}
+
 export function isSponsorActive(s: CarSponsor, now: number): boolean {
-  const paymentOk = !s.payment_status || s.payment_status === 'paid';
-  return paymentOk && s.status === true && new Date(s.end_date).getTime() > now;
+  return (
+    s.payment_status === 'paid' &&
+    s.status === true &&
+    new Date(s.end_date).getTime() > now
+  );
 }
 
 export function isPendingSponsorPayment(s: CarSponsor): boolean {
@@ -57,7 +81,7 @@ export async function fetchSponsorCheckoutUrl(
       body.return_path = returnPath.trim();
     }
 
-    const res = await fetch(`${getBackendUrl()}/api/sponsor/payment/create-checkout`, {
+    const res = await fetch(sponsorPaymentPath('/create-checkout'), {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -66,10 +90,17 @@ export async function fetchSponsorCheckoutUrl(
       body: JSON.stringify(body),
       signal: controller.signal,
     });
-    const data = await res.json().catch(() => ({}));
+    const data = (await safeJsonResponse(res)) ?? {};
     if (!res.ok || !data.ok) {
+      const detail =
+        data?.message ||
+        (Array.isArray(data?.errors) ? data.errors[0] : undefined);
       return {
-        message: data?.message || t('Erreur lors de la création du paiement'),
+        message:
+          detail ||
+          (res.status
+            ? `${t('Erreur lors de la création du paiement')} (${res.status})`
+            : t('Erreur lors de la création du paiement')),
       };
     }
     return data;
@@ -85,14 +116,19 @@ export async function fetchSponsorCheckoutUrl(
 
 export function redirectToChargilyCheckout(
   checkoutUrl: string,
-  onInvalid: () => void
+  onInvalid: () => void,
+  options?: { historyPath?: string }
 ): void {
   const url = checkoutUrl.trim();
   if (!url.startsWith('http://') && !url.startsWith('https://')) {
     onInvalid();
     return;
   }
-  window.location.replace(url);
+  // Keep my-cars in history so browser Back returns here (replace() removed that entry).
+  if (options?.historyPath) {
+    window.history.replaceState(null, '', options.historyPath);
+  }
+  window.location.assign(url);
 }
 
 export async function pollSponsorPaymentStatus(
@@ -103,11 +139,11 @@ export async function pollSponsorPaymentStatus(
   const token = localStorage.getItem('token');
   for (let attempt = 0; attempt <= maxAttempts; attempt++) {
     try {
-      const res = await fetch(`${getBackendUrl()}/api/sponsor/payment/status/${sponsorId}`, {
+      const res = await fetch(sponsorPaymentPath(`/status/${sponsorId}`), {
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await res.json();
-      if (res.ok && data.ok && data.payment_status === 'paid' && data.status) {
+      const data = await safeJsonResponse(res);
+      if (res.ok && data?.ok && data.payment_status === 'paid' && data.status) {
         return true;
       }
     } catch {

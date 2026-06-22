@@ -1,5 +1,16 @@
 const DEFAULT_BACKEND_URL = "http://localhost:7000";
 
+/** Production frontends → API when NEXT_PUBLIC_BACKEND_URL was not baked in at build. */
+const PRODUCTION_API_BY_HOST: Record<string, string> = {
+  "carsure.dz": "https://api.carsure.dz",
+  "www.carsure.dz": "https://api.carsure.dz",
+  "carsure-dz.vercel.app": "https://api.carsure.dz",
+};
+
+function isLocalhostUrl(url: string): boolean {
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(url.replace(/\/$/, ""));
+}
+
 /** Local Bun server is HTTP; https://localhost in .env breaks dev proxy and Socket.IO. */
 function normalizeBackendUrl(url: string): string {
   const trimmed = url.replace(/\/$/, "");
@@ -9,18 +20,29 @@ function normalizeBackendUrl(url: string): string {
   return trimmed;
 }
 
+function resolveBrowserBackendUrl(): string {
+  const host = window.location.hostname;
+  const mapped = PRODUCTION_API_BY_HOST[host];
+  if (mapped) return mapped;
+
+  const fromEnv = (process.env.NEXT_PUBLIC_BACKEND_URL || "").trim();
+  if (fromEnv && !isLocalhostUrl(fromEnv)) {
+    return normalizeBackendUrl(fromEnv);
+  }
+
+  return normalizeBackendUrl(fromEnv || DEFAULT_BACKEND_URL);
+}
+
 /**
  * Get the backend URL from environment variables
  * Falls back to default if not set
  *
  * Note: For client-side access, use NEXT_PUBLIC_BACKEND_URL in .env.local
+ * On carsure.dz, the API host is resolved at runtime even if the build missed env vars.
  */
 export function getBackendUrl(): string {
-  // In Next.js, environment variables prefixed with NEXT_PUBLIC_ are available on the client
   if (typeof window !== 'undefined') {
-    const backendUrl =
-      process.env.NEXT_PUBLIC_BACKEND_URL || DEFAULT_BACKEND_URL;
-    return normalizeBackendUrl(backendUrl);
+    return resolveBrowserBackendUrl();
   }
   const backendUrl =
     process.env.BACKEND_URL ||

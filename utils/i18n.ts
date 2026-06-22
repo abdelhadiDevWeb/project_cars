@@ -326,6 +326,9 @@ const DICT: Dictionary = {
     'Traitement...': 'Traitement...',
     'Paiement réussi': 'Paiement réussi',
     'Votre sponsor est maintenant actif. Merci !': 'Votre sponsor est maintenant actif. Merci !',
+    'Après paiement': 'Après paiement',
+    'Paiement non confirmé — réessayez après validation Chargily':
+      'Paiement non confirmé — réessayez après validation Chargily',
     'Temps restant': 'Temps restant',
     'Début': 'Début',
     'Fin': 'Fin',
@@ -552,6 +555,43 @@ const DICT: Dictionary = {
 
     // Car details
     'Chargement...': 'Chargement...',
+    'Galerie photos': 'Galerie photos',
+    'Image {current} sur {total}': 'Image {current} sur {total}',
+    'Zoom avant': 'Zoom avant',
+    'Zoom arrière': 'Zoom arrière',
+    'Fermer': 'Fermer',
+    'Image précédente': 'Image précédente',
+    'Image suivante': 'Image suivante',
+    'Cliquez pour agrandir': 'Cliquez pour agrandir',
+    'Localisation du véhicule': 'Localisation du véhicule',
+    'Recherchez sur la carte : la commune, la wilaya et la daïra seront remplies automatiquement. Vous pouvez les modifier.':
+      'Recherchez sur la carte : la commune, la wilaya et la daïra seront remplies automatiquement. Vous pouvez les modifier.',
+    'Rechercher une adresse ou une commune': 'Rechercher une adresse ou une commune',
+    'Ex: Hydra, Alger, Oran...': 'Ex: Hydra, Alger, Oran...',
+    'Utiliser ma position': 'Utiliser ma position',
+    'Localisation...': 'Localisation...',
+    'Cliquez sur la carte ou déplacez le marqueur pour affiner': 'Cliquez sur la carte ou déplacez le marqueur pour affiner',
+    'Commune': 'Commune',
+    'Daira': 'Daïra',
+    'Ex: Bab Ezzouar': 'Ex: Bab Ezzouar',
+    'Ex: Alger': 'Ex: Alger',
+    'Ex: Hussein Dey': 'Ex: Hussein Dey',
+    'Veuillez indiquer la localisation du véhicule (commune et wilaya)':
+      'Veuillez indiquer la localisation du véhicule (commune et wilaya)',
+    'Impossible de charger Google Maps. Vérifiez votre clé API.':
+      'Impossible de charger Google Maps. Vérifiez votre clé API.',
+    'Ajoutez NEXT_PUBLIC_GOOGLE_MAPS_API_KEY dans client/.env.local':
+      'Ajoutez NEXT_PUBLIC_GOOGLE_MAPS_API_KEY dans client/.env.local',
+    'Carte OpenStreetMap (sans facturation Google). Recherchez ou cliquez sur la carte.':
+      'Carte OpenStreetMap (sans facturation Google). Recherchez ou cliquez sur la carte.',
+    'Carte OpenStreetMap — résultats limités à l’Algérie. Recherchez ou cliquez sur la carte.':
+      'Carte OpenStreetMap — résultats limités à l’Algérie. Recherchez ou cliquez sur la carte.',
+    'Google Maps : facturation non activée. Basculement vers OpenStreetMap.':
+      'Google Maps : facturation non activée. Basculement vers OpenStreetMap.',
+    'Impossible de charger la carte OpenStreetMap': 'Impossible de charger la carte OpenStreetMap',
+    'Impossible de charger Google Maps. Basculement vers OpenStreetMap.':
+      'Impossible de charger Google Maps. Basculement vers OpenStreetMap.',
+    'Activer la facturation Google Cloud': 'Activer la facturation Google Cloud',
     'Gérez toutes vos annonces de véhicules': 'Gérez toutes vos annonces de véhicules',
     'Toutes': 'Toutes',
     'Actives': 'Actives',
@@ -698,6 +738,8 @@ const DICT: Dictionary = {
     'avis': 'avis',
     'caractères': 'caractères',
     'Noter ce vendeur': 'Noter ce vendeur',
+    'Annonces de ce vendeur': 'Annonces de ce vendeur',
+    'Aucune annonce active pour ce vendeur': 'Aucune annonce active pour ce vendeur',
     'Soyez le premier à noter ce vendeur !': 'Soyez le premier à noter ce vendeur !',
     'Partagez votre expérience avec ce vendeur...': 'Partagez votre expérience avec ce vendeur...',
     'Votre note (1-5 étoiles)': 'Votre note (1-5 étoiles)',
@@ -747,6 +789,8 @@ const DICT: Dictionary = {
     'Le code doit contenir exactement 6 chiffres': 'Le code doit contenir exactement 6 chiffres',
     'Vérifiez votre email': 'Vérifiez votre email',
     'Nous avons envoyé un code de vérification à': 'Nous avons envoyé un code de vérification à',
+    "Note : Si vous ne trouvez pas l'email dans votre boîte de réception, vérifiez votre dossier spam (courrier indésirable) — il se trouve généralement dans la colonne de gauche ou de droite de votre messagerie.":
+      "Note : Si vous ne trouvez pas l'email dans votre boîte de réception, vérifiez votre dossier spam (courrier indésirable) — il se trouve généralement dans la colonne de gauche ou de droite de votre messagerie.",
     'Code valide pendant': 'Code valide pendant',
     'Code expiré': 'Code expiré',
     'Code de vérification (6 chiffres)': 'Code de vérification (6 chiffres)',
@@ -759,6 +803,20 @@ const DICT: Dictionary = {
       "Votre compte a été créé et votre email est vérifié.",
     "Vous devez attendre que l'admin active votre compte.":
       "Vous devez attendre que l'admin active votre compte.",
+    "Votre compte est activé. Connectez-vous pour accéder à votre espace.":
+      "Votre compte est activé. Connectez-vous pour accéder à votre espace.",
+    "L'abonnement Starter Plan n'est pas disponible pour le moment. Veuillez contacter l'administrateur.":
+      "L'abonnement Starter Plan n'est pas disponible pour le moment. Veuillez contacter l'administrateur.",
+    "Bienvenue sur CarSure DZ !": "Bienvenue sur CarSure DZ !",
+    "Votre abonnement est maintenant actif.": "Votre abonnement est maintenant actif.",
+    "Gratuit": "Gratuit",
+    "Durée : {days} jours (1 an)": "Durée : {days} jours (1 an)",
+    "Profitez de toutes les fonctionnalités incluses dans votre plan.":
+      "Profitez de toutes les fonctionnalités incluses dans votre plan.",
+    "Commencer": "Commencer",
+    "Vous avez accès à votre plateforme.": "Vous avez accès à votre plateforme.",
+    "Accéder à ma plateforme": "Accéder à ma plateforme",
+    "Connexion en cours...": "Connexion en cours...",
     "Aller à la page de connexion": "Aller à la page de connexion",
     'Création en cours...': 'Création en cours...',
     "J'accepte les": "J'accepte les",
@@ -820,6 +878,46 @@ const DICT: Dictionary = {
       "Rejoignez CarSure DZ dès aujourd'hui et découvrez une nouvelle façon transparente et sécurisée d'acheter et vendre des véhicules en Algérie.",
     'FAQ_CTA_CREATE_ACCOUNT': 'Créer un compte',
     'FAQ_CTA_VIEW_CARS': 'Voir les véhicules',
+
+    // Contact
+    'CONTACT_TITLE': 'Contactez-nous',
+    'CONTACT_SUBTITLE':
+      "Notre équipe est à votre disposition pour toute question sur CarSure DZ, les comptes vendeurs, les ateliers ou le paiement.",
+    'CONTACT_EMAIL_LABEL': 'E-mail',
+    'CONTACT_PHONE_LABEL': 'Téléphone',
+    'CONTACT_HOURS_LABEL': 'Horaires',
+    'CONTACT_HOURS_VALUE': 'Dimanche – Jeudi : 9h00 – 18h00',
+    'CONTACT_ADDRESS_LABEL': 'Adresse',
+    'CONTACT_ADDRESS_VALUE': 'Algérie',
+    'CONTACT_DETAILS_TITLE': 'Comment pouvons-nous vous aider ?',
+    'CONTACT_DETAILS_BODY':
+      "Pour l'assistance technique, les abonnements vendeurs ou ateliers, les paiements Chargily (sponsor) ou un problème sur votre compte, écrivez-nous ou appelez-nous. Nous répondons en général sous 24 à 48 heures ouvrées.",
+    'CONTACT_BACK_HOME': "Retour à l'accueil",
+    'CONTACT_VIEW_FAQ': 'Consulter la FAQ',
+
+    // Aide (à propos)
+    'AIDE_TITLE': 'Aide & présentation',
+    'AIDE_SUBTITLE':
+      "CarSure DZ est la plateforme algérienne qui rend l'achat et la vente de véhicules d'occasion plus transparents grâce à la vérification par des ateliers certifiés.",
+    'AIDE_WHAT_TITLE': "Qu'est-ce que CarSure DZ ?",
+    'AIDE_WHAT_BODY':
+      "Nous mettons en relation acheteurs, vendeurs et ateliers de confiance. Chaque véhicule peut être inspecté (mécanique, peinture) avant la mise en vente. Un rapport PDF et un code QR permettent de vérifier l'état réel du véhicule.",
+    'AIDE_BUYERS_TITLE': 'Pour les acheteurs',
+    'AIDE_BUYERS_BODY':
+      "Parcourez les annonces, filtrez par marque, prix ou kilométrage, consultez les vendeurs certifiés et contactez-les par messagerie. Les véhicules vérifiés affichent un statut clair et un historique de contrôle.",
+    'AIDE_SELLERS_TITLE': 'Pour les vendeurs',
+    'AIDE_SELLERS_BODY':
+      "Créez un compte, ajoutez votre véhicule, prenez rendez-vous dans un atelier partenaire et obtenez un rapport d'inspection. Une fois validé, votre annonce devient active avec QR code. Vous pouvez aussi sponsoriser une annonce pour plus de visibilité.",
+    'AIDE_WORKSHOPS_TITLE': 'Pour les ateliers',
+    'AIDE_WORKSHOPS_BODY':
+      "Les ateliers certifiés gèrent les rendez-vous, acceptent les inspections, téléchargent photos et rapports PDF, puis activent le statut « vérifié » du véhicule. Ils sont référencés sur la carte des ateliers.",
+    'AIDE_STEPS_TITLE': 'En résumé',
+    'AIDE_STEP_1': 'Inscription gratuite (acheteur, vendeur ou atelier)',
+    'AIDE_STEP_2': 'Publication ou recherche de véhicules',
+    'AIDE_STEP_3': 'Rendez-vous atelier et rapport PDF',
+    'AIDE_STEP_4': 'Achat en toute transparence',
+    'AIDE_CTA_REGISTER': "Créer un compte",
+    'AIDE_CTA_CONTACT': 'Nous contacter',
     },
   ),
   en: Object.assign(
@@ -1146,6 +1244,9 @@ const DICT: Dictionary = {
     'Traitement...': 'Processing...',
     'Paiement réussi': 'Payment successful',
     'Votre sponsor est maintenant actif. Merci !': 'Your sponsor is now active. Thank you!',
+    'Après paiement': 'After payment',
+    'Paiement non confirmé — réessayez après validation Chargily':
+      'Payment not confirmed — try again after Chargily validation',
     'Temps restant': 'Time remaining',
     'Début': 'Start',
     'Fin': 'End',
@@ -1389,6 +1490,43 @@ const DICT: Dictionary = {
 
     // Car details
     'Chargement...': 'Loading...',
+    'Galerie photos': 'Photo gallery',
+    'Image {current} sur {total}': 'Image {current} of {total}',
+    'Zoom avant': 'Zoom in',
+    'Zoom arrière': 'Zoom out',
+    'Fermer': 'Close',
+    'Image précédente': 'Previous image',
+    'Image suivante': 'Next image',
+    'Cliquez pour agrandir': 'Click to enlarge',
+    'Localisation du véhicule': 'Vehicle location',
+    'Recherchez sur la carte : la commune, la wilaya et la daïra seront remplies automatiquement. Vous pouvez les modifier.':
+      'Search on the map: commune, wilaya and daira will be filled automatically. You can edit them.',
+    'Rechercher une adresse ou une commune': 'Search an address or commune',
+    'Ex: Hydra, Alger, Oran...': 'E.g. Hydra, Algiers, Oran...',
+    'Utiliser ma position': 'Use my location',
+    'Localisation...': 'Locating...',
+    'Cliquez sur la carte ou déplacez le marqueur pour affiner': 'Click the map or drag the marker to refine',
+    'Commune': 'Commune',
+    'Daira': 'Daira',
+    'Ex: Bab Ezzouar': 'E.g. Bab Ezzouar',
+    'Ex: Alger': 'E.g. Algiers',
+    'Ex: Hussein Dey': 'E.g. Hussein Dey',
+    'Veuillez indiquer la localisation du véhicule (commune et wilaya)':
+      'Please provide the vehicle location (commune and wilaya)',
+    'Impossible de charger Google Maps. Vérifiez votre clé API.':
+      'Unable to load Google Maps. Check your API key.',
+    'Ajoutez NEXT_PUBLIC_GOOGLE_MAPS_API_KEY dans client/.env.local':
+      'Add NEXT_PUBLIC_GOOGLE_MAPS_API_KEY to client/.env.local',
+    'Carte OpenStreetMap (sans facturation Google). Recherchez ou cliquez sur la carte.':
+      'OpenStreetMap (no Google billing). Search or click on the map.',
+    'Carte OpenStreetMap — résultats limités à l’Algérie. Recherchez ou cliquez sur la carte.':
+      'OpenStreetMap — results limited to Algeria. Search or click on the map.',
+    'Google Maps : facturation non activée. Basculement vers OpenStreetMap.':
+      'Google Maps: billing not enabled. Switching to OpenStreetMap.',
+    'Impossible de charger la carte OpenStreetMap': 'Unable to load OpenStreetMap',
+    'Impossible de charger Google Maps. Basculement vers OpenStreetMap.':
+      'Unable to load Google Maps. Switching to OpenStreetMap.',
+    'Activer la facturation Google Cloud': 'Enable Google Cloud billing',
     'Gérez toutes vos annonces de véhicules': 'Manage all your vehicle listings',
     'Toutes': 'All',
     'Actives': 'Active',
@@ -1533,6 +1671,8 @@ const DICT: Dictionary = {
     'avis': 'reviews',
     'caractères': 'characters',
     'Noter ce vendeur': 'Rate this seller',
+    'Annonces de ce vendeur': "This seller's listings",
+    'Aucune annonce active pour ce vendeur': 'No active listings for this seller',
     'Soyez le premier à noter ce vendeur !': 'Be the first to rate this seller!',
     'Partagez votre expérience avec ce vendeur...': 'Share your experience with this seller...',
     'Votre note (1-5 étoiles)': 'Your rating (1-5 stars)',
@@ -1583,6 +1723,8 @@ const DICT: Dictionary = {
     'Le code doit contenir exactement 6 chiffres': 'The code must contain exactly 6 digits',
     'Vérifiez votre email': 'Verify your email',
     'Nous avons envoyé un code de vérification à': 'We sent a verification code to',
+    "Note : Si vous ne trouvez pas l'email dans votre boîte de réception, vérifiez votre dossier spam (courrier indésirable) — il se trouve généralement dans la colonne de gauche ou de droite de votre messagerie.":
+      "Note: If you don't see the email in your inbox, check your spam or junk folder — it's usually in the left or right sidebar of your email account.",
     'Code valide pendant': 'Code valid for',
     'Code expiré': 'Code expired',
     'Code de vérification (6 chiffres)': 'Verification code (6 digits)',
@@ -1595,6 +1737,20 @@ const DICT: Dictionary = {
       'Your account has been created and your email has been verified.',
     "Vous devez attendre que l'admin active votre compte.":
       'You need to wait for the admin to activate your account.',
+    "Votre compte est activé. Connectez-vous pour accéder à votre espace.":
+      'Your account is activated. Log in to access your space.',
+    "L'abonnement Starter Plan n'est pas disponible pour le moment. Veuillez contacter l'administrateur.":
+      'The Starter Plan subscription is not available at the moment. Please contact the administrator.',
+    "Bienvenue sur CarSure DZ !": 'Welcome to CarSure DZ!',
+    "Votre abonnement est maintenant actif.": 'Your subscription is now active.',
+    "Gratuit": 'Free',
+    "Durée : {days} jours (1 an)": 'Duration: {days} days (1 year)',
+    "Profitez de toutes les fonctionnalités incluses dans votre plan.":
+      'Enjoy all features included in your plan.',
+    "Commencer": 'Get started',
+    "Vous avez accès à votre plateforme.": 'You have access to your platform.',
+    "Accéder à ma plateforme": 'Go to your platform',
+    "Connexion en cours...": 'Signing in...',
     "Aller à la page de connexion": 'Go to login page',
     'Création en cours...': 'Creating account...',
     "J'accepte les": 'I accept the',
@@ -1656,6 +1812,44 @@ const DICT: Dictionary = {
       'Join CarSure DZ today and discover a new transparent and secure way to buy and sell vehicles in Algeria.',
     'FAQ_CTA_CREATE_ACCOUNT': 'Create an account',
     'FAQ_CTA_VIEW_CARS': 'View vehicles',
+
+    'CONTACT_TITLE': 'Contact us',
+    'CONTACT_SUBTITLE':
+      'Our team is here to help with questions about CarSure DZ, seller or workshop accounts, or payments.',
+    'CONTACT_EMAIL_LABEL': 'Email',
+    'CONTACT_PHONE_LABEL': 'Phone',
+    'CONTACT_HOURS_LABEL': 'Hours',
+    'CONTACT_HOURS_VALUE': 'Sunday – Thursday: 9:00 AM – 6:00 PM',
+    'CONTACT_ADDRESS_LABEL': 'Address',
+    'CONTACT_ADDRESS_VALUE': 'Algeria',
+    'CONTACT_DETAILS_TITLE': 'How can we help?',
+    'CONTACT_DETAILS_BODY':
+      'For technical support, seller/workshop subscriptions, Chargily sponsor payments, or account issues, email or call us. We usually reply within 24–48 business hours.',
+    'CONTACT_BACK_HOME': 'Back to home',
+    'CONTACT_VIEW_FAQ': 'View FAQ',
+
+    'AIDE_TITLE': 'Help & overview',
+    'AIDE_SUBTITLE':
+      'CarSure DZ is the Algerian marketplace that makes used-car buying and selling more transparent through certified workshop inspections.',
+    'AIDE_WHAT_TITLE': 'What is CarSure DZ?',
+    'AIDE_WHAT_BODY':
+      'We connect buyers, sellers, and trusted workshops. Vehicles can be inspected (mechanical, paint) before listing. A PDF report and QR code show the real condition of each car.',
+    'AIDE_BUYERS_TITLE': 'For buyers',
+    'AIDE_BUYERS_BODY':
+      'Browse listings, filter by brand, price, or mileage, view certified sellers, and message them securely. Verified cars show clear status and inspection history.',
+    'AIDE_SELLERS_TITLE': 'For sellers',
+    'AIDE_SELLERS_BODY':
+      'Create an account, add your car, book a partner workshop, and get an inspection report. Once approved, your listing goes live with a QR code. You can also sponsor a listing for more visibility.',
+    'AIDE_WORKSHOPS_TITLE': 'For workshops',
+    'AIDE_WORKSHOPS_BODY':
+      'Certified workshops manage appointments, run inspections, upload photos and PDF reports, and activate the verified status. They appear on the workshops map.',
+    'AIDE_STEPS_TITLE': 'In short',
+    'AIDE_STEP_1': 'Free sign-up (buyer, seller, or workshop)',
+    'AIDE_STEP_2': 'List or search vehicles',
+    'AIDE_STEP_3': 'Workshop appointment and PDF report',
+    'AIDE_STEP_4': 'Buy with full transparency',
+    'AIDE_CTA_REGISTER': 'Create an account',
+    'AIDE_CTA_CONTACT': 'Contact us',
     },
   ),
   ar: {
@@ -1971,6 +2165,9 @@ const DICT: Dictionary = {
     'Traitement...': 'جاري المعالجة...',
     'Paiement réussi': 'تم الدفع بنجاح',
     'Votre sponsor est maintenant actif. Merci !': 'رعايتك نشطة الآن. شكراً!',
+    'Après paiement': 'بعد الدفع',
+    'Paiement non confirmé — réessayez après validation Chargily':
+      'لم يتم تأكيد الدفع — أعد المحاولة بعد التحقق من Chargily',
     'Temps restant': 'الوقت المتبقي',
     'Début': 'البداية',
     'Fin': 'النهاية',
@@ -2180,6 +2377,43 @@ const DICT: Dictionary = {
 
     // Car details
     'Chargement...': 'جارٍ التحميل...',
+    'Galerie photos': 'معرض الصور',
+    'Image {current} sur {total}': 'صورة {current} من {total}',
+    'Zoom avant': 'تكبير',
+    'Zoom arrière': 'تصغير',
+    'Fermer': 'إغلاق',
+    'Image précédente': 'الصورة السابقة',
+    'Image suivante': 'الصورة التالية',
+    'Cliquez pour agrandir': 'انقر للتكبير',
+    'Localisation du véhicule': 'موقع المركبة',
+    'Recherchez sur la carte : la commune, la wilaya et la daïra seront remplies automatiquement. Vous pouvez les modifier.':
+      'ابحث على الخريطة: سيتم ملء البلدية والولاية والدائرة تلقائياً. يمكنك تعديلها.',
+    'Rechercher une adresse ou une commune': 'ابحث عن عنوان أو بلدية',
+    'Ex: Hydra, Alger, Oran...': 'مثال: حيدرة، الجزائر، وهران...',
+    'Utiliser ma position': 'استخدم موقعي',
+    'Localisation...': 'جارٍ تحديد الموقع...',
+    'Cliquez sur la carte ou déplacez le marqueur pour affiner': 'انقر على الخريطة أو حرّك العلامة للتعديل',
+    'Commune': 'البلدية',
+    'Daira': 'الدائرة',
+    'Ex: Bab Ezzouar': 'مثال: باب الزوار',
+    'Ex: Alger': 'مثال: الجزائر',
+    'Ex: Hussein Dey': 'مثال: حسين داي',
+    'Veuillez indiquer la localisation du véhicule (commune et wilaya)':
+      'يرجى تحديد موقع المركبة (البلدية والولاية)',
+    'Impossible de charger Google Maps. Vérifiez votre clé API.':
+      'تعذر تحميل خرائط Google. تحقق من مفتاح API.',
+    'Ajoutez NEXT_PUBLIC_GOOGLE_MAPS_API_KEY dans client/.env.local':
+      'أضف NEXT_PUBLIC_GOOGLE_MAPS_API_KEY في client/.env.local',
+    'Carte OpenStreetMap (sans facturation Google). Recherchez ou cliquez sur la carte.':
+      'خريطة OpenStreetMap (بدون فوترة Google). ابحث أو انقر على الخريطة.',
+    'Carte OpenStreetMap — résultats limités à l’Algérie. Recherchez ou cliquez sur la carte.':
+      'خريطة OpenStreetMap — النتائج محصورة في الجزائر. ابحث أو انقر على الخريطة.',
+    'Google Maps : facturation non activée. Basculement vers OpenStreetMap.':
+      'خرائط Google: الفوترة غير مفعّلة. التحويل إلى OpenStreetMap.',
+    'Impossible de charger la carte OpenStreetMap': 'تعذر تحميل خريطة OpenStreetMap',
+    'Impossible de charger Google Maps. Basculement vers OpenStreetMap.':
+      'تعذر تحميل خرائط Google. التحويل إلى OpenStreetMap.',
+    'Activer la facturation Google Cloud': 'تفعيل فوترة Google Cloud',
     'Gérez toutes vos annonces de véhicules': 'أدر جميع إعلانات مركباتك',
     'Toutes': 'الكل',
     'Actives': 'نشطة',
@@ -2298,6 +2532,8 @@ const DICT: Dictionary = {
     'avis': 'تقييمات',
     'caractères': 'حرف',
     'Noter ce vendeur': 'قيّم هذا البائع',
+    'Annonces de ce vendeur': 'إعلانات هذا البائع',
+    'Aucune annonce active pour ce vendeur': 'لا توجد إعلانات نشطة لهذا البائع',
     'Soyez le premier à noter ce vendeur !': 'كن أول من يقيم هذا البائع!',
     'Partagez votre expérience avec ce vendeur...': 'شارك تجربتك مع هذا البائع...',
     'Votre note (1-5 étoiles)': 'تقييمك (1-5 نجوم)',
@@ -2340,6 +2576,8 @@ const DICT: Dictionary = {
     'Le code doit contenir exactement 6 chiffres': 'يجب أن يحتوي الرمز على 6 أرقام بالضبط',
     'Vérifiez votre email': 'تحقق من بريدك الإلكتروني',
     'Nous avons envoyé un code de vérification à': 'لقد أرسلنا رمز تحقق إلى',
+    "Note : Si vous ne trouvez pas l'email dans votre boîte de réception, vérifiez votre dossier spam (courrier indésirable) — il se trouve généralement dans la colonne de gauche ou de droite de votre messagerie.":
+      'ملاحظة: إذا لم تجد الرسالة في صندوق الوارد، تحقق من مجلد الرسائل غير المرغوب فيها (السبام) — عادةً ما يكون في العمود الأيسر أو الأيمن في بريدك الإلكتروني.',
     'Code valide pendant': 'الرمز صالح لمدة',
     'Code expiré': 'انتهت صلاحية الرمز',
     'Code de vérification (6 chiffres)': 'رمز التحقق (6 أرقام)',
@@ -2352,6 +2590,20 @@ const DICT: Dictionary = {
       'تم إنشاء حسابك وتم التحقق من بريدك الإلكتروني.',
     "Vous devez attendre que l'admin active votre compte.":
       'يجب أن تنتظر حتى يقوم المدير بتفعيل حسابك.',
+    "Votre compte est activé. Connectez-vous pour accéder à votre espace.":
+      'تم تفعيل حسابك. سجّل الدخول للوصول إلى مساحتك.',
+    "L'abonnement Starter Plan n'est pas disponible pour le moment. Veuillez contacter l'administrateur.":
+      'اشتراك Starter Plan غير متاح حالياً. يرجى الاتصال بالمسؤول.',
+    "Bienvenue sur CarSure DZ !": 'مرحباً بك في CarSure DZ!',
+    "Votre abonnement est maintenant actif.": 'اشتراكك نشط الآن.',
+    "Gratuit": 'مجاني',
+    "Durée : {days} jours (1 an)": 'المدة: {days} يوماً (سنة واحدة)',
+    "Profitez de toutes les fonctionnalités incluses dans votre plan.":
+      'استمتع بجميع الميزات المتضمنة في خطتك.',
+    "Commencer": 'ابدأ',
+    "Vous avez accès à votre plateforme.": 'لديك حق الوصول إلى منصتك.',
+    "Accéder à ma plateforme": 'الذهاب إلى منصتي',
+    "Connexion en cours...": 'جارٍ تسجيل الدخول...',
     "Aller à la page de connexion": 'اذهب إلى صفحة تسجيل الدخول',
     'Création en cours...': 'جارٍ إنشاء الحساب...',
     "J'accepte les": 'أوافق على',
@@ -2413,6 +2665,44 @@ const DICT: Dictionary = {
       'انضم إلى CarSure DZ اليوم واكتشف طريقة جديدة شفافة وآمنة لشراء وبيع المركبات في الجزائر.',
     'FAQ_CTA_CREATE_ACCOUNT': 'إنشاء حساب',
     'FAQ_CTA_VIEW_CARS': 'عرض المركبات',
+
+    'CONTACT_TITLE': 'اتصل بنا',
+    'CONTACT_SUBTITLE':
+      'فريقنا جاهز للإجابة عن أسئلتكم حول CarSure DZ، حسابات البائعين أو الورش، أو الدفع.',
+    'CONTACT_EMAIL_LABEL': 'البريد الإلكتروني',
+    'CONTACT_PHONE_LABEL': 'الهاتف',
+    'CONTACT_HOURS_LABEL': 'ساعات العمل',
+    'CONTACT_HOURS_VALUE': 'الأحد – الخميس: 9:00 – 18:00',
+    'CONTACT_ADDRESS_LABEL': 'العنوان',
+    'CONTACT_ADDRESS_VALUE': 'الجزائر',
+    'CONTACT_DETAILS_TITLE': 'كيف يمكننا مساعدتك؟',
+    'CONTACT_DETAILS_BODY':
+      'للدعم التقني، الاشتراكات، مدفوعات Chargily (الرعاية)، أو مشاكل الحساب، راسلونا أو اتصلوا بنا. نرد عادة خلال 24–48 ساعة عمل.',
+    'CONTACT_BACK_HOME': 'العودة للرئيسية',
+    'CONTACT_VIEW_FAQ': 'الأسئلة الشائعة',
+
+    'AIDE_TITLE': 'المساعدة والتعريف',
+    'AIDE_SUBTITLE':
+      'CarSure DZ منصة جزائرية تجعل بيع وشراء السيارات المستعملة أكثر شفافية عبر فحص ورش معتمدة.',
+    'AIDE_WHAT_TITLE': 'ما هي CarSure DZ؟',
+    'AIDE_WHAT_BODY':
+      'نربط المشترين والبائعين والورش الموثوقة. يمكن فحص المركبات (ميكانيك، طلاء) قبل النشر. تقرير PDF ورمز QR يوضحان الحالة الحقيقية.',
+    'AIDE_BUYERS_TITLE': 'للمشترين',
+    'AIDE_BUYERS_BODY':
+      'تصفح الإعلانات، رشّح حسب الماركة أو السعر أو الكيلومترات، اطلع على البائعين المعتمدين وتواصل معهم عبر الرسائل. المركبات المفحوصة تعرض حالة واضحة.',
+    'AIDE_SELLERS_TITLE': 'للبائعين',
+    'AIDE_SELLERS_BODY':
+      'أنشئ حسابًا، أضف مركبتك، احجز موعدًا في ورشة شريكة واحصل على تقرير فحص. بعد الموافقة يُنشر إعلانك مع رمز QR. يمكنك أيضًا رعاية الإعلان لمزيد من الظهور.',
+    'AIDE_WORKSHOPS_TITLE': 'للورش',
+    'AIDE_WORKSHOPS_BODY':
+      'الورش المعتمدة تدير المواعيد، تجري الفحوصات، ترفع الصور وتقارير PDF، وتفعّل حالة «موثّق». تظهر على خريطة الورش.',
+    'AIDE_STEPS_TITLE': 'باختصار',
+    'AIDE_STEP_1': 'تسجيل مجاني (مشتري، بائع، أو ورشة)',
+    'AIDE_STEP_2': 'نشر أو البحث عن مركبات',
+    'AIDE_STEP_3': 'موعد ورشة وتقرير PDF',
+    'AIDE_STEP_4': 'شراء بشفافية كاملة',
+    'AIDE_CTA_REGISTER': 'إنشاء حساب',
+    'AIDE_CTA_CONTACT': 'اتصل بنا',
   },
 };
 

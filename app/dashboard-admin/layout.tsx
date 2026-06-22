@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../utils/api";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -9,6 +10,14 @@ import { io, type Socket } from "socket.io-client";
 import { useUser } from "../../contexts/UserContext";
 import { useT } from "../../utils/i18n";
 import { useLanguage } from "../../contexts/LanguageContext";
+import {
+  useDashboardSidebar,
+  getDashboardAsideClass,
+  getDashboardMainClass,
+  dashboardDropdownClass,
+  dashboardHeaderClass,
+  dashboardUserMenuClass,
+} from "../../hooks/useDashboardSidebar";
 
 export default function AdminDashboardLayout({
   children,
@@ -19,7 +28,8 @@ export default function AdminDashboardLayout({
   const { setLanguage } = useLanguage();
   const isRTL = false;
   const { logout } = useUser();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const { sidebarOpen, setSidebarOpen, isMobile, toggleSidebar, closeSidebarIfMobile } =
+    useDashboardSidebar();
   const [user, setUser] = useState<any>(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -93,7 +103,7 @@ export default function AdminDashboardLayout({
     const fetchMonthlyRevenue = async () => {
       try {
         const token = localStorage.getItem('token');
-        const response = await fetch('/api/admin/monthly-revenue', {
+        const response = await fetch(getApiUrl('/api/admin/monthly-revenue'), {
           headers: {
             'Authorization': `Bearer ${token}`,
           },
@@ -103,7 +113,7 @@ export default function AdminDashboardLayout({
         if (!response.ok || !ct.includes('application/json')) {
           return;
         }
-        const data = await response.json();
+        const data = await safeJsonResponse(response);
         if (data.ok) {
           setMonthlyRevenue(data.monthlyRevenue);
           setMonthName(data.month || '');
@@ -126,14 +136,14 @@ export default function AdminDashboardLayout({
       if (!token) return;
 
       // Admin shared view: ALL unread new_register notifications for ALL admins
-      const res = await fetch("/api/notification/admin/new-register/unread", {
+      const res = await fetch(getApiUrl("/api/notification/admin/new-register/unread"), {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
 
       if (res.ok) {
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (data.ok && Array.isArray(data.notifications)) {
           setNotifications(data.notifications);
           // Endpoint already returns only is_read:false, but keep safe
@@ -150,7 +160,7 @@ export default function AdminDashboardLayout({
       const token = localStorage.getItem("token");
       if (!token) return;
 
-      const res = await fetch(`/api/notification/${notificationId}/read`, {
+      const res = await fetch(getApiUrl(`/api/notification/${notificationId}/read`), {
         method: "PUT",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -173,7 +183,7 @@ export default function AdminDashboardLayout({
       const token = localStorage.getItem("token");
       if (!token) return;
 
-      const res = await fetch("/api/notification/read-all", {
+      const res = await fetch(getApiUrl("/api/notification/read-all"), {
         method: "PUT",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -245,8 +255,16 @@ export default function AdminDashboardLayout({
 
   return (
     <div dir={isRTL ? 'rtl' : 'ltr'} className="min-h-screen bg-gray-100 flex">
+      {isMobile && sidebarOpen && (
+        <button
+          type="button"
+          aria-label="Close menu"
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
       {/* Left Sidebar */}
-      <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} fixed ${isRTL ? 'right-0' : 'left-0'} top-0 h-screen text-white transition-all duration-300 flex flex-col overflow-hidden z-50`}>
+      <aside className={getDashboardAsideClass(isRTL, isMobile, sidebarOpen)}>
         {/* Background Image with Gradient Overlay */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="relative w-full h-full">
@@ -265,7 +283,7 @@ export default function AdminDashboardLayout({
         {/* Content */}
         <div className="relative z-10 flex flex-col h-full">
           {/* Dashboard Header with Animation */}
-          <div className="p-6 border-b border-white/20 backdrop-blur-sm">
+          <div className="p-4 sm:p-6 border-b border-white/20 backdrop-blur-sm">
             <div className={`flex items-center justify-center gap-3 transition-all duration-300 ${sidebarOpen ? 'opacity-100' : 'opacity-0'}`}>
               <div className="relative w-12 h-12 flex-shrink-0 bg-white/20 backdrop-blur-sm rounded-xl p-2 border border-white/30 animate-pulse">
                 <svg className="w-full h-full text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -297,6 +315,7 @@ export default function AdminDashboardLayout({
                 <Link
                   key={item.name}
                   href={item.path}
+                  onClick={closeSidebarIfMobile}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
                     isActive
                       ? 'bg-white/20 text-white shadow-lg backdrop-blur-sm border border-white/30'
@@ -383,17 +402,14 @@ export default function AdminDashboardLayout({
       </aside>
 
       {/* Main Content */}
-      <div
-        className={`flex-1 flex flex-col overflow-hidden transition-[margin] duration-300 ${
-          sidebarOpen ? (isRTL ? 'mr-64' : 'ml-64') : (isRTL ? 'mr-20' : 'ml-20')
-        }`}
-      >
+      <div className={getDashboardMainClass(isRTL, isMobile, sidebarOpen)}>
         {/* Top Header */}
-        <header className="bg-white border-b border-gray-200 shadow-sm px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <header className={dashboardHeaderClass}>
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+              onClick={toggleSidebar}
+              className="p-2 hover:bg-gray-100 rounded-xl transition-colors shrink-0"
+              aria-label="Toggle menu"
             >
               <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -401,7 +417,7 @@ export default function AdminDashboardLayout({
             </button>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             {/* Notifications */}
             <div className="relative">
               <button
@@ -424,7 +440,7 @@ export default function AdminDashboardLayout({
                     className="fixed inset-0 z-40"
                     onClick={() => setShowNotifications(false)}
                   />
-                  <div className={`absolute ${isRTL ? 'left-0' : 'right-0'} mt-2 w-96 max-w-[90vw] bg-white rounded-xl shadow-lg border border-gray-200 z-50 overflow-hidden`}>
+                  <div className={`${dashboardDropdownClass(isRTL)} overflow-hidden`}>
                     <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
                       <div>
                         <p className="text-sm font-semibold text-gray-900">{t('Notifications')}</p>
@@ -515,7 +531,7 @@ export default function AdminDashboardLayout({
                     onClick={() => setShowUserMenu(false)}
                   ></div>
 
-                  <div className={`absolute ${isRTL ? 'left-0' : 'right-0'} mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-200 z-50`}>
+                  <div className={dashboardUserMenuClass(isRTL)}>
                     <div className="py-2">
                       <button
                         onClick={handleLogout}

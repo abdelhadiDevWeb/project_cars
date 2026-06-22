@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../utils/api";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
@@ -10,6 +11,15 @@ import { getBackendUrl, getImageUrl } from "../../utils/backend";
 import { io, Socket } from 'socket.io-client';
 import { useT } from "../../utils/i18n";
 import { useLanguage } from "../../contexts/LanguageContext";
+import { handleIncomingMessageNotification } from "../../utils/chatNotifications";
+import {
+  useDashboardSidebar,
+  getDashboardAsideClass,
+  getDashboardMainClass,
+  dashboardDropdownClass,
+  dashboardHeaderClass,
+  dashboardUserMenuClass,
+} from "../../hooks/useDashboardSidebar";
 
 export default function SellerDashboardLayout({
   children,
@@ -19,7 +29,8 @@ export default function SellerDashboardLayout({
   const t = useT();
   const { language } = useLanguage();
   const isRTL = language === 'ar';
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const { sidebarOpen, setSidebarOpen, isMobile, toggleSidebar, closeSidebarIfMobile } =
+    useDashboardSidebar();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
@@ -55,7 +66,7 @@ export default function SellerDashboardLayout({
     }
 
     // Check if user account is activated
-    if (!user.status) {
+    if (user.status === false) {
       logout();
       router.push('/login');
       return;
@@ -70,6 +81,7 @@ export default function SellerDashboardLayout({
     if (user && token && userType === 'user' && userRole !== 'admin') {
       checkExpiredAppointments();
     }
+
   }, [isLoading, isAuthenticated, token, user, userType, userRole, router, logout]);
 
   // Capture seller GPS once (when missing) for nearby workshops / RDV sorting
@@ -91,8 +103,8 @@ export default function SellerDashboardLayout({
         let locationCity: string | null = null;
         let locationCountry: string | null = null;
         try {
-          const gr = await fetch(`/api/geocode/reverse?lat=${encodeURIComponent(String(lat))}&lon=${encodeURIComponent(String(lng))}`);
-          const gj = await gr.json();
+          const gr = await fetch(getApiUrl(`/api/geocode/reverse?lat=${encodeURIComponent(String(lat))}&lon=${encodeURIComponent(String(lng))}`));
+          const gj = await safeJsonResponse(gr);
           if (gj.ok && gj.data && typeof gj.data === "object") {
             const d = gj.data as Record<string, unknown>;
             if (typeof d.display_name === "string") locationFormattedAddress = d.display_name;
@@ -113,7 +125,7 @@ export default function SellerDashboardLayout({
           /* reverse geocode optional */
         }
 
-        const res = await fetch("/api/auth/profile", {
+        const res = await fetch(getApiUrl("/api/auth/profile"), {
           method: "PUT",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -128,7 +140,7 @@ export default function SellerDashboardLayout({
             locationCountry: locationCountry ?? undefined,
           }),
         });
-        const data = await res.json().catch(() => ({}));
+        const data = (await safeJsonResponse(res)) ?? {};
         if (!cancelled && res.ok && data.ok && data.user) {
           updateUser(data.user);
         }
@@ -155,14 +167,14 @@ export default function SellerDashboardLayout({
       if (!token) return;
 
       const userId = user._id || user.id;
-      const res = await fetch(`/api/user-image/${userId}`, {
+      const res = await fetch(getApiUrl(`/api/user-image/${userId}`), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
 
       if (res.ok) {
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (data.ok && data.userImage) {
           setProfileImage(data.userImage.image);
         } else {
@@ -195,7 +207,7 @@ export default function SellerDashboardLayout({
     if (!user || !token) return;
 
     try {
-      const res = await fetch('/api/rdv-workshop/check-expired-seller', {
+      const res = await fetch(getApiUrl('/api/rdv-workshop/check-expired-seller'), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -203,7 +215,7 @@ export default function SellerDashboardLayout({
       });
 
       if (res.ok) {
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (data.ok && data.deletedAppointments && data.deletedAppointments.length > 0) {
           setExpiredRdvs(data.deletedAppointments);
           setShowExpiredRdvModal(true);
@@ -222,14 +234,14 @@ export default function SellerDashboardLayout({
       const token = localStorage.getItem('token');
       if (!token) return;
 
-      const res = await fetch('/api/notification', {
+      const res = await fetch(getApiUrl('/api/notification'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
 
       if (res.ok) {
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (data.ok && data.notifications) {
           // Filter out notifications with type "other"
           const filteredNotifications = data.notifications.filter((notif: any) => notif.type !== 'other');
@@ -275,51 +287,53 @@ export default function SellerDashboardLayout({
         }
       });
 
-      newSocket.on('new_notification', (data: any) => {
-        console.log('New notification received:', data);
-        // Handle different data structures from backend
-        const notification = data?.notification || data;
-        
-        if (notification && (notification.id || notification._id)) {
-          // Check if notification already exists to avoid duplicates
-          setNotifications((prev) => {
-            const notificationId = notification._id || notification.id;
-            const exists = prev.some((n: any) => 
-              (n._id || n.id) === notificationId
+      newSocket.on('new_notification', async (data: any) => {
+        const authToken = localStorage.getItem('token');
+        const { notification, suppressed } = await handleIncomingMessageNotification(data, authToken);
+        if (suppressed || !notification || !(notification.id || notification._id)) return;
+        if (notification.type === 'other') return;
+
+        const notificationId = String(notification._id || notification.id);
+        const messageText =
+          typeof notification.message === 'string' ? notification.message : '';
+        const notificationType =
+          typeof notification.type === 'string' ? notification.type : '';
+
+        setNotifications((prev) => {
+          const exists = prev.some((n: any) => String(n._id || n.id) === notificationId);
+          if (exists) return prev;
+          return [{ ...notification, id: notificationId }, ...prev];
+        });
+        setUnreadCount((prev) => prev + 1);
+
+        if (notificationType === 'car_price_warning' || messageText.includes('corriger le prix')) {
+          const carId = notification.carId || data?.carId;
+          if (carId) {
+            setWarningCarId(String(carId));
+            setWarningMessage(
+              messageText ||
+                'Veuillez corriger le prix de votre véhicule dans les 24 heures, sinon il sera supprimé.',
             );
-            if (exists) return prev;
-            // Filter out "other" type notifications
-            if (notification.type === 'other') return prev;
-            // Add new notification at the beginning
-            return [notification, ...prev];
-          });
-          setUnreadCount((prev) => prev + 1);
-          
-          // Check if it's a price warning notification
-          if (notification.type === 'car_price_warning' || notification.message?.includes('corriger le prix')) {
-            const carId = notification.carId || data?.carId;
-            if (carId) {
-              setWarningCarId(carId);
-              setWarningMessage(notification.message || 'Veuillez corriger le prix de votre véhicule dans les 24 heures, sinon il sera supprimé.');
-              setShowPriceWarningModal(true);
-            }
-          }
-          
-          // Update RDV count if it's an RDV notification
-          const isRdvNotification = 
-            notification.type === 'rdv_workshop' || 
-            notification.type === 'new_rdv_workshop' ||
-            notification.type === 'done_rdv_workshop' ||
-            notification.type === 'cancel_rdv_workshop' ||
-            notification.type === 'accept_rdv' ||
-            notification.message?.toLowerCase().includes('rendez-vous') ||
-            notification.message?.toLowerCase().includes('rdv');
-          
-          if (isRdvNotification) {
-            setRdvNotificationCount((prev) => prev + 1);
+            setShowPriceWarningModal(true);
           }
         }
-        // Also refresh from API to ensure consistency
+
+        const messageLower = messageText.toLowerCase();
+        const isRdvNotification =
+          notificationType === 'rdv_workshop' ||
+          notificationType === 'new_rdv_workshop' ||
+          notificationType === 'done_rdv_workshop' ||
+          notificationType === 'cancel_rdv_workshop' ||
+          notificationType === 'accept_rdv' ||
+          messageLower.includes('rendez-vous') ||
+          messageLower.includes('rdv');
+
+        if (isRdvNotification) {
+          setRdvNotificationCount((prev) => prev + 1);
+        }
+      });
+
+      newSocket.on('new_message', () => {
         fetchNotifications();
       });
 
@@ -343,9 +357,17 @@ export default function SellerDashboardLayout({
   useEffect(() => {
     if (user && user._id && userType === 'user') {
       fetchNotifications();
-      // Refresh notifications every 30 seconds
       const interval = setInterval(fetchNotifications, 30000);
-      return () => clearInterval(interval);
+
+      const handleNotificationsUpdated = () => {
+        fetchNotifications();
+      };
+      window.addEventListener('notificationUpdated', handleNotificationsUpdated);
+
+      return () => {
+        clearInterval(interval);
+        window.removeEventListener('notificationUpdated', handleNotificationsUpdated);
+      };
     }
   }, [user, userType]);
 
@@ -374,7 +396,7 @@ export default function SellerDashboardLayout({
       const token = localStorage.getItem('token');
       if (!token) return;
 
-      const res = await fetch(`/api/notification/${notificationId}/read`, {
+      const res = await fetch(getApiUrl(`/api/notification/${notificationId}/read`), {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -398,7 +420,7 @@ export default function SellerDashboardLayout({
       const token = localStorage.getItem('token');
       if (!token) return;
 
-      const res = await fetch('/api/notification/read-all', {
+      const res = await fetch(getApiUrl('/api/notification/read-all'), {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -449,8 +471,16 @@ export default function SellerDashboardLayout({
 
   return (
     <div dir={isRTL ? 'rtl' : 'ltr'} className="min-h-screen bg-gray-100 flex">
+      {isMobile && sidebarOpen && (
+        <button
+          type="button"
+          aria-label="Close menu"
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
       {/* Left Sidebar */}
-      <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} fixed ${isRTL ? 'right-0' : 'left-0'} top-0 h-screen text-white transition-all duration-300 flex flex-col overflow-hidden z-50`}>
+      <aside className={getDashboardAsideClass(isRTL, isMobile, sidebarOpen)}>
         {/* Background Image with Gradient Overlay */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="relative w-full h-full">
@@ -493,6 +523,7 @@ export default function SellerDashboardLayout({
                 <Link
                   key={item.name}
                   href={item.path}
+                  onClick={closeSidebarIfMobile}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
                     isActive
                       ? 'bg-white/20 text-white shadow-lg backdrop-blur-sm border border-white/30'
@@ -539,7 +570,7 @@ export default function SellerDashboardLayout({
                     )}
                   </div>
                   {sidebarOpen && (
-                    <span className="text-sm font-medium flex items-center gap-2 flex-1">
+                    <span className="text-sm font-medium flex items-center gap-2 flex-1 truncate">
                       {item.name}
                       {item.icon === 'appointment' && rdvNotificationCount > 0 && (
                         <span className={`px-2 py-0.5 bg-red-500 text-white rounded-full text-xs font-bold ${isRTL ? 'mr-auto' : 'ml-auto'}`}>
@@ -557,17 +588,14 @@ export default function SellerDashboardLayout({
       </aside>
 
       {/* Main Content */}
-      <div
-        className={`flex-1 flex flex-col overflow-hidden relative transition-[margin] duration-300 ${
-          sidebarOpen ? (isRTL ? 'mr-64' : 'ml-64') : (isRTL ? 'mr-20' : 'ml-20')
-        }`}
-      >
+      <div className={getDashboardMainClass(isRTL, isMobile, sidebarOpen)}>
         {/* Top Header */}
-        <header className="bg-white border-b border-gray-200 shadow-sm px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <header className={dashboardHeaderClass}>
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+              onClick={toggleSidebar}
+              className="p-2 hover:bg-gray-100 rounded-xl transition-colors shrink-0"
+              aria-label="Toggle menu"
             >
               <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -575,7 +603,7 @@ export default function SellerDashboardLayout({
             </button>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             {/* Notifications */}
             <div className="relative">
               <button 
@@ -599,7 +627,7 @@ export default function SellerDashboardLayout({
                     className="fixed inset-0 z-40" 
                     onClick={() => setShowNotifications(false)}
                   ></div>
-                  <div className={`absolute ${isRTL ? 'left-0' : 'right-0'} mt-2 w-96 bg-white rounded-xl shadow-lg border border-gray-200 z-50 max-h-[600px] flex flex-col`}>
+                  <div className={`${dashboardDropdownClass(isRTL)} max-h-[600px]`}>
                     <div className="p-4 border-b border-gray-200 flex items-center justify-between">
                       <h3 className="text-lg font-bold text-gray-900 font-[var(--font-poppins)]">
                         {t('Notifications')}
@@ -723,7 +751,7 @@ export default function SellerDashboardLayout({
                   ></div>
                   
                   {/* Menu */}
-                  <div className={`absolute ${isRTL ? 'left-0' : 'right-0'} mt-2 w-56 bg-white rounded-xl shadow-lg border border-gray-200 z-50`}>
+                  <div className={dashboardUserMenuClass(isRTL)}>
                     <div className="py-2">
                       {/* Switch to Buyer Mode */}
                       <button
@@ -773,11 +801,11 @@ export default function SellerDashboardLayout({
             className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm z-50"
             onClick={() => setShowExpiredRdvModal(false)}
           ></div>
-          <div className="fixed inset-0 flex items-center justify-center z-50 p-4 animate-fadeIn">
-            <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full border border-gray-200 animate-slideUp">
+          <div className="fixed inset-0 flex items-center justify-center z-50 p-3 sm:p-4 animate-fadeIn">
+            <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-gray-200 animate-slideUp mx-3 sm:mx-4">
               <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-orange-500 via-orange-600 to-red-600 rounded-t-3xl">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-2 sm:gap-4 shrink-0">
                     <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
                       <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -865,11 +893,11 @@ export default function SellerDashboardLayout({
             className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm z-50"
             onClick={() => setShowPriceWarningModal(false)}
           ></div>
-          <div className="fixed inset-0 flex items-center justify-center z-50 p-4 animate-fadeIn">
-            <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full border border-gray-200 animate-slideUp">
+          <div className="fixed inset-0 flex items-center justify-center z-50 p-3 sm:p-4 animate-fadeIn">
+            <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-gray-200 animate-slideUp mx-3 sm:mx-4">
               <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-orange-500 via-red-500 to-red-600 rounded-t-3xl">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-2 sm:gap-4 shrink-0">
                     <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
                       <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -931,6 +959,7 @@ export default function SellerDashboardLayout({
           </div>
         </>
       )}
+
     </div>
   );
 }

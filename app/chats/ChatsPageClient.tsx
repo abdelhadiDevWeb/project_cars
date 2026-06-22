@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../utils/api";
 import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -10,6 +11,10 @@ import { getImageUrl, getBackendUrl } from '../../utils/backend';
 import { useT } from '../../utils/i18n';
 import { io, Socket } from 'socket.io-client';
 import ChatModal from '../../components/ChatModal';
+import {
+  getUserRoomId,
+  handleIncomingMessageNotification,
+} from '../../utils/chatNotifications';
 
 interface Chat {
   id: string;
@@ -37,7 +42,7 @@ interface Chat {
 export default function ChatsPageClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, token, isAuthenticated } = useUser();
+  const { user, token, isAuthenticated, isLoading } = useUser();
   const { language } = useLanguage();
   const t = useT();
   const [chats, setChats] = useState<Chat[]>([]);
@@ -51,12 +56,15 @@ export default function ChatsPageClient() {
 
   // Redirect if not authenticated or if admin
   useEffect(() => {
-    if (!isAuthenticated && !user) {
+    if (isLoading) return;
+    if (!isAuthenticated || !user) {
       router.push('/login');
-    } else if (user && user.role === 'admin') {
+      return;
+    }
+    if (user.role === 'admin') {
       router.push('/dashboard-admin');
     }
-  }, [isAuthenticated, user, router]);
+  }, [isLoading, isAuthenticated, user, router]);
 
   // Fetch chats
   const fetchChats = async () => {
@@ -65,13 +73,13 @@ export default function ChatsPageClient() {
     try {
       const isInitialLoad = !hasLoadedOnceRef.current;
       if (isInitialLoad) setLoading(true);
-      const res = await fetch('/api/chat/my-chats', {
+      const res = await fetch(getApiUrl('/api/chat/my-chats'), {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (data.ok && data.chats) {
         // Filter out any invalid chats and ensure user is not chatting with themselves
         const validChats = data.chats.filter(
@@ -135,29 +143,27 @@ export default function ChatsPageClient() {
       },
     });
 
+    const userId = getUserRoomId(user);
     newSocket.on('connect', () => {
-      newSocket.emit('join_user', user._id);
+      if (userId) newSocket.emit('join_user', userId);
     });
 
-    // Listen for new messages
     newSocket.on('new_message', () => {
-      // Delay to avoid flickering when modal is open
       setTimeout(() => {
         fetchChats();
-      }, 500);
+      }, 300);
     });
 
-    // Listen for notifications
-    newSocket.on('new_notification', (notification: any) => {
-      if (notification.type === 'message') {
+    newSocket.on('new_notification', (data: unknown) => {
+      void handleIncomingMessageNotification(data, token).then(() => {
         fetchChats();
-      }
+      });
     });
 
     setSocket(newSocket);
 
     return () => {
-      newSocket.emit('leave_user', user._id);
+      if (userId) newSocket.emit('leave_user', userId);
       newSocket.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -169,17 +175,23 @@ export default function ChatsPageClient() {
     // If clicking the same chat that's already open, do nothing
     if (selectedChat && selectedChat.id === chat.id && showChatModal) return;
 
+    setChats((prev) => {
+      const updated = prev.map((c) =>
+        c.id === chat.id ? { ...c, unreadCount: 0 } : c,
+      );
+      setTotalUnread(updated.reduce((sum, c) => sum + (c.unreadCount || 0), 0));
+      return updated;
+    });
+
     setSelectedChat(chat);
     setShowChatModal(true);
 
-    // Mark all message notifications for this chat as read (after modal is opening)
-    if (token && chat.otherUser.id) {
+    if (token && chat.id) {
       try {
-        await fetch(`/api/notification/read-chat-messages/${chat.otherUser.id}`, {
+        await fetch(getApiUrl(`/api/chat/${chat.id}/mark-read`), {
           method: 'PUT',
           headers: {
             Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
           },
         });
       } catch {
@@ -187,10 +199,9 @@ export default function ChatsPageClient() {
       }
     }
 
-    // Refresh chats after opening to update unread count
     setTimeout(() => {
       fetchChats();
-    }, 800);
+    }, 400);
   };
 
   const formatTime = (dateString: string) => {
@@ -491,6 +502,7 @@ export default function ChatsPageClient() {
       {showChatModal && selectedChat && user && user._id !== selectedChat.otherUser.id && (
         <ChatModal
           key={`chat-${selectedChat.id}`}
+          initialChatId={selectedChat.id}
           isOpen={showChatModal}
           onClose={() => {
             setShowChatModal(false);

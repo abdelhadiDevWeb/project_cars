@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -7,6 +8,7 @@ import { useState, useEffect, Suspense } from "react";
 import { getImageUrl } from "../../../utils/backend";
 import ChatModal from "../../../components/ChatModal";
 import CarSponsorPanel from "../../../components/CarSponsorPanel";
+import ImageLightbox from "../../../components/ImageLightbox";
 import { useUser } from "../../../contexts/UserContext";
 import { useLanguage } from "../../../contexts/LanguageContext";
 import { useT } from "../../../utils/i18n";
@@ -32,6 +34,12 @@ interface Car {
   accident?: boolean;
   usedby?: string;
   qr?: string;
+  locationLat?: number | null;
+  locationLng?: number | null;
+  locationCommune?: string | null;
+  locationWilaya?: string | null;
+  locationDaira?: string | null;
+  locationFormattedAddress?: string | null;
   owner: {
     _id: string;
     firstName: string;
@@ -66,6 +74,11 @@ export default function CarDetailsPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [carAppointments, setCarAppointments] = useState<any[]>([]);
   const [showChatModal, setShowChatModal] = useState(false);
+  const [lightbox, setLightbox] = useState<{ open: boolean; images: string[]; index: number }>({
+    open: false,
+    images: [],
+    index: 0,
+  });
   const [ownerImage, setOwnerImage] = useState<string | null>(null);
   const [workshopImages, setWorkshopImages] = useState<Record<string, string>>({});
   const { user, isAuthenticated } = useUser();
@@ -76,7 +89,7 @@ export default function CarDetailsPage() {
   useEffect(() => {
     const fetchCar = async () => {
       try {
-        const res = await fetch(`/api/car/${carId}`);
+        const res = await fetch(getApiUrl(`/api/car/${carId}`));
         
         // Check if response is JSON
         const contentType = res.headers.get("content-type");
@@ -88,7 +101,7 @@ export default function CarDetailsPage() {
           return;
         }
         
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         
         if (!res.ok) {
           setError(data?.message || t("Voiture non trouvée"));
@@ -99,9 +112,9 @@ export default function CarDetailsPage() {
         setCar(data.car);
         
         // Fetch appointments for this car
-        const appointmentsRes = await fetch(`/api/rdv-workshop/car/${carId}`);
+        const appointmentsRes = await fetch(getApiUrl(`/api/rdv-workshop/car/${carId}`));
         if (appointmentsRes.ok) {
-          const appointmentsData = await appointmentsRes.json();
+          const appointmentsData = await safeJsonResponse(appointmentsRes);
           if (appointmentsData.ok && appointmentsData.appointments) {
             setCarAppointments(appointmentsData.appointments);
             
@@ -114,9 +127,9 @@ export default function CarDetailsPage() {
             await Promise.all(
               workshopIds.map(async (workshopId: string) => {
                 try {
-                  const imgRes = await fetch(`/api/user-image/${workshopId}`);
+                  const imgRes = await fetch(getApiUrl(`/api/user-image/${workshopId}`));
                   if (imgRes.ok) {
-                    const imgData = await imgRes.json();
+                    const imgData = await safeJsonResponse(imgRes);
                     if (imgData.ok && imgData.userImage && imgData.userImage.image) {
                       workshopImagesMap[workshopId] = imgData.userImage.image;
                     }
@@ -137,9 +150,9 @@ export default function CarDetailsPage() {
             : data.car.owner._id;
           
           try {
-            const imageRes = await fetch(`/api/user-image/${ownerId}`);
+            const imageRes = await fetch(getApiUrl(`/api/user-image/${ownerId}`));
             if (imageRes.ok) {
-              const imageData = await imageRes.json();
+              const imageData = await safeJsonResponse(imageRes);
               if (imageData.ok && imageData.userImage && imageData.userImage.image) {
                 setOwnerImage(imageData.userImage.image);
               }
@@ -212,7 +225,7 @@ export default function CarDetailsPage() {
         return;
       }
 
-      const res = await fetch(`/api/car/update/${car._id}`, {
+      const res = await fetch(getApiUrl(`/api/car/update/${car._id}`), {
         method: "PUT",
         headers: {
           "Authorization": `Bearer ${token}`,
@@ -237,7 +250,7 @@ export default function CarDetailsPage() {
         return;
       }
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (!res.ok) {
         setError(data?.message || t("Erreur lors de la mise à jour"));
         setIsUpdating(false);
@@ -273,7 +286,7 @@ export default function CarDetailsPage() {
         return;
       }
 
-      const res = await fetch(`/api/car/delete/${car._id}`, {
+      const res = await fetch(getApiUrl(`/api/car/delete/${car._id}`), {
         method: "DELETE",
         headers: {
           "Authorization": `Bearer ${token}`,
@@ -290,7 +303,7 @@ export default function CarDetailsPage() {
         return;
       }
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (!res.ok) {
         setError(data?.message || t("Erreur lors de la suppression"));
         setIsDeleting(false);
@@ -337,6 +350,17 @@ export default function CarDetailsPage() {
 
   const owner = typeof car.owner === 'object' ? car.owner : null;
   const carName = `${car.brand} ${car.model} ${car.year}`;
+  const carImageUrls =
+    car.images?.map((img) => getImageUrl(img) || '/images/car1.png') ?? [];
+
+  const openLightbox = (images: string[], index: number) => {
+    if (images.length === 0) return;
+    setLightbox({ open: true, images, index });
+  };
+
+  const openCarLightbox = (index: number) => {
+    openLightbox(carImageUrls, index);
+  };
 
   return (
     <div className="min-h-screen bg-white">
@@ -474,24 +498,40 @@ export default function CarDetailsPage() {
             )}
 
             {/* Main Image */}
-            <div className="relative h-96 lg:h-[500px] rounded-2xl overflow-hidden border border-gray-200">
+            <button
+              type="button"
+              onClick={() => openCarLightbox(selectedImage)}
+              disabled={!car.images || car.images.length === 0}
+              className="group relative h-96 w-full overflow-hidden rounded-2xl border border-gray-200 text-left lg:h-[500px] disabled:cursor-default"
+              aria-label={t('Cliquez pour agrandir')}
+            >
               {car.images && car.images.length > 0 ? (
-              <Image
-                  src={getImageUrl(car.images[selectedImage]) || '/images/car1.png'}
-                  alt={carName}
-                fill
-                className="object-cover"
-                priority
-                  unoptimized
-                />
+                <>
+                  <Image
+                    src={getImageUrl(car.images[selectedImage]) || '/images/car1.png'}
+                    alt={carName}
+                    fill
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    priority
+                    unoptimized
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/10">
+                    <span className="flex items-center gap-2 rounded-full bg-black/50 px-4 py-2 text-sm font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
+                      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                      </svg>
+                      {t('Cliquez pour agrandir')}
+                    </span>
+                  </div>
+                </>
               ) : (
-                <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                  <svg className="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="flex h-full w-full items-center justify-center bg-gray-200">
+                  <svg className="h-16 w-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
                 </div>
               )}
-            </div>
+            </button>
 
             {/* Thumbnail Images */}
             {car.images && car.images.length > 1 && (
@@ -499,8 +539,11 @@ export default function CarDetailsPage() {
               {car.images.map((img: string, index: number) => (
                 <button
                   key={index}
-                  onClick={() => setSelectedImage(index)}
-                  className={`relative w-24 h-24 rounded-lg overflow-hidden border-2 flex-shrink-0 transition-all ${
+                  onClick={() => {
+                    setSelectedImage(index);
+                    openCarLightbox(index);
+                  }}
+                  className={`relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-lg border-2 transition-all ${
                     selectedImage === index
                       ? 'border-teal-500 scale-105'
                       : 'border-gray-200 hover:border-gray-300'
@@ -558,6 +601,73 @@ export default function CarDetailsPage() {
                       <p className="text-sm text-teal-700 italic mt-1">{car.vinRemark}</p>
                     )}
                   </div>
+                </div>
+              )}
+
+              {/* Vehicle location */}
+              {(car.locationCommune ||
+                car.locationWilaya ||
+                car.locationDaira ||
+                car.locationFormattedAddress ||
+                (car.locationLat != null && car.locationLng != null)) && (
+                <div className="mt-6 bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 rounded-3xl shadow-xl p-8 border-2 border-teal-200/60">
+                  <h2 className="text-2xl font-bold text-gray-900 mb-6 font-[var(--font-poppins)] flex items-center gap-3">
+                    <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-md">
+                      <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                    </div>
+                    {t('Localisation du véhicule')}
+                  </h2>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {car.locationCommune && (
+                      <div className="bg-white rounded-xl p-4 border border-teal-100 shadow-sm">
+                        <p className="text-xs text-gray-500 mb-1 font-medium">{t('Commune')}</p>
+                        <p className="text-base font-semibold text-gray-900">{car.locationCommune}</p>
+                      </div>
+                    )}
+                    {car.locationWilaya && (
+                      <div className="bg-white rounded-xl p-4 border border-teal-100 shadow-sm">
+                        <p className="text-xs text-gray-500 mb-1 font-medium">{t('Wilaya')}</p>
+                        <p className="text-base font-semibold text-gray-900">{car.locationWilaya}</p>
+                      </div>
+                    )}
+                    {car.locationDaira && (
+                      <div className="bg-white rounded-xl p-4 border border-teal-100 shadow-sm">
+                        <p className="text-xs text-gray-500 mb-1 font-medium">{t('Daira')}</p>
+                        <p className="text-base font-semibold text-gray-900">{car.locationDaira}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {car.locationFormattedAddress && (
+                    <div className="mt-4 bg-white rounded-xl p-4 border border-teal-100 shadow-sm">
+                      <p className="text-xs text-gray-500 mb-1 font-medium">{t('Adresse')}</p>
+                      <p className="text-sm font-medium text-gray-900 leading-relaxed">{car.locationFormattedAddress}</p>
+                    </div>
+                  )}
+
+                  {car.locationLat != null && car.locationLng != null && (
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <a
+                        href={`https://www.google.com/maps/dir/?api=1&destination=${car.locationLat},${car.locationLng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:from-teal-600 hover:to-cyan-600 hover:shadow-lg"
+                        title={t('Itinéraire Google Maps')}
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                        </svg>
+                        {t('Itinéraire Google Maps')}
+                      </a>
+                      <p className="text-xs text-gray-600">
+                        GPS : {car.locationLat.toFixed(5)}, {car.locationLng.toFixed(5)}
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -721,7 +831,19 @@ export default function CarDetailsPage() {
                           </p>
                           <div className="grid grid-cols-3 gap-4">
                             {appointment.images.map((image: string, imgIdx: number) => (
-                              <div key={imgIdx} className="relative h-40 rounded-2xl overflow-hidden border-2 border-gray-200 shadow-lg hover:shadow-xl transition-all cursor-pointer group">
+                              <button
+                                key={imgIdx}
+                                type="button"
+                                onClick={() =>
+                                  openLightbox(
+                                    appointment.images.map(
+                                      (img: string) => getImageUrl(img) || img,
+                                    ),
+                                    imgIdx,
+                                  )
+                                }
+                                className="group relative h-40 cursor-pointer overflow-hidden rounded-2xl border-2 border-gray-200 shadow-lg transition-all hover:shadow-xl"
+                              >
                                 <Image
                                   src={getImageUrl(image) || image}
                                   alt={`Image de vérification ${imgIdx + 1}`}
@@ -729,8 +851,8 @@ export default function CarDetailsPage() {
                                   className="object-cover group-hover:scale-110 transition-transform duration-300"
                                   unoptimized
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/30 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                              </div>
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/30 opacity-0 transition-opacity group-hover:opacity-100" />
+                              </button>
                             ))}
                           </div>
                         </div>
@@ -900,6 +1022,14 @@ export default function CarDetailsPage() {
           otherUserEmail={owner.email}
         />
       )}
+
+      <ImageLightbox
+        images={lightbox.images}
+        initialIndex={lightbox.index}
+        isOpen={lightbox.open}
+        onClose={() => setLightbox((prev) => ({ ...prev, open: false }))}
+        altPrefix={carName}
+      />
     </div>
   );
 }

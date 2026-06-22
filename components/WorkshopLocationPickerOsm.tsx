@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../utils/api";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Map, Marker, LeafletMouseEvent } from 'leaflet';
 import WorkshopLocationDetailsPanel from './WorkshopLocationDetailsPanel';
@@ -12,21 +13,71 @@ import {
   type WorkshopLocationPickerProps,
 } from './workshopLocationShared';
 import { acquireBestGeolocation } from '../utils/acquireGeolocation';
+import { ALGERIA_BOUNDS, isAlgeriaPlaceResult } from '../utils/algeriaBounds';
+import { parseAlgeriaAdminFromDisplayName } from '../utils/algeriaGeocode';
 
-function parseNominatimAddress(addr: Record<string, string> | undefined): WorkshopLocationAddressDetails | null {
-  if (!addr || typeof addr !== 'object') return null;
-  const road = [addr.house_number, addr.road].filter(Boolean).join(' ').trim() || null;
+type SearchPlaceRow = {
+  lat: number;
+  lon: number;
+  label: string;
+  address?: Record<string, string>;
+};
+
+function mergeWorkshopDetails(
+  primary: WorkshopLocationAddressDetails | null,
+  secondary: WorkshopLocationAddressDetails | null,
+): WorkshopLocationAddressDetails | null {
+  if (!primary && !secondary) return null;
+  const pick = (a: string | null | undefined, b: string | null | undefined) => a || b || null;
+  const merged: WorkshopLocationAddressDetails = {
+    streetLine: pick(primary?.streetLine, secondary?.streetLine),
+    neighborhood: pick(primary?.neighborhood, secondary?.neighborhood),
+    locality: pick(primary?.locality, secondary?.locality),
+    administrativeAreaLevel1: pick(primary?.administrativeAreaLevel1, secondary?.administrativeAreaLevel1),
+    administrativeAreaLevel2: pick(primary?.administrativeAreaLevel2, secondary?.administrativeAreaLevel2),
+    postalCode: pick(primary?.postalCode, secondary?.postalCode),
+    country: pick(primary?.country, secondary?.country),
+  };
+  return hasWorkshopAddressDetails(merged) ? merged : null;
+}
+
+function parseNominatimAddress(
+  addr: Record<string, string> | undefined,
+  displayName?: string,
+): WorkshopLocationAddressDetails | null {
+  const road =
+    addr && typeof addr === 'object'
+      ? [addr.house_number, addr.road].filter(Boolean).join(' ').trim() || null
+      : null;
   const locality =
-    addr.city || addr.town || addr.village || addr.municipality || addr.hamlet || addr.city_district || null;
+    addr?.city ||
+    addr?.town ||
+    addr?.village ||
+    addr?.municipality ||
+    addr?.hamlet ||
+    addr?.city_district ||
+    null;
   const details: WorkshopLocationAddressDetails = {
     streetLine: road,
-    neighborhood: addr.suburb || addr.neighbourhood || addr.quarter || null,
+    neighborhood: addr?.suburb || addr?.neighbourhood || addr?.quarter || null,
     locality,
-    administrativeAreaLevel1: addr.state || addr.region || null,
-    administrativeAreaLevel2: addr.county || addr.district || null,
-    postalCode: addr.postcode || null,
-    country: addr.country || null,
+    administrativeAreaLevel1: addr?.state || addr?.region || null,
+    administrativeAreaLevel2: addr?.county || addr?.district || null,
+    postalCode: addr?.postcode || null,
+    country: addr?.country || null,
   };
+
+  if (displayName) {
+    const admin = parseAlgeriaAdminFromDisplayName(displayName);
+    const enriched: WorkshopLocationAddressDetails = {
+      ...details,
+      locality: details.locality || admin.commune || null,
+      administrativeAreaLevel1: details.administrativeAreaLevel1 || admin.wilaya || null,
+      administrativeAreaLevel2: details.administrativeAreaLevel2 || admin.daira || null,
+    };
+    if (hasWorkshopAddressDetails(enriched)) return enriched;
+  }
+
   return hasWorkshopAddressDetails(details) ? details : null;
 }
 
@@ -34,13 +85,13 @@ async function reverseGeocode(lat: number, lng: number): Promise<{
   formattedAddress: string;
   details: WorkshopLocationAddressDetails | null;
 }> {
-  const res = await fetch(`/api/geocode/reverse?lat=${encodeURIComponent(String(lat))}&lon=${encodeURIComponent(String(lng))}`);
-  const json = (await res.json()) as { ok?: boolean; data?: { display_name?: string; address?: Record<string, string> } };
+  const res = await fetch(getApiUrl(`/api/geocode/reverse?lat=${encodeURIComponent(String(lat))}&lon=${encodeURIComponent(String(lng))}`));
+  const json = (await safeJsonResponse(res)) as { ok?: boolean; data?: { display_name?: string; address?: Record<string, string> } };
   if (!json.ok || !json.data) {
     return { formattedAddress: '', details: null };
   }
   const display = json.data.display_name || '';
-  const details = parseNominatimAddress(json.data.address);
+  const details = parseNominatimAddress(json.data.address, display);
   return { formattedAddress: display, details };
 }
 
@@ -63,20 +114,21 @@ export default function WorkshopLocationPickerOsm({
   const [geoHint, setGeoHint] = useState<string | null>(null);
   const [addressDetails, setAddressDetails] = useState<WorkshopLocationAddressDetails | null>(null);
   const [searchQ, setSearchQ] = useState('');
-  const [searchResults, setSearchResults] = useState<{ lat: number; lon: number; label: string }[]>([]);
+  const [searchResults, setSearchResults] = useState<SearchPlaceRow[]>([]);
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const applyLatLng = useCallback(async (lat: number, lng: number) => {
-    setAddressDetails(null);
+  const applyLatLng = useCallback(async (lat: number, lng: number, presetDetails?: WorkshopLocationAddressDetails | null) => {
+    setAddressDetails(presetDetails ?? null);
     try {
       const { formattedAddress, details } = await reverseGeocode(lat, lng);
-      setAddressDetails(details);
+      const merged = mergeWorkshopDetails(presetDetails ?? null, details);
+      setAddressDetails(merged);
       onChangeRef.current({
         lat,
         lng,
-        formattedAddress,
+        formattedAddress: formattedAddress || valueRef.current.formattedAddress,
         googlePlaceId: null,
-        ...storedLocationPartsFromDetails(details),
+        ...storedLocationPartsFromDetails(merged),
       });
     } catch {
       onChangeRef.current({
@@ -85,7 +137,7 @@ export default function WorkshopLocationPickerOsm({
         lng,
         formattedAddress: valueRef.current.formattedAddress,
         googlePlaceId: null,
-        ...storedLocationPartsFromDetails(null),
+        ...storedLocationPartsFromDetails(presetDetails ?? null),
       });
     }
   }, []);
@@ -119,7 +171,16 @@ export default function WorkshopLocationPickerOsm({
         const center: [number, number] = hasPin ? [value.lat!, value.lng!] : [DEFAULT_CENTER.lat, DEFAULT_CENTER.lng];
         const zoom = hasPin ? 16 : 6;
 
-        const map = L.map(mapRef.current, { zoomControl: true }).setView(center, zoom);
+        const algeriaBounds = L.latLngBounds(
+          [ALGERIA_BOUNDS.south, ALGERIA_BOUNDS.west],
+          [ALGERIA_BOUNDS.north, ALGERIA_BOUNDS.east],
+        );
+
+        const map = L.map(mapRef.current, {
+          zoomControl: true,
+          maxBounds: algeriaBounds,
+          maxBoundsViscosity: 1.0,
+        }).setView(center, zoom);
         mapInstanceRef.current = map;
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -250,21 +311,24 @@ export default function WorkshopLocationPickerOsm({
       return;
     }
     try {
-      const res = await fetch(`/api/geocode/search?q=${encodeURIComponent(query)}`);
-      const json = (await res.json()) as {
+      const res = await fetch(getApiUrl(`/api/geocode/search?q=${encodeURIComponent(query)}`));
+      const json = (await safeJsonResponse(res)) as {
         ok?: boolean;
-        data?: { lat: string; lon: string; display_name?: string }[];
+        data?: { lat: string; lon: string; display_name?: string; address?: Record<string, string> }[];
       };
       if (!json.ok || !Array.isArray(json.data)) {
         setSearchResults([]);
         return;
       }
       setSearchResults(
-        json.data.map((row) => ({
-          lat: Number(row.lat),
-          lon: Number(row.lon),
-          label: row.display_name || `${row.lat},${row.lon}`,
-        }))
+        json.data
+          .filter((row) => isAlgeriaPlaceResult(row))
+          .map((row) => ({
+            lat: Number(row.lat),
+            lon: Number(row.lon),
+            label: row.display_name || `${row.lat},${row.lon}`,
+            address: row.address,
+          })),
       );
     } catch {
       setSearchResults([]);
@@ -281,15 +345,24 @@ export default function WorkshopLocationPickerOsm({
     };
   }, [searchQ, runSearch]);
 
-  const pickSearchResult = (lat: number, lon: number) => {
+  const pickSearchResult = (row: SearchPlaceRow) => {
     const marker = markerRef.current;
     const map = mapInstanceRef.current;
     if (!marker || !map) return;
-    marker.setLatLng([lat, lon]);
-    map.setView([lat, lon], 16);
+    const presetDetails = parseNominatimAddress(row.address, row.label);
+    marker.setLatLng([row.lat, row.lon]);
+    map.setView([row.lat, row.lon], 16);
     setSearchResults([]);
-    setSearchQ('');
-    void applyLatLng(lat, lon);
+    setSearchQ(row.label);
+    setAddressDetails(presetDetails);
+    onChangeRef.current({
+      lat: row.lat,
+      lng: row.lon,
+      formattedAddress: row.label,
+      googlePlaceId: null,
+      ...storedLocationPartsFromDetails(presetDetails),
+    });
+    void applyLatLng(row.lat, row.lon, presetDetails);
   };
 
   const loadErrorBlock = loadError ? (
@@ -300,11 +373,6 @@ export default function WorkshopLocationPickerOsm({
 
   return (
     <div className={`space-y-3 ${className}`}>
-      <p className="rounded-lg border border-emerald-100 bg-emerald-50/90 px-3 py-2 text-xs text-emerald-900">
-        Carte <strong>OpenStreetMap</strong> (aucune clé Google, pas de facturation Google). Géocodage via Nominatim
-        (usage modéré).
-      </p>
-
       <div className="relative">
         <label htmlFor="workshop-osm-search" className="mb-1 block text-sm font-medium text-gray-700">
           Rechercher un lieu
@@ -325,7 +393,7 @@ export default function WorkshopLocationPickerOsm({
                 <button
                   type="button"
                   className="w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-teal-50"
-                  onClick={() => pickSearchResult(r.lat, r.lon)}
+                  onClick={() => pickSearchResult(r)}
                 >
                   {r.label}
                 </button>

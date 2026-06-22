@@ -23,7 +23,7 @@ Create `.env.production` from `.env.production.example`:
 | `NEXT_PUBLIC_BACKEND_URL` | Backend **root** URL (e.g. `https://server-bun.onrender.com`) — **do not** add `/api` |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Maps on register/workshop (optional if using OSM) |
 | `NEXT_PUBLIC_WORKSHOP_MAP_PROVIDER` | `osm` or `google` |
-| `BACKEND_URL` | Same as above for runtime rewrites (optional if `NEXT_PUBLIC_*` is set) |
+| `BACKEND_URL` | **Required** for `/api/*` rewrites (sponsor Chargily pay uses this proxy) — same as `NEXT_PUBLIC_BACKEND_URL` |
 
 Build on the server (recommended) or locally with the **same** values you will use in production.
 
@@ -70,6 +70,7 @@ client/.next/standalone/
 |---------|-----|
 | TypeScript duplicate key in `i18n.ts` | Run `npm run prebuild`, delete duplicate keys |
 | API 404 on production | Set `NEXT_PUBLIC_BACKEND_URL` / `BACKEND_URL` to live backend (no `/api` suffix) |
+| `Failed to fetch` on home / stats | Rebuild after setting env vars; client now auto-uses `https://api.carsure.dz` when opened on `carsure.dz`. Also set `BACKEND_URL=https://api.carsure.dz` in cPanel Node app env. |
 | Blank page / missing CSS | Run `npm run prepare:cpanel` after build |
 | Only static hosting | Enable Node.js app; static export is not supported for all routes |
 

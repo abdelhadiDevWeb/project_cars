@@ -1,10 +1,16 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import Image from "next/image";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { getBackendUrl, getImageUrl } from "../../../utils/backend";
+import { getImageUrl } from "../../../utils/backend";
 import { useT } from "../../../utils/i18n";
+import {
+  fetchSponsorCheckoutUrl,
+  redirectToChargilyCheckout,
+  SPONSOR_SELLER_MY_CARS_PATH,
+} from "../../../utils/sponsorPayment";
 
 interface SponsorableCar {
   id: string;
@@ -42,8 +48,11 @@ interface Sponsor {
 }
 
 function isSponsorActive(s: Sponsor, now: number): boolean {
-  const paymentOk = !s.payment_status || s.payment_status === 'paid';
-  return paymentOk && s.status === true && new Date(s.end_date).getTime() > now;
+  return (
+    s.payment_status === 'paid' &&
+    s.status === true &&
+    new Date(s.end_date).getTime() > now
+  );
 }
 
 function isPendingPayment(s: Sponsor): boolean {
@@ -61,55 +70,6 @@ function formatCountdown(endDate: string, now: number): string {
   if (hours > 0) parts.push(`${hours}h`);
   parts.push(`${mins}min`);
   return parts.join(' ');
-}
-
-const CHECKOUT_FETCH_TIMEOUT_MS = 35_000;
-
-async function fetchSponsorCheckoutUrl(
-  sponsorId: string,
-  t: (key: string) => string
-): Promise<{ checkout_url?: string; already_paid?: boolean; message?: string }> {
-  const token = localStorage.getItem('token');
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), CHECKOUT_FETCH_TIMEOUT_MS);
-
-  try {
-    const res = await fetch(`${getBackendUrl()}/api/sponsor/payment/create-checkout`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ sponsor_id: sponsorId }),
-      signal: controller.signal,
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok) {
-      return {
-        message: data?.message || t('Erreur lors de la création du paiement'),
-      };
-    }
-    return data;
-  } catch (err: unknown) {
-    if (err instanceof Error && err.name === 'AbortError') {
-      return { message: t('Délai dépassé — réessayez ou vérifiez votre connexion') };
-    }
-    return { message: t('Erreur de connexion') };
-  } finally {
-    clearTimeout(timeoutId);
-  }
-}
-
-function redirectToChargilyCheckout(
-  checkoutUrl: string,
-  onInvalid: () => void
-): void {
-  const url = checkoutUrl.trim();
-  if (!url.startsWith('http://') && !url.startsWith('https://')) {
-    onInvalid();
-    return;
-  }
-  window.location.replace(url);
 }
 
 function getSponsorCarInfo(s: Sponsor): { brand: string; model: string; year: number; image: string | null } {
@@ -161,7 +121,7 @@ export default function SponsorSection() {
     if (!paymentResult || !sponsorId) return;
 
     const clearQuery = () => {
-      router.replace('/dashboard-seller/my-cars', { scroll: false });
+      router.replace(SPONSOR_SELLER_MY_CARS_PATH, { scroll: false });
     };
 
     if (paymentResult === 'success') {
@@ -174,10 +134,10 @@ export default function SponsorSection() {
       const pollStatus = async (attempt = 0) => {
         try {
           const token = localStorage.getItem('token');
-          const res = await fetch(`/api/sponsor/payment/status/${sponsorId}`, {
+          const res = await fetch(getApiUrl(`/api/sponsor/payment/status/${sponsorId}`), {
             headers: { Authorization: `Bearer ${token}` },
           });
-          const data = await res.json();
+          const data = await safeJsonResponse(res);
           if (res.ok && data.ok && data.payment_status === 'paid' && data.status) {
             setPaymentDone(true);
             setVerifyingPayment(false);
@@ -226,10 +186,10 @@ export default function SponsorSection() {
     try {
       setLoadingSponsors(true);
       const token = localStorage.getItem('token');
-      const res = await fetch('/api/sponsor/my-sponsors', {
+      const res = await fetch(getApiUrl('/api/sponsor/my-sponsors'), {
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (res.ok && data.ok && Array.isArray(data.sponsors)) {
         setSponsors(data.sponsors);
       }
@@ -251,11 +211,11 @@ export default function SponsorSection() {
     const token = localStorage.getItem('token');
     try {
       const [carsRes, plansRes] = await Promise.all([
-        fetch('/api/sponsor/sponsorable-cars', { headers: { Authorization: `Bearer ${token}` } }),
-        fetch('/api/sponsor/plans'),
+        fetch(getApiUrl('/api/sponsor/sponsorable-cars'), { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(getApiUrl('/api/sponsor/plans')),
       ]);
-      const carsData = await carsRes.json().catch(() => null);
-      const plansData = await plansRes.json().catch(() => null);
+      const carsData = await safeJsonResponse(carsRes);
+      const plansData = await safeJsonResponse(plansRes);
 
       setSponsorableCars(carsRes.ok && carsData?.ok ? carsData.cars : []);
       setSponsorPlans(plansRes.ok && plansData?.ok ? plansData.plans : []);
@@ -278,7 +238,7 @@ export default function SponsorSection() {
 
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch('/api/sponsor/create', {
+      const res = await fetch(getApiUrl('/api/sponsor/create'), {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -286,7 +246,7 @@ export default function SponsorSection() {
         },
         body: JSON.stringify({ id_car: selectedCarId, id_abonnement: selectedPlanId }),
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (!res.ok || !data.ok) {
         setCreateError(data?.message || t('Erreur lors de la création du sponsor'));
         setCreating(false);
@@ -320,7 +280,11 @@ export default function SponsorSection() {
     setPayingNow(true);
     setPaymentError('');
 
-    const data = await fetchSponsorCheckoutUrl(createdSponsorId, t);
+    const data = await fetchSponsorCheckoutUrl(
+      createdSponsorId,
+      t,
+      SPONSOR_SELLER_MY_CARS_PATH
+    );
 
     if (data.message) {
       setPaymentError(data.message);
@@ -329,17 +293,35 @@ export default function SponsorSection() {
     }
 
     if (data.already_paid) {
-      setPaymentDone(true);
       setPayingNow(false);
       fetchSponsors();
+      const token = localStorage.getItem('token');
+      const statusRes = await fetch(getApiUrl(`/api/sponsor/payment/status/${createdSponsorId}`), {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const statusData = (await safeJsonResponse(statusRes)) ?? {};
+      if (
+        statusRes.ok &&
+        statusData.ok &&
+        statusData.payment_status === 'paid' &&
+        statusData.status
+      ) {
+        setPaymentDone(true);
+      } else {
+        setPaymentError(t('Paiement non confirmé — réessayez après validation Chargily'));
+      }
       return;
     }
 
     if (data.checkout_url) {
-      redirectToChargilyCheckout(data.checkout_url, () => {
-        setPaymentError(t('URL de paiement indisponible'));
-        setPayingNow(false);
-      });
+      redirectToChargilyCheckout(
+        data.checkout_url,
+        () => {
+          setPaymentError(t('URL de paiement indisponible'));
+          setPayingNow(false);
+        },
+        { historyPath: SPONSOR_SELLER_MY_CARS_PATH }
+      );
       return;
     }
 
@@ -464,10 +446,10 @@ export default function SponsorSection() {
 
       {/* ─── Create Sponsor Modal ─── */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col border border-gray-200">
+        <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto mx-3 sm:mx-4 flex flex-col border border-gray-200">
             {/* Header */}
-            <div className="flex items-center justify-between p-6 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-t-3xl">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 sm:p-6 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-t-3xl">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
                   <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -483,7 +465,7 @@ export default function SponsorSection() {
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto flex-1 space-y-6">
+            <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
               {createError && (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{createError}</div>
               )}
@@ -550,7 +532,7 @@ export default function SponsorSection() {
                     <p className="text-gray-500 text-sm">{t('Aucun plan disponible')}</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                     {sponsorPlans.map((plan) => {
                       const selected = selectedPlanId === plan.id;
                       return (
@@ -575,17 +557,17 @@ export default function SponsorSection() {
             </div>
 
             {/* Footer */}
-            <div className="p-6 border-t border-gray-200 flex gap-3">
+            <div className="p-4 sm:p-6 border-t border-gray-200 flex flex-col sm:flex-row gap-3">
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all"
+                className="w-full sm:w-auto px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all"
               >
                 {t('Annuler')}
               </button>
               <button
                 onClick={submitCreate}
                 disabled={!selectedCarId || !selectedPlanId || creating}
-                className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="w-full sm:flex-1 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {creating ? (
                   <>
@@ -603,10 +585,10 @@ export default function SponsorSection() {
 
       {/* ─── Payment Modal ─── */}
       {showPaymentModal && (
-        <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full border border-gray-200 overflow-hidden">
+        <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto mx-3 sm:mx-4 border border-gray-200">
             {verifyingPayment ? (
-              <div className="p-8 text-center">
+              <div className="p-4 sm:p-8 text-center">
                 <svg className="animate-spin h-12 w-12 text-purple-500 mx-auto mb-4" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
@@ -616,7 +598,7 @@ export default function SponsorSection() {
               </div>
             ) : !paymentDone ? (
               <>
-                <div className="p-8 text-center">
+                <div className="p-4 sm:p-8 text-center">
                   <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
                     <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -672,7 +654,7 @@ export default function SponsorSection() {
                 </div>
               </>
             ) : (
-              <div className="p-8 text-center">
+              <div className="p-4 sm:p-8 text-center">
                 <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
                   <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
@@ -756,11 +738,15 @@ function SponsorCard({
         <div className="bg-gray-50 rounded-xl p-3 space-y-2 text-sm">
           <div className="flex justify-between">
             <span className="text-gray-500">{t('Début')}</span>
-            <span className="font-medium text-gray-900">{new Date(sponsor.start_date).toLocaleDateString('fr-FR')}</span>
+            <span className="font-medium text-gray-900">
+              {pending ? t('Après paiement') : new Date(sponsor.start_date).toLocaleDateString('fr-FR')}
+            </span>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">{t('Fin')}</span>
-            <span className="font-medium text-gray-900">{new Date(sponsor.end_date).toLocaleDateString('fr-FR')}</span>
+            <span className="font-medium text-gray-900">
+              {pending ? t('Après paiement') : new Date(sponsor.end_date).toLocaleDateString('fr-FR')}
+            </span>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">{t('Durée')}</span>

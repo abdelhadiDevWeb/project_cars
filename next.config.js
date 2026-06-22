@@ -55,6 +55,10 @@ const nextConfig = {
     );
     return [
       {
+        source: "/favicon.ico",
+        destination: "/favicon-32.png",
+      },
+      {
         source: "/api/:path*",
         destination: `${backend}/api/:path*`,
       },

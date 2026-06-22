@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -77,7 +78,7 @@ export default function WorkshopDetailsPage() {
         setError('');
 
         // Fetch workshop data
-        const workshopRes = await fetch(`/api/workshop/${workshopId}`);
+        const workshopRes = await fetch(getApiUrl(`/api/workshop/${workshopId}`));
         
         if (!workshopRes.ok) {
           setError(t("Atelier non trouvé"));
@@ -85,7 +86,7 @@ export default function WorkshopDetailsPage() {
           return;
         }
 
-        const workshopData = await workshopRes.json();
+        const workshopData = await safeJsonResponse(workshopRes);
         if (workshopData.ok && workshopData.workshop) {
           setWorkshop(workshopData.workshop);
         }
@@ -107,10 +108,10 @@ export default function WorkshopDetailsPage() {
     const fetchRates = async () => {
       try {
         setLoadingRates(true);
-        const res = await fetch(`/api/rate/workshop/${workshopId}`);
+        const res = await fetch(getApiUrl(`/api/rate/workshop/${workshopId}`));
         
         if (res.ok) {
-          const data = await res.json();
+          const data = await safeJsonResponse(res);
           if (data.ok) {
             setRates(data.rates || []);
             setAverageRating(data.averageRating || 0);
@@ -138,14 +139,14 @@ export default function WorkshopDetailsPage() {
       }
 
       try {
-        const res = await fetch(`/api/rate/workshop/${workshopId}/can-rate`, {
+        const res = await fetch(getApiUrl(`/api/rate/workshop/${workshopId}/can-rate`), {
           headers: {
             'Authorization': `Bearer ${token}`,
           },
         });
         
         if (res.ok) {
-          const data = await res.json();
+          const data = await safeJsonResponse(res);
           if (data.ok) {
             setCanRate(data.canRate || false);
           }
@@ -162,14 +163,14 @@ export default function WorkshopDetailsPage() {
       }
 
       try {
-        const res = await fetch(`/api/rate/workshop/${workshopId}/my-rate`, {
+        const res = await fetch(getApiUrl(`/api/rate/workshop/${workshopId}/my-rate`), {
           headers: {
             'Authorization': `Bearer ${token}`,
           },
         });
         
         if (res.ok) {
-          const data = await res.json();
+          const data = await safeJsonResponse(res);
           if (data.ok && data.rate) {
             setUserRate(data.rate);
             setRatingStar(data.rate.star);
@@ -195,7 +196,7 @@ export default function WorkshopDetailsPage() {
 
     try {
       setIsSubmittingRate(true);
-      const res = await fetch('/api/rate', {
+      const res = await fetch(getApiUrl('/api/rate'), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -210,14 +211,14 @@ export default function WorkshopDetailsPage() {
       });
 
       if (res.ok) {
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (data.ok) {
           alert(userRate ? t('Note mise à jour avec succès') : t('Note ajoutée avec succès'));
           setShowRateModal(false);
           // Refresh rates
-          const ratesRes = await fetch(`/api/rate/workshop/${workshopId}`);
+          const ratesRes = await fetch(getApiUrl(`/api/rate/workshop/${workshopId}`));
           if (ratesRes.ok) {
-            const ratesData = await ratesRes.json();
+            const ratesData = await safeJsonResponse(ratesRes);
             if (ratesData.ok) {
               setRates(ratesData.rates || []);
               setAverageRating(ratesData.averageRating || 0);
@@ -225,20 +226,20 @@ export default function WorkshopDetailsPage() {
             }
           }
           // Refresh user rate
-          const userRateRes = await fetch(`/api/rate/workshop/${workshopId}/my-rate`, {
+          const userRateRes = await fetch(getApiUrl(`/api/rate/workshop/${workshopId}/my-rate`), {
             headers: {
               'Authorization': `Bearer ${token}`,
             },
           });
           if (userRateRes.ok) {
-            const userRateData = await userRateRes.json();
+            const userRateData = await safeJsonResponse(userRateRes);
             if (userRateData.ok && userRateData.rate) {
               setUserRate(userRateData.rate);
             }
           }
         }
       } else {
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         alert(data.message || t("Erreur lors de l'envoi de la note"));
       }
     } catch (error) {

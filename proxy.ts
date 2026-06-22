@@ -20,6 +20,8 @@ export function proxy(request: NextRequest) {
       '/register',
       '/forgot-password',
       '/faq',
+      '/contact',
+      '/aide',
       '/ateliers',
       '/vendeurs-certifies',
     ]);

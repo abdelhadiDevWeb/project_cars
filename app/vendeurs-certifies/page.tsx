@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../utils/api";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -27,8 +28,8 @@ export default function VendeursCertifiesPage() {
   useEffect(() => {
     const fetchCertifiedSellers = async () => {
       try {
-        const res = await fetch('/api/user/certified-sellers');
-        const data = await res.json();
+        const res = await fetch(getApiUrl('/api/user/certified-sellers'));
+        const data = await safeJsonResponse(res);
         
         if (data.ok && data.users) {
           setUsers(data.users);
@@ -38,9 +39,9 @@ export default function VendeursCertifiesPage() {
           await Promise.all(
             data.users.map(async (user: User) => {
               try {
-                const imgRes = await fetch(`/api/user-image/${user._id || user.id}`);
+                const imgRes = await fetch(getApiUrl(`/api/user-image/${user._id || user.id}`));
                 if (imgRes.ok) {
-                  const imgData = await imgRes.json();
+                  const imgData = await safeJsonResponse(imgRes);
                   if (imgData.ok && imgData.userImage && imgData.userImage.image) {
                     imagesMap[user._id || user.id || ''] = imgData.userImage.image;
                   }

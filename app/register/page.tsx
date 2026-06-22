@@ -1,15 +1,27 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../utils/api";
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useUser } from "../../contexts/UserContext";
 import { useT } from "../../utils/i18n";
 import WorkshopLocationPicker, {
   type WorkshopLocationValue,
 } from "../../components/WorkshopLocationPicker";
+import {
+  hasAccountAccessFromVerify,
+  getPlatformPath,
+  type StarterPlanInfo,
+} from "../../utils/starterPlan";
+import { scrollPageToTop } from "../../utils/scrollToTop";
 
 const mapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
 export default function RegisterPage() {
+  const router = useRouter();
+  const { login } = useUser();
+  const t = useT();
   const [registerAs, setRegisterAs] = useState<null | "client" | "workshop">(null);
   const [showVerification, setShowVerification] = useState(false);
   const [verificationEmail, setVerificationEmail] = useState("");
@@ -19,8 +31,19 @@ export default function RegisterPage() {
   const [timeLeft, setTimeLeft] = useState(15 * 60); // 15 minutes in seconds
   const [codeError, setCodeError] = useState("");
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [verifyAccessGranted, setVerifyAccessGranted] = useState(false);
+  const [verifyStarterPlanBlocked, setVerifyStarterPlanBlocked] = useState(false);
+  const [verifyStarterPlan, setVerifyStarterPlan] = useState<StarterPlanInfo | null>(null);
   const [formError, setFormError] = useState("");
   const [formErrors, setFormErrors] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (formError || formErrors.length > 0) scrollPageToTop();
+  }, [formError, formErrors]);
+
+  useEffect(() => {
+    if (codeError) scrollPageToTop();
+  }, [codeError]);
 
   const [userData, setUserData] = useState({
     firstName: "",
@@ -85,8 +108,7 @@ export default function RegisterPage() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  const t = useT();
+  const [isEnteringPlatform, setIsEnteringPlatform] = useState(false);
 
   const handleUserChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setUserData({
@@ -127,7 +149,7 @@ export default function RegisterPage() {
         return;
       }
       try {
-        const res = await fetch("/api/auth/register/user", {
+        const res = await fetch(getApiUrl("/api/auth/register/user"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -138,7 +160,7 @@ export default function RegisterPage() {
             password: userData.password,
           }),
         });
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (!res.ok) {
           // Show detailed validation errors if available
           if (data?.errors && Array.isArray(data.errors) && data.errors.length > 0) {
@@ -171,7 +193,7 @@ export default function RegisterPage() {
         setCodeError(""); // Clear any previous errors
         setShowVerification(true);
       } catch (error) {
-        alert("Erreur de connexion");
+        setFormError(t('Erreur de connexion. Veuillez réessayer.'));
       } finally {
         setIsSubmitting(false);
       }
@@ -202,7 +224,7 @@ export default function RegisterPage() {
         return;
       }
       try {
-        const res = await fetch("/api/auth/register/workshop", {
+        const res = await fetch(getApiUrl("/api/auth/register/workshop"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -224,7 +246,7 @@ export default function RegisterPage() {
             locationStreetLine: workshopData.locationStreetLine || undefined,
           }),
         });
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (!res.ok) {
           // Show detailed validation errors if available
           if (data?.errors && Array.isArray(data.errors) && data.errors.length > 0) {
@@ -268,10 +290,58 @@ export default function RegisterPage() {
         setCodeError(""); // Clear any previous errors
         setShowVerification(true);
       } catch (error) {
-        alert("Erreur de connexion");
+        setFormError(t('Erreur de connexion. Veuillez réessayer.'));
       } finally {
         setIsSubmitting(false);
       }
+    }
+  };
+
+  const handleGoToPlatform = async () => {
+    if (!verifyAccessGranted) {
+      setShowSuccessModal(false);
+      router.push("/login");
+      return;
+    }
+
+    const email = verificationEmail.trim();
+    const password =
+      registerAs === "client" ? userData.password : workshopData.password;
+
+    if (!email || !password) {
+      setShowSuccessModal(false);
+      router.push("/login");
+      return;
+    }
+
+    setIsEnteringPlatform(true);
+    try {
+      const res = await fetch(getApiUrl("/api/auth/login"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await safeJsonResponse(res);
+
+      if (!res.ok || !data.token || !data.user) {
+        setShowSuccessModal(false);
+        router.push("/login");
+        return;
+      }
+
+      login(
+        data.token,
+        { ...data.user, status: true, verfie: true },
+        data.type,
+        data.role
+      );
+      setShowSuccessModal(false);
+      router.push(getPlatformPath(data.type, data.role));
+    } catch {
+      setShowSuccessModal(false);
+      router.push("/login");
+    } finally {
+      setIsEnteringPlatform(false);
     }
   };
 
@@ -305,7 +375,7 @@ export default function RegisterPage() {
         type: backendType
       });
       
-      const res = await fetch("/api/auth/verify-email", {
+      const res = await fetch(getApiUrl("/api/auth/verify-email"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -315,7 +385,7 @@ export default function RegisterPage() {
         }),
       });
       
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       
       console.log('Verification response:', data);
       
@@ -328,6 +398,12 @@ export default function RegisterPage() {
       // Check if verification was successful
       if (data.ok === true) {
         console.log('✅ Verification successful, showing success modal');
+        const hasAccess = hasAccountAccessFromVerify(data);
+        setVerifyAccessGranted(hasAccess);
+        setVerifyStarterPlanBlocked(!!data.starterPlanBlocked && !hasAccess);
+        console.log('data.starterPlan', data.starterPlan);
+        
+        setVerifyStarterPlan(data.starterPlan || null);
         // Clear verification code
         setVerificationCode("");
         // Hide verification screen
@@ -381,7 +457,15 @@ export default function RegisterPage() {
             <p className="text-sm text-gray-600 mb-1">
               {t("Nous avons envoyé un code de vérification à")}
             </p>
-            <p className="text-sm font-semibold text-teal-600 mb-2">{verificationEmail}</p>
+            <p className="text-sm font-semibold text-teal-600 mb-4">{verificationEmail}</p>
+            <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-left">
+              <svg className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <p className="text-sm leading-relaxed text-amber-900">
+                {t("Note : Si vous ne trouvez pas l'email dans votre boîte de réception, vérifiez votre dossier spam (courrier indésirable) — il se trouve généralement dans la colonne de gauche ou de droite de votre messagerie.")}
+              </p>
+            </div>
             <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6 ${
               timeLeft > 0 
                 ? 'bg-blue-50 text-blue-700' 
@@ -987,10 +1071,9 @@ export default function RegisterPage() {
         <div 
           className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
           onClick={(e) => {
-            // Close modal if clicking outside
-            if (e.target === e.currentTarget) {
+            if (e.target === e.currentTarget && !isEnteringPlatform) {
               setShowSuccessModal(false);
-              window.location.href = "/login";
+              if (!verifyAccessGranted) router.push("/login");
             }
           }}
         >
@@ -1013,34 +1096,68 @@ export default function RegisterPage() {
                 <p className="text-base leading-relaxed">
                   {t("Votre compte a été créé et votre email est vérifié.")}
                 </p>
-                <p className="text-base leading-relaxed">
-                  {t("Vous devez attendre que l'admin active votre compte.")}
-                </p>
-                <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                  <p className="text-sm text-gray-700 mb-2 font-medium">
-                    {t("Besoin d'aide ?")}
-                  </p>
-                  <a 
-                    href="tel:0562232628" 
-                    className="text-teal-600 hover:text-teal-700 font-semibold text-lg flex items-center justify-center gap-2"
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                    </svg>
-                    0562232628
-                  </a>
-                </div>
+                {verifyAccessGranted ? (
+                  <>
+                    {verifyStarterPlan && (
+                      <div className="mt-4 p-4 bg-teal-50 rounded-lg border border-teal-200 text-left">
+                        <p className="text-sm font-bold text-gray-900 mb-1">{verifyStarterPlan.name}</p>
+                        {(verifyStarterPlan.isFree || verifyStarterPlan.price === 0) && (
+                          <span className="inline-block px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-bold mb-2">
+                            {t("Gratuit")}
+                          </span>
+                        )}
+                        <p className="text-sm text-gray-700">
+                          {t("Durée : {days} jours (1 an)", { days: verifyStarterPlan.time || 365 })}
+                        </p>
+                      </div>
+                    )}
+                    <p className="text-base leading-relaxed text-green-700 font-medium">
+                      {t("Vous avez accès à votre plateforme.")}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-base leading-relaxed">
+                      {verifyStarterPlanBlocked
+                        ? t("L'abonnement Starter Plan n'est pas disponible pour le moment. Veuillez contacter l'administrateur.")
+                        : t("Vous devez attendre que l'admin active votre compte.")}
+                    </p>
+                    <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                      <p className="text-sm text-gray-700 mb-2 font-medium">
+                        {t("Besoin d'aide ?")}
+                      </p>
+                      <a
+                        href="tel:0562232628"
+                        className="text-teal-600 hover:text-teal-700 font-semibold text-lg flex items-center justify-center gap-2"
+                      >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                        </svg>
+                        0562232628
+                      </a>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Button */}
               <button
                 onClick={() => {
-                  setShowSuccessModal(false);
-                  window.location.href = "/login";
+                  if (verifyAccessGranted) {
+                    void handleGoToPlatform();
+                  } else {
+                    setShowSuccessModal(false);
+                    router.push("/login");
+                  }
                 }}
-                className="w-full py-3.5 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white rounded-xl font-bold transition-all duration-200 shadow-xl hover:shadow-2xl hover:scale-105"
+                disabled={isEnteringPlatform}
+                className="w-full py-3.5 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white rounded-xl font-bold transition-all duration-200 shadow-xl hover:shadow-2xl hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Aller à la page de connexion
+                {verifyAccessGranted
+                  ? isEnteringPlatform
+                    ? t("Connexion en cours...")
+                    : t("Accéder à ma plateforme")
+                  : t("Aller à la page de connexion")}
               </button>
             </div>
           </div>

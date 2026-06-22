@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../utils/api";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -29,8 +30,8 @@ export default function AteliersPage() {
   useEffect(() => {
     const fetchWorkshops = async () => {
       try {
-        const res = await fetch('/api/workshop/active');
-        const data = await res.json();
+        const res = await fetch(getApiUrl('/api/workshop/active'));
+        const data = await safeJsonResponse(res);
         
         if (data.ok && data.workshops) {
           setWorkshops(data.workshops);
@@ -40,9 +41,9 @@ export default function AteliersPage() {
           await Promise.all(
             data.workshops.map(async (workshop: Workshop) => {
               try {
-                const imgRes = await fetch(`/api/user-image/${workshop._id || workshop.id}`);
+                const imgRes = await fetch(getApiUrl(`/api/user-image/${workshop._id || workshop.id}`));
                 if (imgRes.ok) {
-                  const imgData = await imgRes.json();
+                  const imgData = await safeJsonResponse(imgRes);
                   if (imgData.ok && imgData.userImage && imgData.userImage.image) {
                     imagesMap[workshop._id || workshop.id || ''] = imgData.userImage.image;
                   }

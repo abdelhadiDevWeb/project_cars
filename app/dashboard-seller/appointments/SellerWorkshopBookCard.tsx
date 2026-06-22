@@ -134,11 +134,11 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
       </div>
 
       {/* Actions */}
-      <div className="mt-auto flex gap-2">
+      <div className="mt-auto flex flex-col sm:flex-row gap-2">
         <button
           onClick={() => hasAnyPrice && onBook(workshop)}
           disabled={!hasAnyPrice}
-          className={`flex-1 px-4 py-2.5 rounded-xl font-semibold transition-all text-sm flex items-center justify-center gap-2 ${
+          className={`w-full sm:flex-1 px-4 py-2.5 rounded-xl font-semibold transition-all text-sm flex items-center justify-center gap-2 ${
             hasAnyPrice
               ? "bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white shadow-md hover:shadow-lg"
               : "bg-gray-200 text-gray-400 cursor-not-allowed"
@@ -154,7 +154,7 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
             href={`https://www.google.com/maps/dir/?api=1&destination=${workshop.locationLat},${workshop.locationLng}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3 py-2.5 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-xl font-semibold transition-all text-sm flex items-center justify-center shadow-md hover:shadow-lg"
+            className="w-full sm:w-auto px-3 py-2.5 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-xl font-semibold transition-all text-sm flex items-center justify-center shadow-md hover:shadow-lg"
             title={t("Itinéraire Google Maps")}
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -165,7 +165,7 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
         )}
         <Link
           href={`/workshops/${workshopId}`}
-          className="px-3 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all text-sm flex items-center justify-center"
+          className="w-full sm:w-auto px-3 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all text-sm flex items-center justify-center"
           title={t("Voir détails")}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

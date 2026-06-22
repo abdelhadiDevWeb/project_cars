@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import Image from "next/image";
@@ -38,8 +39,8 @@ export default function VerifyCarPage() {
 
       try {
         setLoading(true);
-        const res = await fetch(`/api/car/verify/${carId}`);
-        const data = await res.json();
+        const res = await fetch(getApiUrl(`/api/car/verify/${carId}`));
+        const data = await safeJsonResponse(res);
         
         if (res.ok && data.ok) {
           setVerification(data);
