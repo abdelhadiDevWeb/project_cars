@@ -69,6 +69,7 @@ export default function MyCarsPage() {
   });
   const [isUpdating, setIsUpdating] = useState(false);
   const [deletingCarId, setDeletingCarId] = useState<string | null>(null);
+  const [carToDelete, setCarToDelete] = useState<Car | null>(null);
   const [viewingCar, setViewingCar] = useState<Car | null>(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [editImages, setEditImages] = useState<File[]>([]);
@@ -420,10 +421,6 @@ export default function MyCarsPage() {
   };
 
   const handleDelete = async (carId: string) => {
-    if (!confirm(t("Êtes-vous sûr de vouloir supprimer cette voiture ?"))) {
-      return;
-    }
-
     setDeletingCarId(carId);
     setError('');
 
@@ -441,7 +438,6 @@ export default function MyCarsPage() {
         },
       });
 
-      // Check if response is JSON
       const contentType = res.headers.get("content-type");
       if (!contentType || !contentType.includes("application/json")) {
         const text = await res.text();
@@ -458,8 +454,11 @@ export default function MyCarsPage() {
         return;
       }
 
-      // Remove from local state
       setMyCars(myCars.filter(car => (car._id || car.id) !== carId));
+      if (viewingCar && (viewingCar._id || viewingCar.id) === carId) {
+        setViewingCar(null);
+      }
+      setCarToDelete(null);
       setDeletingCarId(null);
     } catch (error) {
       console.error('Error deleting car:', error);
@@ -499,6 +498,7 @@ export default function MyCarsPage() {
   };
 
   return (
+    <>
     <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100">
       <div className="mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between">
         <div>
@@ -706,7 +706,7 @@ export default function MyCarsPage() {
                     {t('Modifier')}
                   </button>
                       <button 
-                        onClick={() => handleDelete((car._id || car.id)!)}
+                        onClick={() => setCarToDelete(car)}
                         disabled={deletingCarId === (car._id || car.id)!}
                         className="px-4 py-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg font-semibold transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                       >
@@ -1437,5 +1437,80 @@ export default function MyCarsPage() {
           </div>
         )}
     </div>
+
+      {/* Delete confirmation modal */}
+      {carToDelete && (
+        <>
+          <div
+            className="fixed inset-0 z-50 bg-gray-500/60 backdrop-blur-sm"
+            onClick={() => {
+              if (!deletingCarId) setCarToDelete(null);
+            }}
+            aria-hidden
+          />
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div
+              className="w-full max-w-md rounded-2xl border border-gray-200 bg-white shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-car-modal-title"
+            >
+              <div className="rounded-t-2xl border-b border-gray-200 bg-gradient-to-r from-red-500 to-red-600 p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20">
+                      <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </div>
+                    <h2 id="delete-car-modal-title" className="text-lg font-bold text-white sm:text-xl">
+                      {t('Supprimer')}
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCarToDelete(null)}
+                    disabled={!!deletingCarId}
+                    className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/20 hover:text-white disabled:opacity-50"
+                    aria-label={t('Annuler')}
+                  >
+                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-5 sm:p-6">
+                <p className="mb-2 font-semibold text-gray-900">
+                  {carToDelete.brand} {carToDelete.model}
+                </p>
+                <p className="mb-6 text-gray-700">
+                  {t('Êtes-vous sûr de vouloir supprimer cette voiture ? Cette action est irréversible.')}
+                </p>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(carToDelete._id || carToDelete.id!)}
+                    disabled={!!deletingCarId}
+                    className="flex-1 rounded-lg bg-gradient-to-r from-red-500 to-red-600 px-6 py-3 font-semibold text-white shadow-md transition-all hover:from-red-600 hover:to-red-700 disabled:opacity-50"
+                  >
+                    {deletingCarId ? t('Suppression...') : t('Supprimer')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCarToDelete(null)}
+                    disabled={!!deletingCarId}
+                    className="rounded-lg bg-gray-200 px-6 py-3 font-semibold text-gray-700 transition-colors hover:bg-gray-300 disabled:opacity-50"
+                  >
+                    {t('Annuler')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+    </>
   );
 }

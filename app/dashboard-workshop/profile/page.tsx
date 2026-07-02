@@ -792,6 +792,7 @@ export default function WorkshopProfilePage() {
                     </p>
                     <WorkshopLocationPicker
                       apiKey={mapsApiKey}
+                      mapProvider="google"
                       value={effectiveWorkshopLocation}
                       autoLocateIfEmpty
                       onChange={(loc) => {

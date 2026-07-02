@@ -909,6 +909,7 @@ export default function RegisterPage() {
                 </p>
                 <WorkshopLocationPicker
                   apiKey={mapsApiKey}
+                  mapProvider="google"
                   value={workshopLocationValue}
                   onChange={handleWorkshopLocationChange}
                 />

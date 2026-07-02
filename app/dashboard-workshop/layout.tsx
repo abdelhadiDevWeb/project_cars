@@ -206,8 +206,8 @@ export default function WorkshopDashboardLayout({
             setUnreadCount((prev) => prev + 1);
           }
           
-          // Bridge to RDV "today" page: any rdv_workshop notification should refresh the list.
-          if (notification.type === 'rdv_workshop') {
+          // Bridge to RDV "today" page: rdv changes and cancellations should refresh the list.
+          if (notification.type === 'rdv_workshop' || notification.type === 'cancel_rdv_workshop') {
             if (typeof window !== 'undefined') {
               window.dispatchEvent(new CustomEvent('workshopNewAppointment', { detail: data }));
             }
@@ -558,7 +558,11 @@ export default function WorkshopDashboardLayout({
                                 if (!notification.is_read) {
                                   await markAsRead(notification._id || notification.id);
                                 }
-                                if (notification.type === 'rdv_workshop' || notification.type === 'new_rdv_workshop') {
+                                if (
+                                  notification.type === 'rdv_workshop' ||
+                                  notification.type === 'new_rdv_workshop' ||
+                                  notification.type === 'cancel_rdv_workshop'
+                                ) {
                                   router.push('/dashboard-workshop/appointments');
                                   setShowNotifications(false);
                                 }

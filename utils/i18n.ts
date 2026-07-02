@@ -265,6 +265,20 @@ const DICT: Dictionary = {
       'Vous devez avoir au moins une voiture pour prendre un rendez-vous',
     'Veuillez remplir tous les champs': 'Veuillez remplir tous les champs',
     'Rendez-vous créé avec succès !': 'Rendez-vous créé avec succès !',
+    'Modifier la date/heure': 'Modifier la date/heure',
+    'Annuler le rendez-vous': 'Annuler le rendez-vous',
+    'Modifier le rendez-vous': 'Modifier le rendez-vous',
+    'Confirmer la modification': 'Confirmer la modification',
+    'Êtes-vous sûr de vouloir annuler ce rendez-vous ?': 'Êtes-vous sûr de vouloir annuler ce rendez-vous ?',
+    "Rendez-vous modifié. L'atelier a été notifié et doit confirmer la disponibilité.":
+      "Rendez-vous modifié. L'atelier a été notifié et doit confirmer la disponibilité.",
+    "Rendez-vous annulé. L'atelier a été notifié.":
+      "Rendez-vous annulé. L'atelier a été notifié.",
+    "L'atelier sera notifié de cette annulation.":
+      "L'atelier sera notifié de cette annulation.",
+    "Confirmer l'annulation": "Confirmer l'annulation",
+    'Le statut du rendez-vous repasse en attente de confirmation par l\'atelier.':
+      'Le statut du rendez-vous repasse en attente de confirmation par l\'atelier.',
     'Rendez-vous pour atelier': 'Rendez-vous pour atelier',
     'Réservez un rendez-vous avec un atelier pour vérifier votre véhicule':
       'Réservez un rendez-vous avec un atelier pour vérifier votre véhicule',
@@ -1183,6 +1197,20 @@ const DICT: Dictionary = {
       'You must have at least one car to book an appointment',
     'Veuillez remplir tous les champs': 'Please fill in all fields',
     'Rendez-vous créé avec succès !': 'Appointment created successfully!',
+    'Modifier la date/heure': 'Change date/time',
+    'Annuler le rendez-vous': 'Cancel appointment',
+    'Modifier le rendez-vous': 'Edit appointment',
+    'Confirmer la modification': 'Confirm change',
+    'Êtes-vous sûr de vouloir annuler ce rendez-vous ?': 'Are you sure you want to cancel this appointment?',
+    "Rendez-vous modifié. L'atelier a été notifié et doit confirmer la disponibilité.":
+      'Appointment updated. The workshop was notified and must confirm availability.',
+    "Rendez-vous annulé. L'atelier a été notifié.":
+      'Appointment cancelled. The workshop was notified.',
+    "L'atelier sera notifié de cette annulation.":
+      'The workshop will be notified of this cancellation.',
+    "Confirmer l'annulation": 'Confirm cancellation',
+    'Le statut du rendez-vous repasse en attente de confirmation par l\'atelier.':
+      'The appointment status is back to pending workshop confirmation.',
     'Rendez-vous pour atelier': 'Workshop appointment',
     'Réservez un rendez-vous avec un atelier pour vérifier votre véhicule':
       'Book an appointment with a workshop to verify your vehicle',
@@ -2105,6 +2133,20 @@ const DICT: Dictionary = {
       'يجب أن تمتلك سيارة واحدة على الأقل لحجز موعد',
     'Veuillez remplir tous les champs': 'يرجى ملء جميع الحقول',
     'Rendez-vous créé avec succès !': 'تم إنشاء الموعد بنجاح!',
+    'Modifier la date/heure': 'تغيير التاريخ/الوقت',
+    'Annuler le rendez-vous': 'إلغاء الموعد',
+    'Modifier le rendez-vous': 'تعديل الموعد',
+    'Confirmer la modification': 'تأكيد التعديل',
+    'Êtes-vous sûr de vouloir annuler ce rendez-vous ?': 'هل أنت متأكد أنك تريد إلغاء هذا الموعد؟',
+    "Rendez-vous modifié. L'atelier a été notifié et doit confirmer la disponibilité.":
+      'تم تعديل الموعد. تم إخطار الورشة ويجب عليها تأكيد التوفر.',
+    "Rendez-vous annulé. L'atelier a été notifié.":
+      'تم إلغاء الموعد. تم إخطار الورشة.',
+    "L'atelier sera notifié de cette annulation.":
+      'سيتم إخطار الورشة بهذا الإلغاء.',
+    "Confirmer l'annulation": 'تأكيد الإلغاء',
+    'Le statut du rendez-vous repasse en attente de confirmation par l\'atelier.':
+      'يعود موعدك إلى حالة انتظار تأكيد الورشة.',
     'Rendez-vous pour atelier': 'موعد مع ورشة',
     'Réservez un rendez-vous avec un atelier pour vérifier votre véhicule':
       'احجز موعدًا مع ورشة للتحقق من مركبتك',

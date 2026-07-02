@@ -5,10 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
-import { getImageUrl } from "../../../utils/backend";
+import { getImageUrl, prefetchImageUrls } from "../../../utils/backend";
 import ChatModal from "../../../components/ChatModal";
 import CarSponsorPanel from "../../../components/CarSponsorPanel";
 import ImageLightbox from "../../../components/ImageLightbox";
+import CarGalleryImage from "../../../components/CarGalleryImage";
 import { useUser } from "../../../contexts/UserContext";
 import { useLanguage } from "../../../contexts/LanguageContext";
 import { useT } from "../../../utils/i18n";
@@ -85,13 +86,14 @@ export default function CarDetailsPage() {
   const { language } = useLanguage();
   const t = useT();
 
-  // Fetch car data
+  // Fetch car data — show images as soon as the car payload arrives.
   useEffect(() => {
     const fetchCar = async () => {
       try {
+        setLoading(true);
+        setError('');
         const res = await fetch(getApiUrl(`/api/car/${carId}`));
-        
-        // Check if response is JSON
+
         const contentType = res.headers.get("content-type");
         if (!contentType || !contentType.includes("application/json")) {
           const text = await res.text();
@@ -100,83 +102,27 @@ export default function CarDetailsPage() {
           setLoading(false);
           return;
         }
-        
+
         const data = await safeJsonResponse(res);
-        
-        if (!res.ok) {
+
+        if (!res.ok || !data?.car) {
           setError(data?.message || t("Voiture non trouvée"));
           setLoading(false);
           return;
         }
 
         setCar(data.car);
-        
-        // Fetch appointments for this car
-        const appointmentsRes = await fetch(getApiUrl(`/api/rdv-workshop/car/${carId}`));
-        if (appointmentsRes.ok) {
-          const appointmentsData = await safeJsonResponse(appointmentsRes);
-          if (appointmentsData.ok && appointmentsData.appointments) {
-            setCarAppointments(appointmentsData.appointments);
-            
-            // Fetch workshop images
-            const workshopIds = appointmentsData.appointments
-              .map((apt: any) => apt.id_workshop?._id || apt.id_workshop?.id)
-              .filter(Boolean);
-            
-            const workshopImagesMap: Record<string, string> = {};
-            await Promise.all(
-              workshopIds.map(async (workshopId: string) => {
-                try {
-                  const imgRes = await fetch(getApiUrl(`/api/user-image/${workshopId}`));
-                  if (imgRes.ok) {
-                    const imgData = await safeJsonResponse(imgRes);
-                    if (imgData.ok && imgData.userImage && imgData.userImage.image) {
-                      workshopImagesMap[workshopId] = imgData.userImage.image;
-                    }
-                  }
-                } catch (error) {
-                  console.error(`Error fetching image for workshop ${workshopId}:`, error);
-                }
-              })
-            );
-            setWorkshopImages(workshopImagesMap);
-          }
-        }
-        
-        // Fetch owner image
-        if (data.car.owner) {
-          const ownerId = typeof data.car.owner === 'string' 
-            ? data.car.owner 
-            : data.car.owner._id;
-          
-          try {
-            const imageRes = await fetch(getApiUrl(`/api/user-image/${ownerId}`));
-            if (imageRes.ok) {
-              const imageData = await safeJsonResponse(imageRes);
-              if (imageData.ok && imageData.userImage && imageData.userImage.image) {
-                setOwnerImage(imageData.userImage.image);
-              }
-            }
-          } catch (error) {
-            console.error('Error fetching owner image:', error);
-          }
-        }
-        
-        // Check if current user is the owner
+        setLoading(false);
+
         const token = localStorage.getItem('token');
         if (token && data.car.owner) {
           try {
-            // Decode token to get user ID (simple base64 decode)
             const payload = JSON.parse(atob(token.split('.')[1]));
             const userId = payload.id || payload.userId;
-            
-            const ownerId = typeof data.car.owner === 'string' 
-              ? data.car.owner 
-              : data.car.owner._id;
-            
+            const ownerId =
+              typeof data.car.owner === 'string' ? data.car.owner : data.car.owner._id;
             const userIsOwner = userId === ownerId;
             setIsOwner(userIsOwner);
-            
             if (userIsOwner) {
               setEditFormData({
                 brand: data.car.brand,
@@ -190,8 +136,6 @@ export default function CarDetailsPage() {
             console.error('Error checking ownership:', err);
           }
         }
-        
-        setLoading(false);
       } catch (error) {
         console.error('Error fetching car:', error);
         setError(t("Erreur de connexion. Veuillez réessayer."));
@@ -202,7 +146,74 @@ export default function CarDetailsPage() {
     if (carId) {
       fetchCar();
     }
-  }, [carId]);
+  }, [carId, t]);
+
+  // Preload gallery images immediately when car data is available.
+  useEffect(() => {
+    if (!car?.images?.length) return;
+    prefetchImageUrls(car.images, true);
+  }, [car]);
+
+  // Secondary data (appointments, avatars) — must not block the main image.
+  useEffect(() => {
+    if (!carId || !car) return;
+
+    let cancelled = false;
+
+    const loadSecondary = async () => {
+      try {
+        const appointmentsRes = await fetch(getApiUrl(`/api/rdv-workshop/car/${carId}`));
+        if (cancelled || !appointmentsRes.ok) return;
+
+        const appointmentsData = await safeJsonResponse(appointmentsRes);
+        if (!appointmentsData?.ok || !appointmentsData.appointments) return;
+
+        setCarAppointments(appointmentsData.appointments);
+
+        const workshopIds = appointmentsData.appointments
+          .map((apt: { id_workshop?: { _id?: string; id?: string } }) => apt.id_workshop?._id || apt.id_workshop?.id)
+          .filter(Boolean);
+
+        const workshopImagesMap: Record<string, string> = {};
+        await Promise.all(
+          workshopIds.map(async (workshopId: string) => {
+            try {
+              const imgRes = await fetch(getApiUrl(`/api/user-image/${workshopId}`));
+              if (!imgRes.ok) return;
+              const imgData = await safeJsonResponse(imgRes);
+              if (imgData?.ok && imgData.userImage?.image) {
+                workshopImagesMap[workshopId] = imgData.userImage.image;
+              }
+            } catch (error) {
+              console.error(`Error fetching image for workshop ${workshopId}:`, error);
+            }
+          }),
+        );
+        if (!cancelled) setWorkshopImages(workshopImagesMap);
+      } catch (error) {
+        console.error('Error fetching appointments:', error);
+      }
+
+      const ownerId = typeof car.owner === 'string' ? car.owner : car.owner?._id;
+      if (!ownerId || cancelled) return;
+
+      try {
+        const imageRes = await fetch(getApiUrl(`/api/user-image/${ownerId}`));
+        if (!imageRes.ok) return;
+        const imageData = await safeJsonResponse(imageRes);
+        if (!cancelled && imageData?.ok && imageData.userImage?.image) {
+          setOwnerImage(imageData.userImage.image);
+        }
+      } catch (error) {
+        console.error('Error fetching owner image:', error);
+      }
+    };
+
+    void loadSecondary();
+    return () => {
+      cancelled = true;
+    };
+  }, [carId, car]);
 
   const handleEditChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setEditFormData({
@@ -507,15 +518,14 @@ export default function CarDetailsPage() {
             >
               {car.images && car.images.length > 0 ? (
                 <>
-                  <Image
+                  <CarGalleryImage
                     src={getImageUrl(car.images[selectedImage]) || '/images/car1.png'}
                     alt={carName}
-                    fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    className="absolute inset-0"
+                    imageClassName="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                     priority
-                    unoptimized
                   />
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/10">
+                  <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/10 pointer-events-none">
                     <span className="flex items-center gap-2 rounded-full bg-black/50 px-4 py-2 text-sm font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
                       <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
@@ -549,12 +559,12 @@ export default function CarDetailsPage() {
                       : 'border-gray-200 hover:border-gray-300'
                   }`}
                 >
-                  <Image
-                      src={getImageUrl(img) || '/images/car1.png'}
-                      alt={`${carName} ${index + 1}`}
-                    fill
-                    className="object-cover"
-                      unoptimized
+                  <CarGalleryImage
+                    src={getImageUrl(img) || '/images/car1.png'}
+                    alt={`${carName} ${index + 1}`}
+                    className="absolute inset-0"
+                    priority={index === 0}
+                    loading={index < 3 ? 'eager' : 'lazy'}
                   />
                 </button>
               ))}
@@ -844,14 +854,14 @@ export default function CarDetailsPage() {
                                 }
                                 className="group relative h-40 cursor-pointer overflow-hidden rounded-2xl border-2 border-gray-200 shadow-lg transition-all hover:shadow-xl"
                               >
-                                <Image
+                                <CarGalleryImage
                                   src={getImageUrl(image) || image}
-                                  alt={`Image de vérification ${imgIdx + 1}`}
-                                  fill
-                                  className="object-cover group-hover:scale-110 transition-transform duration-300"
-                                  unoptimized
+                                  alt={`${t('Images de vérification')} ${imgIdx + 1}`}
+                                  className="absolute inset-0"
+                                  imageClassName="object-cover group-hover:scale-110 transition-transform duration-300"
+                                  loading="lazy"
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/30 opacity-0 transition-opacity group-hover:opacity-100" />
+                                <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/30 opacity-0 transition-opacity group-hover:opacity-100 pointer-events-none" />
                               </button>
                             ))}
                           </div>

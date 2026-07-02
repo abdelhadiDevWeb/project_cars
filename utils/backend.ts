@@ -68,13 +68,33 @@ export function getImageUrl(imagePath: string): string | null {
   // Normalize incoming path
   const cleanPath = imagePath.startsWith('/') ? imagePath : `/${imagePath}`;
   
-  // Upload assets are served by backend. Build an absolute URL so images
-  // work consistently across home/details/dashboard pages in production.
+  // Upload assets: same-origin path (Next.js rewrites /uploads → backend).
+  // Faster first paint than https://api.carsure.dz/... (reuses the page connection).
   if (cleanPath.startsWith('/uploads/')) {
-    const backendUrl = getBackendUrl();
-    return `${backendUrl}${cleanPath}`;
+    return cleanPath;
   }
   
   // For other paths, return as is (they're served by Next.js)
   return cleanPath;
+}
+
+/** Warm browser cache for upload images (call after car/list data arrives). */
+export function prefetchImageUrls(
+  paths: (string | null | undefined)[],
+  highPriorityFirst = false,
+): void {
+  if (typeof window === 'undefined') return;
+  const seen = new Set<string>();
+  paths.forEach((path, index) => {
+    const url = path ? getImageUrl(path) : null;
+    if (!url || seen.has(url)) return;
+    seen.add(url);
+    const img = new window.Image();
+    img.decoding = 'async';
+    if ('fetchPriority' in img) {
+      (img as HTMLImageElement & { fetchPriority: string }).fetchPriority =
+        highPriorityFirst && index === 0 ? 'high' : 'low';
+    }
+    img.src = url;
+  });
 }

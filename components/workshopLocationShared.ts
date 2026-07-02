@@ -94,6 +94,10 @@ export type WorkshopLocationPickerProps = {
   onChange: (v: WorkshopLocationValue) => void;
   className?: string;
   autoLocateIfEmpty?: boolean;
+  /** Override env `NEXT_PUBLIC_WORKSHOP_MAP_PROVIDER` (e.g. register page → google). */
+  mapProvider?: 'google' | 'osm';
+  /** Called when Google Maps billing/auth fails — parent may fall back to OSM. */
+  onBillingFailure?: () => void;
 };
 
 /** Map zoom level from reported GPS horizontal accuracy (meters). */

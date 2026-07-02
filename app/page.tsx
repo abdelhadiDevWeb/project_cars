@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "../contexts/UserContext";
-import { getImageUrl, getBackendUrl } from "../utils/backend";
+import { getImageUrl, getBackendUrl, prefetchImageUrls } from "../utils/backend";
 import ChatModal from "../components/ChatModal";
 import { io, Socket } from 'socket.io-client';
 import logo from "../images/logo.png";
@@ -261,6 +261,12 @@ export default function Home() {
   useEffect(() => {
     fetchActiveCars();
   }, []);
+
+  // Preload car thumbnails as soon as the list arrives (hero + grid paint faster).
+  useEffect(() => {
+    if (!cars.length) return;
+    prefetchImageUrls(cars.flatMap((c) => c.images?.[0]).slice(0, 16));
+  }, [cars]);
 
   // Fetch current user image
   useEffect(() => {
@@ -1714,6 +1720,8 @@ export default function Home() {
                             alt={`${car.brand} ${car.model}`}
                       fill
                             className="object-cover group-hover:scale-110 transition-transform duration-500"
+                            priority={index < 4}
+                            loading={index < 4 ? 'eager' : 'lazy'}
                             unoptimized
                           />
                         ) : (
