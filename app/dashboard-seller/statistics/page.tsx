@@ -1,8 +1,15 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import { useState, useEffect } from "react";
-import { useUser } from "@/contexts/UserContext";
-import { useT } from "@/utils/i18n";
+import { useUser } from "../../../contexts/UserContext";
+import { useT } from "../../../utils/i18n";
+import {
+  dashboardPageClass,
+  dashboardTitleClass,
+  dashboardSubtitleClass,
+  dashboardStatValueClassMd,
+} from "../../../hooks/useDashboardSidebar";
 
 interface Stats {
   activeCars: number;
@@ -50,7 +57,7 @@ export default function StatisticsPage() {
 
       try {
         setLoading(true);
-        const res = await fetch('/api/seller-stats', {
+        const res = await fetch(getApiUrl('/api/seller-stats'), {
           headers: {
             'Authorization': `Bearer ${token}`,
           },
@@ -64,7 +71,7 @@ export default function StatisticsPage() {
           return;
         }
 
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
 
         if (res.ok && data.ok) {
           setStats(data.stats);
@@ -84,7 +91,7 @@ export default function StatisticsPage() {
 
   if (loading) {
     return (
-      <div className="p-6 bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100 flex items-center justify-center min-h-screen">
+      <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100 flex items-center justify-center min-h-screen">
         <div className="text-center">
           <svg className="animate-spin h-12 w-12 text-teal-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -113,18 +120,18 @@ export default function StatisticsPage() {
   };
 
   return (
-    <div className="p-6 bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">{t('Statistiques')}</h1>
-          <p className="text-gray-600">{t('Analysez vos performances de vente')}</p>
+    <div className={dashboardPageClass}>
+      <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between">
+        <div className="min-w-0">
+          <h1 className={dashboardTitleClass}>{t('Statistiques')}</h1>
+          <p className={dashboardSubtitleClass}>{t('Analysez vos performances de vente')}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
           {['week', 'month', 'year'].map((range) => (
             <button
               key={range}
               onClick={() => setTimeRange(range)}
-              className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
+              className={`w-full sm:w-auto px-4 py-2 rounded-lg font-semibold transition-colors ${
                 timeRange === range
                   ? 'bg-teal-500 text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -146,7 +153,7 @@ export default function StatisticsPage() {
               <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z" />
               </svg>
             </div>
-          <p className="text-3xl font-bold text-blue-900 font-[var(--font-poppins)]">{stats.activeCars}</p>
+          <p className={`${dashboardStatValueClassMd} text-blue-900`}>{stats.activeCars}</p>
           <p className="text-xs text-blue-600 mt-2">{stats.totalCars} {t('au total')}</p>
           </div>
 
@@ -158,7 +165,7 @@ export default function StatisticsPage() {
                 <path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z" />
               </svg>
             </div>
-          <p className="text-3xl font-bold text-purple-900 font-[var(--font-poppins)]">{stats.unreadNotifications}</p>
+          <p className={`${dashboardStatValueClassMd} text-purple-900`}>{stats.unreadNotifications}</p>
           <p className="text-xs text-purple-600 mt-2">{stats.totalNotifications} {t('messages au total')}</p>
           </div>
 
@@ -169,7 +176,7 @@ export default function StatisticsPage() {
                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
               </svg>
             </div>
-          <p className="text-3xl font-bold text-green-900 font-[var(--font-poppins)]">{stats.soldCars}</p>
+          <p className={`${dashboardStatValueClassMd} text-green-900`}>{stats.soldCars}</p>
             <p className="text-xs text-green-600 mt-2">{t('Taux de conversion')}: {stats.conversionRate}%</p>
           </div>
         </div>
@@ -189,7 +196,7 @@ export default function StatisticsPage() {
           ) : (
             <div className="space-y-4">
               {topCars.map((car, index) => (
-                <div key={car._id || car.id} className="flex items-center gap-4 p-4 rounded-xl hover:bg-gray-50 transition-colors border border-gray-100">
+                <div key={car._id || car.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 p-4 rounded-xl hover:bg-gray-50 transition-colors border border-gray-100">
                   <div className="w-12 h-12 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-xl flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
                     #{index + 1}
                   </div>
@@ -212,21 +219,21 @@ export default function StatisticsPage() {
         <div className="space-y-6">
           <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
             <h3 className="text-lg font-bold text-gray-900 mb-4 font-[var(--font-poppins)]">{t('Rendez-vous')}</h3>
-            <p className="text-3xl font-bold text-teal-600 font-[var(--font-poppins)]">{stats.totalAppointments}</p>
+            <p className={`${dashboardStatValueClassMd} text-teal-600`}>{stats.totalAppointments}</p>
             <p className="text-sm text-gray-600 mt-2">{t('Total des rendez-vous')}</p>
             <p className="text-xs text-teal-600 mt-1">{stats.upcomingAppointments} {t('à venir')}</p>
           </div>
 
           <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
             <h3 className="text-lg font-bold text-gray-900 mb-4 font-[var(--font-poppins)]">{t('Taux de conversion')}</h3>
-            <p className="text-3xl font-bold text-green-600 font-[var(--font-poppins)]">{stats.conversionRate}%</p>
+            <p className={`${dashboardStatValueClassMd} text-green-600`}>{stats.conversionRate}%</p>
             <p className="text-sm text-gray-600 mt-2">{t('Véhicules vendus / Total')}</p>
           </div>
 
           {stats.averagePrice > 0 && (
           <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
             <h3 className="text-lg font-bold text-gray-900 mb-4 font-[var(--font-poppins)]">{t('Prix moyen')}</h3>
-              <p className="text-3xl font-bold text-orange-600 font-[var(--font-poppins)]">
+              <p className={`${dashboardStatValueClassMd} text-orange-600`}>
                 {(stats.averagePrice / 1000000).toFixed(2)}M {t('DA')}
               </p>
             <p className="text-sm text-gray-600 mt-2">{t('Par véhicule vendu')}</p>

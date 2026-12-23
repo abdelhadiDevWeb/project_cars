@@ -1,15 +1,16 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import { useState, useEffect, useMemo } from "react";
-import { useUser } from "@/contexts/UserContext";
-import { haversineKm, normalizeRegion } from "@/utils/geoDistance";
+import { useUser } from "../../../contexts/UserContext";
+import { distanceKmToWorkshop, formatDistanceKm, haversineKm, normalizeRegion } from "../../../utils/geoDistance";
 import SellerWorkshopBookCard from "./SellerWorkshopBookCard";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { getImageUrl } from "@/utils/backend";
+import { getImageUrl } from "../../../utils/backend";
 import { io, Socket } from 'socket.io-client';
-import { getBackendUrl } from '@/utils/backend';
-import { useT } from "@/utils/i18n";
+import { getBackendUrl } from '../../../utils/backend';
+import { useT } from "../../../utils/i18n";
 
 interface Workshop {
   _id: string;
@@ -80,6 +81,24 @@ export default function AppointmentsPage() {
   const [addressFilter, setAddressFilter] = useState('');
   const [myRdvWorkshopFilter, setMyRdvWorkshopFilter] = useState('');
   const [workshopSection, setWorkshopSection] = useState<'nearest' | 'accepted' | 'other'>('nearest');
+  const [rescheduleTarget, setRescheduleTarget] = useState<any | null>(null);
+  const [rescheduleDate, setRescheduleDate] = useState('');
+  const [rescheduleTime, setRescheduleTime] = useState('');
+  const [rescheduleAvailableTimes, setRescheduleAvailableTimes] = useState<string[]>([]);
+  const [loadingRescheduleTimes, setLoadingRescheduleTimes] = useState(false);
+  const [isRescheduling, setIsRescheduling] = useState(false);
+  const [cancelTarget, setCancelTarget] = useState<any | null>(null);
+  const [isCancellingRdv, setIsCancellingRdv] = useState(false);
+
+  const canManageSellerRdv = (status: string) => status === 'en_attente' || status === 'accepted';
+
+  const toDateInputValue = (dateVal: string | Date) => {
+    const d = new Date(dateVal);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
 
   const addressFiltered = useMemo(() => {
     const q = addressFilter.trim().toLowerCase();
@@ -150,12 +169,33 @@ export default function AppointmentsPage() {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [addressFiltered, nearestSorted, acceptedWorkshops]);
 
-  const workshopDistanceKm = (w: Workshop): number | null => {
-    if (user?.locationLat == null || user?.locationLng == null) return null;
-    const wlat = w.locationLat;
-    const wlng = w.locationLng;
-    if (typeof wlat !== "number" || typeof wlng !== "number") return null;
-    return haversineKm(user.locationLat, user.locationLng, wlat, wlng);
+  const workshopDistanceKm = (w: Workshop): number | null =>
+    distanceKmToWorkshop(user?.locationLat, user?.locationLng, w);
+
+  /** Hide time slots that are already past when the selected date is today. */
+  const filterPastTimeSlotsForToday = (date: string, times: string[]): string[] => {
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    if (date !== todayStr) return times;
+    const nowMinutes = today.getHours() * 60 + today.getMinutes();
+    return times.filter((time) => {
+      const [h, m] = time.split(":").map(Number);
+      return h * 60 + m > nowMinutes;
+    });
+  };
+
+  const appointmentWorkshopDistanceKm = (workshop: {
+    _id?: string;
+    id?: string;
+    locationLat?: number | null;
+    locationLng?: number | null;
+  } | null | undefined): number | null => {
+    if (!workshop) return null;
+    const direct = distanceKmToWorkshop(user?.locationLat, user?.locationLng, workshop);
+    if (direct != null) return direct;
+    const wid = String(workshop._id || workshop.id || "");
+    const fromList = workshops.find((w) => String(w._id || w.id) === wid);
+    return distanceKmToWorkshop(user?.locationLat, user?.locationLng, fromList);
   };
 
   // Check URL parameter for tab
@@ -171,10 +211,10 @@ export default function AppointmentsPage() {
     const fetchWorkshops = async () => {
       try {
         setLoadingWorkshops(true);
-        const res = await fetch('/api/workshop/active?fresh=1');
+        const res = await fetch(getApiUrl('/api/workshop/active?fresh=1'));
         
         if (res.ok) {
-          const data = await res.json();
+          const data = await safeJsonResponse(res);
           if (data.ok && data.workshops) {
             // Show all active workshops (status: true from backend).
             // Sort: workshops with prices first, then by name.
@@ -223,7 +263,7 @@ export default function AppointmentsPage() {
         });
 
         if (res.ok) {
-          const data = await res.json();
+          const data = await safeJsonResponse(res);
           if (data.ok && data.cars) {
             setCars(data.cars);
             // Reset selected car if it's no longer in the filtered list
@@ -257,14 +297,14 @@ export default function AppointmentsPage() {
       const token = localStorage.getItem('token');
       if (!token) return;
 
-      const res = await fetch('/api/notification', {
+      const res = await fetch(getApiUrl('/api/notification'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
 
       if (res.ok) {
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (data.ok && data.notifications) {
           // Filter out notifications with type "other"
           const filteredNotifications = data.notifications.filter((notif: any) => notif.type !== 'other');
@@ -299,7 +339,7 @@ export default function AppointmentsPage() {
         return;
       }
 
-      const res = await fetch('/api/rdv-workshop/my-appointments', {
+      const res = await fetch(getApiUrl('/api/rdv-workshop/my-appointments'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -313,7 +353,7 @@ export default function AppointmentsPage() {
         return;
       }
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       console.log('📋 Appointments response:', data);
 
@@ -475,10 +515,15 @@ export default function AppointmentsPage() {
         );
 
         if (res.ok) {
-          const data = await res.json();
+          const data = await safeJsonResponse(res);
           if (data.ok) {
-            setAvailableTimes(data.availableTimes || []);
+            const times = filterPastTimeSlotsForToday(
+              appointmentDate,
+              data.availableTimes || [],
+            );
+            setAvailableTimes(times);
             setUnavailableTimes(data.unavailableTimes || []);
+            setAppointmentTime((prev) => (prev && times.includes(prev) ? prev : ""));
           }
         }
 
@@ -506,6 +551,146 @@ export default function AppointmentsPage() {
 
     fetchAvailableTimes();
   }, [selectedWorkshop, appointmentDate]);
+
+  useEffect(() => {
+    const fetchRescheduleTimes = async () => {
+      if (!rescheduleTarget || !rescheduleDate) {
+        setRescheduleAvailableTimes([]);
+        return;
+      }
+      const workshopId =
+        rescheduleTarget.id_workshop?._id || rescheduleTarget.id_workshop?.id;
+      const appointmentId = rescheduleTarget._id || rescheduleTarget.id;
+      if (!workshopId || !appointmentId) return;
+
+      try {
+        setLoadingRescheduleTimes(true);
+        const token = localStorage.getItem('token');
+        if (!token) return;
+
+        const res = await fetch(
+          getApiUrl(
+            `/api/rdv-workshop/available-times?id_workshop=${workshopId}&date=${rescheduleDate}&exclude_appointment_id=${appointmentId}`,
+          ),
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (res.ok) {
+          const data = await safeJsonResponse(res);
+          if (data?.ok) {
+            const times = filterPastTimeSlotsForToday(
+              rescheduleDate,
+              data.availableTimes || [],
+            );
+            setRescheduleAvailableTimes(times);
+            setRescheduleTime((prev) => (prev && times.includes(prev) ? prev : ''));
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching reschedule times:', error);
+      } finally {
+        setLoadingRescheduleTimes(false);
+      }
+    };
+
+    void fetchRescheduleTimes();
+  }, [rescheduleTarget, rescheduleDate]);
+
+  const openRescheduleModal = (appointment: any) => {
+    setRescheduleTarget(appointment);
+    setRescheduleDate(toDateInputValue(appointment.date));
+    setRescheduleTime(appointment.time || '');
+    setRescheduleAvailableTimes([]);
+    setError('');
+    setSuccess('');
+  };
+
+  const handleRescheduleSubmit = async () => {
+    if (!rescheduleTarget || !rescheduleDate || !rescheduleTime) {
+      setError(t('Veuillez remplir tous les champs'));
+      return;
+    }
+
+    setIsRescheduling(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        router.push('/login');
+        return;
+      }
+
+      const appointmentId = rescheduleTarget._id || rescheduleTarget.id;
+      const res = await fetch(
+        getApiUrl(`/api/rdv-workshop/my-appointments/${appointmentId}/reschedule`),
+        {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ date: rescheduleDate, time: rescheduleTime }),
+        },
+      );
+
+      const data = await safeJsonResponse(res);
+      if (!res.ok) {
+        setError(data?.message || t('Erreur lors de la mise à jour'));
+        return;
+      }
+
+      setSuccess(
+        data?.message ||
+          t("Rendez-vous modifié. L'atelier a été notifié et doit confirmer la disponibilité."),
+      );
+      setRescheduleTarget(null);
+      setAppointmentFilter('en_attente');
+      await fetchMyAppointments();
+    } catch (error) {
+      console.error('Error rescheduling appointment:', error);
+      setError(t('Erreur de connexion. Veuillez réessayer.'));
+    } finally {
+      setIsRescheduling(false);
+    }
+  };
+
+  const handleCancelRdv = async () => {
+    if (!cancelTarget) return;
+
+    setIsCancellingRdv(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        router.push('/login');
+        return;
+      }
+
+      const appointmentId = cancelTarget._id || cancelTarget.id;
+      const res = await fetch(getApiUrl(`/api/rdv-workshop/my-appointments/${appointmentId}`), {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      const data = await safeJsonResponse(res);
+      if (!res.ok) {
+        setError(data?.message || t('Erreur lors de la suppression'));
+        return;
+      }
+
+      setSuccess(data?.message || t("Rendez-vous annulé. L'atelier a été notifié."));
+      setCancelTarget(null);
+      await fetchMyAppointments();
+    } catch (error) {
+      console.error('Error cancelling appointment:', error);
+      setError(t('Erreur de connexion. Veuillez réessayer.'));
+    } finally {
+      setIsCancellingRdv(false);
+    }
+  };
 
   const handleBookAppointment = (workshop: Workshop) => {
     if (cars.length === 0) {
@@ -540,7 +725,7 @@ export default function AppointmentsPage() {
         return;
       }
 
-      const res = await fetch('/api/rdv-workshop/create', {
+      const res = await fetch(getApiUrl('/api/rdv-workshop/create'), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -563,7 +748,7 @@ export default function AppointmentsPage() {
         return;
       }
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       if (!res.ok) {
         let errorMessage = data?.message || "Erreur lors de la création du rendez-vous";
@@ -589,13 +774,13 @@ export default function AppointmentsPage() {
 
       // Refresh appointments list
       if (token) {
-        const refreshRes = await fetch('/api/rdv-workshop/my-appointments', {
+        const refreshRes = await fetch(getApiUrl('/api/rdv-workshop/my-appointments'), {
           headers: {
             'Authorization': `Bearer ${token}`,
     },
         });
         if (refreshRes.ok) {
-          const refreshData = await refreshRes.json();
+          const refreshData = await safeJsonResponse(refreshRes);
           if (refreshData.ok && refreshData.appointments) {
             setMyAppointments(refreshData.appointments);
           }
@@ -610,15 +795,15 @@ export default function AppointmentsPage() {
     }
   };
 
-  // Get minimum date (today)
+  // Get minimum date (today, local calendar)
   const getMinDate = () => {
     const today = new Date();
-    return today.toISOString().split('T')[0];
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   };
 
   if (userLoading) {
     return (
-      <div className="p-6 bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100 flex items-center justify-center min-h-screen">
+      <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100 flex items-center justify-center min-h-screen">
         <div className="text-center">
           <svg className="animate-spin h-12 w-12 text-teal-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -653,19 +838,20 @@ export default function AppointmentsPage() {
   };
 
   return (
-    <div className="p-6 bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100">
+    <>
+    <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">
+        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">
           {t('Rendez-vous pour atelier')}
         </h1>
         <p className="text-gray-600">{t('Réservez un rendez-vous avec un atelier pour vérifier votre véhicule')}</p>
       </div>
 
       {/* Tabs */}
-      <div className="mb-6 bg-white rounded-2xl shadow-lg p-2 border border-gray-200 inline-flex">
+      <div className="mb-6 bg-white rounded-2xl shadow-lg p-2 border border-gray-200 flex flex-col sm:flex-row w-full sm:w-auto sm:inline-flex gap-1 sm:gap-0">
         <button
           onClick={() => setActiveTab('book')}
-          className={`px-6 py-2 rounded-lg font-semibold transition-colors ${
+          className={`w-full sm:w-auto px-6 py-2 rounded-lg font-semibold transition-colors ${
             activeTab === 'book'
               ? 'bg-teal-500 text-white'
               : 'bg-transparent text-gray-700 hover:bg-gray-100'
@@ -675,7 +861,7 @@ export default function AppointmentsPage() {
         </button>
         <button
           onClick={() => setActiveTab('my-appointments')}
-          className={`px-6 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2 relative ${
+          className={`w-full sm:w-auto px-6 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-2 relative ${
             activeTab === 'my-appointments'
               ? 'bg-teal-500 text-white'
               : 'bg-transparent text-gray-700 hover:bg-gray-100'
@@ -793,7 +979,7 @@ export default function AppointmentsPage() {
               )}
 
               {/* Workshop section switcher */}
-              <div className="bg-white rounded-2xl shadow-lg p-2 border border-gray-200 flex gap-1">
+              <div className="bg-white rounded-2xl shadow-lg p-2 border border-gray-200 flex flex-col sm:flex-row gap-1">
                 <button
                   onClick={() => setWorkshopSection('nearest')}
                   className={`flex-1 px-4 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-sm ${
@@ -855,7 +1041,7 @@ export default function AppointmentsPage() {
 
               {/* Nearest workshops */}
               {workshopSection === 'nearest' && (
-                <section className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+                <section className="bg-white rounded-2xl shadow-lg border border-gray-200 p-4 sm:p-6">
                   <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] mb-1">
                     {t("SECTION_NEAREST_WORKSHOPS")}
                   </h2>
@@ -863,7 +1049,7 @@ export default function AppointmentsPage() {
                   {nearestSorted.length === 0 ? (
                     <p className="text-sm text-gray-500">{t("SECTION_EMPTY")}</p>
                   ) : (
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {nearestSorted.map((workshop) => (
                         <SellerWorkshopBookCard
                           key={`near-${workshop._id || workshop.id}`}
@@ -880,7 +1066,7 @@ export default function AppointmentsPage() {
 
               {/* Accepted workshops */}
               {workshopSection === 'accepted' && (
-                <section className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+                <section className="bg-white rounded-2xl shadow-lg border border-gray-200 p-4 sm:p-6">
                   <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] mb-1">
                     {t("SECTION_ACCEPTED_WORKSHOPS")}
                   </h2>
@@ -888,7 +1074,7 @@ export default function AppointmentsPage() {
                   {acceptedWorkshops.length === 0 ? (
                     <p className="text-sm text-gray-500">{t("SECTION_EMPTY")}</p>
                   ) : (
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {acceptedWorkshops.map((workshop) => (
                         <SellerWorkshopBookCard
                           key={`acc-${workshop._id || workshop.id}`}
@@ -905,7 +1091,7 @@ export default function AppointmentsPage() {
 
               {/* Other workshops */}
               {workshopSection === 'other' && (
-                <section className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+                <section className="bg-white rounded-2xl shadow-lg border border-gray-200 p-4 sm:p-6">
                   <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] mb-1">
                     {t("SECTION_OTHER_WORKSHOPS")}
                   </h2>
@@ -913,7 +1099,7 @@ export default function AppointmentsPage() {
                   {otherWorkshops.length === 0 ? (
                     <p className="text-sm text-gray-500">{t("SECTION_EMPTY")}</p>
                   ) : (
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {otherWorkshops.map((workshop) => (
                         <SellerWorkshopBookCard
                           key={`oth-${workshop._id || workshop.id}`}
@@ -934,8 +1120,8 @@ export default function AppointmentsPage() {
 
           {/* Booking Modal */}
       {showBookingModal && selectedWorkshop && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-5xl w-full p-6 my-8">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 mx-3 sm:mx-4 my-8">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-gray-900 font-[var(--font-poppins)]">
                 {t('Réserver un rendez-vous')}
@@ -960,6 +1146,11 @@ export default function AppointmentsPage() {
             <div className="mb-4 p-4 bg-gray-50 rounded-lg">
               <p className="text-sm text-gray-600 mb-1">{t('Atelier')}</p>
               <p className="font-semibold text-gray-900">{selectedWorkshop.name}</p>
+              {formatDistanceKm(workshopDistanceKm(selectedWorkshop)) && (
+                <p className="text-xs font-semibold text-teal-700 mt-1">
+                  {formatDistanceKm(workshopDistanceKm(selectedWorkshop))}
+                </p>
+              )}
             </div>
 
             <div className="space-y-4">
@@ -1108,11 +1299,11 @@ export default function AppointmentsPage() {
               </div>
             </div>
 
-            <div className="flex gap-4 mt-6">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-6">
               <button
                 onClick={handleCreateAppointment}
                 disabled={isCreating || !selectedCar || !appointmentDate || !appointmentTime}
-                className="flex-1 px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:flex-1 px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isCreating ? t('Création...') : t('Confirmer')}
               </button>
@@ -1125,7 +1316,7 @@ export default function AppointmentsPage() {
                   setAppointmentTime('');
                   setError('');
                 }}
-                className="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-colors"
+                className="w-full sm:w-auto px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-colors"
               >
                 {t('Annuler')}
               </button>
@@ -1140,8 +1331,8 @@ export default function AppointmentsPage() {
       {activeTab === 'my-appointments' && (
         <div>
           {/* Section Header with Badge */}
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-gray-900 font-[var(--font-poppins)] flex items-center gap-3">
+          <div className="mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between">
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 font-[var(--font-poppins)] flex items-center gap-3">
               {t('Mes rendez-vous')}
               {rdvNotificationCount > 0 && (
                 <span className="px-3 py-1 bg-red-500 text-white rounded-full text-sm font-bold">
@@ -1184,13 +1375,13 @@ export default function AppointmentsPage() {
           </div>
           
           {/* Filter Buttons */}
-          <div className="mb-6 flex gap-4 bg-white rounded-2xl shadow-lg p-2 border border-gray-200">
+          <div className="mb-6 flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-4 bg-white rounded-2xl shadow-lg p-2 border border-gray-200 overflow-x-auto">
             <button
               onClick={() => {
                 setAppointmentFilter('en_attente');
                 setNewNotifications(prev => ({ ...prev, en_attente: false }));
               }}
-              className={`flex-1 px-6 py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 relative ${
+              className={`flex-1 min-w-[140px] px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 relative ${
                 appointmentFilter === 'en_attente'
                   ? 'bg-gradient-to-r from-yellow-500 to-yellow-600 text-white shadow-lg transform scale-105'
                   : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
@@ -1215,7 +1406,7 @@ export default function AppointmentsPage() {
                 setAppointmentFilter('accepted');
                 setNewNotifications(prev => ({ ...prev, accepted: false }));
               }}
-              className={`flex-1 px-6 py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 relative ${
+              className={`flex-1 min-w-[140px] px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 relative ${
                 appointmentFilter === 'accepted'
                   ? 'bg-gradient-to-r from-green-500 to-green-600 text-white shadow-lg transform scale-105'
                   : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
@@ -1240,7 +1431,7 @@ export default function AppointmentsPage() {
                 setAppointmentFilter('en_cours');
                 setNewNotifications(prev => ({ ...prev, en_cours: false }));
               }}
-              className={`flex-1 px-6 py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 relative ${
+              className={`flex-1 min-w-[140px] px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 relative ${
                 appointmentFilter === 'en_cours'
                   ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg transform scale-105'
                   : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
@@ -1266,7 +1457,7 @@ export default function AppointmentsPage() {
                 setAppointmentFilter('finish');
                 setNewNotifications(prev => ({ ...prev, finish: false }));
               }}
-              className={`flex-1 px-6 py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 relative ${
+              className={`flex-1 min-w-[140px] px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 relative ${
                 appointmentFilter === 'finish'
                   ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg transform scale-105'
                   : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
@@ -1351,6 +1542,16 @@ export default function AppointmentsPage() {
                               {appointment.id_workshop?.name || t('Atelier')}
                         </span>
                           </div>
+                          {formatDistanceKm(appointmentWorkshopDistanceKm(appointment.id_workshop)) && (
+                            <div className="flex items-center gap-2">
+                              <svg className="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                              </svg>
+                              <span className="text-teal-700 font-semibold">
+                                {formatDistanceKm(appointmentWorkshopDistanceKm(appointment.id_workshop))}
+                              </span>
+                            </div>
+                          )}
                           <div className="flex items-center gap-2">
                             <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -1399,6 +1600,31 @@ export default function AppointmentsPage() {
                           {appointment.time}
                         </span>
                       </div>
+
+                      {canManageSellerRdv(appointment.status) && (
+                        <div className="flex flex-wrap gap-2 mb-4">
+                          <button
+                            type="button"
+                            onClick={() => openRescheduleModal(appointment)}
+                            className="inline-flex items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-100"
+                          >
+                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            {t('Modifier la date/heure')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setCancelTarget(appointment)}
+                            className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 transition-colors hover:bg-red-100"
+                          >
+                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            {t('Annuler le rendez-vous')}
+                          </button>
+                        </div>
+                      )}
 
                       {/* Show images and PDF for finished appointments */}
                       {appointment.status === 'finish' && (
@@ -1464,5 +1690,130 @@ export default function AppointmentsPage() {
           </div>
         )}
     </div>
+
+      {rescheduleTarget && (
+        <>
+          <div
+            className="fixed inset-0 z-50 bg-gray-500/60 backdrop-blur-sm"
+            onClick={() => {
+              if (!isRescheduling) setRescheduleTarget(null);
+            }}
+            aria-hidden
+          />
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div className="w-full max-w-lg rounded-2xl border border-gray-200 bg-white shadow-2xl" role="dialog" aria-modal="true">
+              <div className="rounded-t-2xl border-b border-gray-200 bg-gradient-to-r from-teal-500 to-cyan-500 p-5">
+                <h2 className="text-lg font-bold text-white sm:text-xl">{t('Modifier le rendez-vous')}</h2>
+                <p className="mt-1 text-sm text-teal-50">
+                  {rescheduleTarget.id_car?.brand} {rescheduleTarget.id_car?.model} — {rescheduleTarget.id_workshop?.name}
+                </p>
+              </div>
+              <div className="space-y-4 p-5 sm:p-6">
+                <p className="text-sm text-gray-600">
+                  {t("Le statut du rendez-vous repasse en attente de confirmation par l'atelier.")}
+                </p>
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-gray-700">{t('Date')}</label>
+                  <input
+                    type="date"
+                    value={rescheduleDate}
+                    min={new Date().toISOString().split('T')[0]}
+                    onChange={(e) => setRescheduleDate(e.target.value)}
+                    className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                  />
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-gray-700">{t('Heure')}</label>
+                  {loadingRescheduleTimes ? (
+                    <p className="text-sm text-gray-500">{t('Chargement des créneaux...')}</p>
+                  ) : rescheduleAvailableTimes.length === 0 && rescheduleDate ? (
+                    <p className="text-sm text-amber-700">{t('Aucun créneau disponible pour cette date')}</p>
+                  ) : (
+                    <div className="grid max-h-48 grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4">
+                      {rescheduleAvailableTimes.map((time) => (
+                        <button
+                          key={time}
+                          type="button"
+                          onClick={() => setRescheduleTime(time)}
+                          className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                            rescheduleTime === time
+                              ? 'border-teal-500 bg-teal-500 text-white'
+                              : 'border-gray-200 bg-white text-gray-700 hover:border-teal-300'
+                          }`}
+                        >
+                          {time}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={() => void handleRescheduleSubmit()}
+                    disabled={isRescheduling || !rescheduleDate || !rescheduleTime}
+                    className="flex-1 rounded-lg bg-gradient-to-r from-teal-500 to-cyan-500 px-6 py-3 font-semibold text-white shadow-md transition-all hover:from-teal-600 hover:to-cyan-600 disabled:opacity-50"
+                  >
+                    {isRescheduling ? t('Chargement...') : t('Confirmer la modification')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRescheduleTarget(null)}
+                    disabled={isRescheduling}
+                    className="rounded-lg bg-gray-200 px-6 py-3 font-semibold text-gray-700 hover:bg-gray-300 disabled:opacity-50"
+                  >
+                    {t('Annuler')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {cancelTarget && (
+        <>
+          <div
+            className="fixed inset-0 z-50 bg-gray-500/60 backdrop-blur-sm"
+            onClick={() => {
+              if (!isCancellingRdv) setCancelTarget(null);
+            }}
+            aria-hidden
+          />
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white shadow-2xl" role="dialog" aria-modal="true">
+              <div className="rounded-t-2xl border-b border-gray-200 bg-gradient-to-r from-red-500 to-red-600 p-5">
+                <h2 className="text-lg font-bold text-white sm:text-xl">{t('Annuler le rendez-vous')}</h2>
+              </div>
+              <div className="p-5 sm:p-6">
+                <p className="mb-2 font-semibold text-gray-900">
+                  {cancelTarget.id_car?.brand} {cancelTarget.id_car?.model} — {cancelTarget.id_workshop?.name}
+                </p>
+                <p className="mb-6 text-gray-700">{t('Êtes-vous sûr de vouloir annuler ce rendez-vous ?')}</p>
+                <p className="mb-6 text-sm text-gray-600">{t("L'atelier sera notifié de cette annulation.")}</p>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={() => void handleCancelRdv()}
+                    disabled={isCancellingRdv}
+                    className="flex-1 rounded-lg bg-gradient-to-r from-red-500 to-red-600 px-6 py-3 font-semibold text-white shadow-md hover:from-red-600 hover:to-red-700 disabled:opacity-50"
+                  >
+                    {isCancellingRdv ? t('Suppression...') : t("Confirmer l'annulation")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCancelTarget(null)}
+                    disabled={isCancellingRdv}
+                    className="rounded-lg bg-gray-200 px-6 py-3 font-semibold text-gray-700 hover:bg-gray-300 disabled:opacity-50"
+                  >
+                    {t('Annuler')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+    </>
   );
 }

@@ -1,8 +1,16 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import { useState, useEffect } from "react";
-import { useUser } from "@/contexts/UserContext";
-import { useT } from "@/utils/i18n";
+import { useUser } from "../../../contexts/UserContext";
+import { useT } from "../../../utils/i18n";
+import {
+  dashboardPageClassWorkshop,
+  dashboardTitleClass,
+  dashboardSubtitleClass,
+  dashboardCardClass,
+  dashboardStatValueClassMd,
+} from "../../../hooks/useDashboardSidebar";
 import dynamic from "next/dynamic";
 
 interface Stats {
@@ -96,7 +104,7 @@ export default function WorkshopStatisticsPage() {
 
       try {
         setLoading(true);
-        const res = await fetch('/api/workshop-stats', {
+        const res = await fetch(getApiUrl('/api/workshop-stats'), {
           headers: {
             'Authorization': `Bearer ${token}`,
           },
@@ -110,7 +118,7 @@ export default function WorkshopStatisticsPage() {
           return;
         }
 
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
 
         if (res.ok && data.ok) {
           setStats(data.stats);
@@ -126,7 +134,7 @@ export default function WorkshopStatisticsPage() {
     const fetchFactures = async () => {
       if (!user || !token) return;
       try {
-        const res = await fetch('/api/facture', {
+        const res = await fetch(getApiUrl('/api/facture'), {
           headers: {
             'Authorization': `Bearer ${token}`,
           },
@@ -136,7 +144,7 @@ export default function WorkshopStatisticsPage() {
           await res.text();
           return;
         }
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (res.ok && data.ok) {
           const list: Facture[] = data.factures || [];
           setFactures(list);
@@ -167,7 +175,7 @@ export default function WorkshopStatisticsPage() {
 
   if (loading) {
     return (
-      <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100 flex items-center justify-center min-h-screen">
+      <div className={`${dashboardPageClassWorkshop} flex items-center justify-center min-h-[50vh]`}>
         <div className="text-center">
           <svg className="animate-spin h-12 w-12 text-blue-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -180,18 +188,18 @@ export default function WorkshopStatisticsPage() {
   }
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-8 py-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">{t('Statistiques')}</h1>
-          <p className="text-gray-600">{t("Analysez vos performances d'atelier")}</p>
+    <div className={`${dashboardPageClassWorkshop} w-full`}>
+      <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className={dashboardTitleClass}>{t('Statistiques')}</h1>
+          <p className={dashboardSubtitleClass}>{t("Analysez vos performances d'atelier")}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
           {['week', 'month', 'year'].map((range) => (
             <button
               key={range}
               onClick={() => setTimeRange(range)}
-              className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
+              className={`w-full sm:w-auto px-4 py-2 rounded-lg font-semibold transition-colors ${
                 timeRange === range
                   ? 'bg-blue-600 text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -204,62 +212,63 @@ export default function WorkshopStatisticsPage() {
       </div>
 
       {/* Stats Overview */}
-      <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl shadow-lg p-6 border border-blue-200/50">
+      <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-4 sm:mb-6">
+        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6 border border-blue-200/50">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm text-blue-700 font-medium">{t('Rendez-vous total')}</p>
             <svg className="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
             </svg>
           </div>
-          <p className="text-3xl font-bold text-blue-900 font-[var(--font-poppins)]">{stats.totalAppointments.toLocaleString()}</p>
+          <p className={`${dashboardStatValueClassMd} text-blue-900`}>{stats.totalAppointments.toLocaleString()}</p>
           <p className="text-xs text-blue-600 mt-2">{t('{n} ce mois', { n: stats.appointmentsThisMonth })}</p>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl shadow-lg p-6 border border-orange-200/50">
+        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6 border border-orange-200/50">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm text-orange-700 font-medium">{t('En attente')}</p>
             <svg className="w-8 h-8 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
             </svg>
           </div>
-          <p className="text-3xl font-bold text-orange-900 font-[var(--font-poppins)]">{stats.pendingAppointments}</p>
+          <p className={`${dashboardStatValueClassMd} text-orange-900`}>{stats.pendingAppointments}</p>
           <p className="text-xs text-orange-600 mt-2">{t('{n} à venir', { n: stats.upcomingAppointments })}</p>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl shadow-lg p-6 border border-green-200/50">
+        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6 border border-green-200/50">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm text-green-700 font-medium">{t('Terminés')}</p>
             <svg className="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
             </svg>
           </div>
-          <p className="text-3xl font-bold text-green-900 font-[var(--font-poppins)]">{stats.completedAppointments.toLocaleString()}</p>
+          <p className={`${dashboardStatValueClassMd} text-green-900`}>{stats.completedAppointments.toLocaleString()}</p>
           <p className="text-xs text-green-600 mt-2">{t('Taux')}: {stats.completionRate}%</p>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl shadow-lg p-6 border border-purple-200/50">
+        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6 border border-purple-200/50">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm text-purple-700 font-medium">{t('Acceptés')}</p>
             <svg className="w-8 h-8 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
             </svg>
           </div>
-          <p className="text-3xl font-bold text-purple-900 font-[var(--font-poppins)]">{stats.acceptedAppointments}</p>
+          <p className={`${dashboardStatValueClassMd} text-purple-900`}>{stats.acceptedAppointments}</p>
           <p className="text-xs text-purple-600 mt-2">{t('{n} refusés', { n: stats.refusedAppointments })}</p>
         </div>
       </div>
 
       <div className="w-full grid grid-cols-1 gap-6 mb-6">
         {/* Monthly Chart */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 w-full">
+        <div className={`${dashboardCardClass} w-full`}>
           <h2 className="text-xl font-bold text-gray-900 mb-6 font-[var(--font-poppins)]">{t('Évolution mensuelle')}</h2>
           {monthlyStats.length === 0 ? (
             <div className="h-64 flex items-center justify-center text-gray-500">
               <p>{t('Aucune donnée disponible')}</p>
             </div>
           ) : chartsReady && ChartComponents.Bar ? (
-            <div className="space-y-4">
+            <div className="overflow-x-auto min-h-[280px]">
+              <div className="space-y-4 min-w-[280px]">
               <ChartComponents.Bar
                 data={{
                   labels: monthlyStats.map(m => m.month),
@@ -297,6 +306,7 @@ export default function WorkshopStatisticsPage() {
                 }}
                 height={280}
               />
+              </div>
             </div>
           ) : (
             <>
@@ -331,7 +341,7 @@ export default function WorkshopStatisticsPage() {
       </div>
 
       {/* Status Distribution (Donut) */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 w-full">
+        <div className={`${dashboardCardClass} w-full`}>
         <h2 className="text-xl font-bold text-gray-900 mb-6 font-[var(--font-poppins)]">{t('Répartition par statut')}</h2>
         {stats.totalAppointments === 0 ? (
           <div className="h-64 flex items-center justify-center text-gray-500">
@@ -339,7 +349,7 @@ export default function WorkshopStatisticsPage() {
           </div>
           ) : chartsReady && ChartComponents.Doughnut ? (
             <div className="flex flex-col lg:flex-row items-center gap-6">
-              <div className="w-full lg:w-1/2">
+              <div className="w-full lg:w-1/2 overflow-x-auto min-h-[240px]">
                 <ChartComponents.Doughnut
                   data={{
                     labels: [t('Terminés'), t('Acceptés'), t('Refusés'), t('En attente')],
@@ -371,7 +381,7 @@ export default function WorkshopStatisticsPage() {
                   height={240}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4 w-full">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
                 <div className="flex items-center gap-2">
                   <span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#10b981' }}></span>
                   <span className="text-sm text-gray-700">
@@ -440,7 +450,7 @@ export default function WorkshopStatisticsPage() {
                 {stats.totalAppointments}
               </text>
             </svg>
-            <div className="grid grid-cols-2 gap-4 w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#10b981' }}></span>
                 <span className="text-sm text-gray-700">
@@ -473,7 +483,7 @@ export default function WorkshopStatisticsPage() {
       {/* Additional Stats */}
         <div className="space-y-6 w-full">
         {/* Revenue Summary */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 w-full">
+        <div className={`${dashboardCardClass} w-full`}>
           <h3 className="text-lg font-bold text-gray-900 mb-4 font-[var(--font-poppins)]">{t('Revenus')}</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 rounded-xl border border-gray-200 bg-gray-50">
@@ -510,21 +520,21 @@ export default function WorkshopStatisticsPage() {
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
-            <h3 className="text-lg font-bold text-gray-900 mb-4 font-[var(--font-poppins)]">{t('Rendez-vous ce mois')}</h3>
-            <p className="text-3xl font-bold text-blue-600 font-[var(--font-poppins)]">{stats.appointmentsThisMonth}</p>
+        <div className={dashboardCardClass}>
+            <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-3 sm:mb-4 font-[var(--font-poppins)]">{t('Rendez-vous ce mois')}</h3>
+            <p className={`${dashboardStatValueClassMd} text-blue-600`}>{stats.appointmentsThisMonth}</p>
             <p className="text-sm text-gray-600 mt-2">{t('Nouveaux rendez-vous')}</p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
-            <h3 className="text-lg font-bold text-gray-900 mb-4 font-[var(--font-poppins)]">{t('Taux de complétion')}</h3>
-            <p className="text-3xl font-bold text-green-600 font-[var(--font-poppins)]">{stats.completionRate}%</p>
+        <div className={dashboardCardClass}>
+            <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-3 sm:mb-4 font-[var(--font-poppins)]">{t('Taux de complétion')}</h3>
+            <p className={`${dashboardStatValueClassMd} text-green-600`}>{stats.completionRate}%</p>
             <p className="text-sm text-gray-600 mt-2">{t('Rendez-vous terminés / Total')}</p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
-            <h3 className="text-lg font-bold text-gray-900 mb-4 font-[var(--font-poppins)]">{t('Rendez-vous à venir')}</h3>
-            <p className="text-3xl font-bold text-orange-600 font-[var(--font-poppins)]">{stats.upcomingAppointments}</p>
+        <div className={dashboardCardClass}>
+            <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-3 sm:mb-4 font-[var(--font-poppins)]">{t('Rendez-vous à venir')}</h3>
+            <p className={`${dashboardStatValueClassMd} text-orange-600`}>{stats.upcomingAppointments}</p>
             <p className="text-sm text-gray-600 mt-2">{t('Prochains rendez-vous')}</p>
           </div>
         </div>

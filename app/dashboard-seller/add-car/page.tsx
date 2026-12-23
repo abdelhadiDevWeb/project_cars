@@ -1,10 +1,15 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useT } from "@/utils/i18n";
+import { useT } from "../../../utils/i18n";
+import { scrollPageToTop } from "../../../utils/scrollToTop";
+import CarLocationPicker, { type CarLocationValue } from "../../../components/CarLocationPicker";
+
+const mapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
 export default function AddCarPage() {
   const router = useRouter();
@@ -39,13 +44,21 @@ export default function AddCarPage() {
   const [bypassVin, setBypassVin] = useState(false);
   const [referenceColors, setReferenceColors] = useState<{ id: string; name: string }[]>([]);
   const [colorsLoading, setColorsLoading] = useState(true);
+  const [locationData, setLocationData] = useState<CarLocationValue>({
+    lat: null,
+    lng: null,
+    formattedAddress: '',
+    commune: '',
+    wilaya: '',
+    daira: '',
+  });
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/car/colors-reference");
-        const data = await res.json();
+        const res = await fetch(getApiUrl("/api/car/colors-reference"));
+        const data = await safeJsonResponse(res);
         if (!cancelled && res.ok && data.ok && Array.isArray(data.colors)) {
           setReferenceColors(data.colors);
         }
@@ -142,7 +155,7 @@ export default function AddCarPage() {
           return;
         }
 
-        const response = await fetch('/api/car/verify-vin', {
+        const response = await fetch(getApiUrl('/api/car/verify-vin'), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -153,7 +166,7 @@ export default function AddCarPage() {
 
         let data;
         try {
-          data = await response.json();
+          data = await safeJsonResponse(response);
         } catch (jsonError) {
           // If response is not JSON, try to get text
           const text = await response.text();
@@ -301,42 +314,52 @@ export default function AddCarPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    const showSubmitError = (message: string) => {
+      setError(message);
+      scrollPageToTop();
+    };
     
     // Validation
     const finalBrand = showCustomBrand ? customBrand.trim() : formData.brand;
     if (!finalBrand || !formData.model || !formData.year || !formData.km || !formData.price) {
-      setError(t('Veuillez remplir tous les champs obligatoires'));
+      showSubmitError(t('Veuillez remplir tous les champs obligatoires'));
       return;
     }
 
     // Validate price: must be at least 200000
     const price = parseFloat(formData.price);
     if (isNaN(price) || price < 200000) {
-      setError(t('Le prix minimum est de 200,000.00 DA'));
+      showSubmitError(t('Le prix minimum est de 200,000.00 DA'));
       return;
     }
 
     // Validate VIN if provided (unless bypass is enabled)
     if (formData.vin && formData.vin.length === 17 && !bypassVin) {
       if (vinValid === false || vinValidating) {
-        setError(t('Veuillez vérifier que le VIN est valide avant de continuer'));
+        showSubmitError(t('Veuillez vérifier que le VIN est valide avant de continuer'));
         return;
       }
       if (vinValid === null) {
-        setError(t('Veuillez attendre la vérification du VIN'));
+        showSubmitError(t('Veuillez attendre la vérification du VIN'));
         return;
       }
 
       // Check if brand and model match VIN data
       const matchResult = checkBrandModelMatch(finalBrand, formData.model);
       if (!matchResult.match) {
-        setError(matchResult.error || t('Les informations du véhicule ne correspondent pas au VIN vérifié'));
+        showSubmitError(matchResult.error || t('Les informations du véhicule ne correspondent pas au VIN vérifié'));
         return;
       }
     }
 
     if (images.length === 0) {
-      setError(t('Veuillez télécharger au moins une image'));
+      showSubmitError(t('Veuillez télécharger au moins une image'));
+      return;
+    }
+
+    if (!locationData.commune.trim() || !locationData.wilaya.trim()) {
+      showSubmitError(t('Veuillez indiquer la localisation du véhicule (commune et wilaya)'));
       return;
     }
 
@@ -347,7 +370,7 @@ export default function AddCarPage() {
       console.log("🔑 Frontend - Token from localStorage:", token ? "Present" : "Missing");
       
       if (!token) {
-        setError(t('Vous devez être connecté pour ajouter une voiture'));
+        showSubmitError(t('Vous devez être connecté pour ajouter une voiture'));
         setIsSubmitting(false);
         router.push('/login');
         return;
@@ -375,6 +398,14 @@ export default function AddCarPage() {
       if (formData.description) formDataToSend.append('description', formData.description);
       formDataToSend.append('accident', formData.accident ? 'true' : 'false');
       if (formData.usedby) formDataToSend.append('usedby', formData.usedby);
+      formDataToSend.append('locationCommune', locationData.commune.trim());
+      formDataToSend.append('locationWilaya', locationData.wilaya.trim());
+      if (locationData.daira.trim()) formDataToSend.append('locationDaira', locationData.daira.trim());
+      if (locationData.lat != null) formDataToSend.append('locationLat', String(locationData.lat));
+      if (locationData.lng != null) formDataToSend.append('locationLng', String(locationData.lng));
+      if (locationData.formattedAddress.trim()) {
+        formDataToSend.append('locationFormattedAddress', locationData.formattedAddress.trim());
+      }
       // Status is not sent - backend will set default to 'no_proccess'
 
       // Append images
@@ -392,7 +423,7 @@ export default function AddCarPage() {
         imagesCount: images.length,
       });
 
-      const res = await fetch("/api/car/create", {
+      const res = await fetch(getApiUrl("/api/car/create"), {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${token}`,
@@ -403,16 +434,17 @@ export default function AddCarPage() {
 
       console.log("📥 Frontend - Response status:", res.status);
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       if (!res.ok) {
-        setError(data?.message || t("Erreur lors de l'ajout de la voiture"));
+        showSubmitError(data?.message || t("Erreur lors de l'ajout de la voiture"));
         setIsSubmitting(false);
         return;
       }
 
       // Success - show success message
       setSuccessMessage(t('Voiture ajoutée avec succès!'));
+      scrollPageToTop();
       setIsSubmitting(false);
       
       // Reset form
@@ -438,6 +470,14 @@ export default function AddCarPage() {
       setVinValid(null);
       setVinError('');
       setVinRemark('');
+      setLocationData({
+        lat: null,
+        lng: null,
+        formattedAddress: '',
+        commune: '',
+        wilaya: '',
+        daira: '',
+      });
       
       // Redirect after 2 seconds
       setTimeout(() => {
@@ -445,15 +485,15 @@ export default function AddCarPage() {
       }, 2000);
     } catch (error) {
       console.error('Error adding car:', error);
-      setError(t("Erreur de connexion. Veuillez réessayer."));
+      showSubmitError(t("Erreur de connexion. Veuillez réessayer."));
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="p-6 bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100">
+    <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">{t('Ajouter une voiture')}</h1>
+        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">{t('Ajouter une voiture')}</h1>
         <p className="text-gray-600">{t('Remplissez les informations de votre véhicule')}</p>
       </div>
 
@@ -977,6 +1017,21 @@ export default function AddCarPage() {
             </div>
           </div>
 
+          {/* Location */}
+          <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
+            <h2 className="text-xl font-bold text-gray-900 mb-2 font-[var(--font-poppins)]">
+              {t('Localisation du véhicule')} *
+            </h2>
+            <p className="text-sm text-gray-600 mb-6">
+              {t('Recherchez sur la carte : la commune, la wilaya et la daïra seront remplies automatiquement. Vous pouvez les modifier.')}
+            </p>
+            <CarLocationPicker
+              apiKey={mapsApiKey}
+              value={locationData}
+              onChange={setLocationData}
+            />
+          </div>
+
           {/* Images */}
           <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
             <h2 className="text-xl font-bold text-gray-900 mb-6 font-[var(--font-poppins)]">{t('Photos *')}</h2>
@@ -1002,7 +1057,7 @@ export default function AddCarPage() {
               </label>
             </div>
             {images.length > 0 && (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 {images.map((image, index) => (
                   <div key={index} className="relative aspect-square rounded-lg overflow-hidden border border-gray-200 group">
                     <Image
@@ -1029,11 +1084,11 @@ export default function AddCarPage() {
           </div>
 
           {/* Submit Buttons */}
-          <div className="flex gap-4">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full sm:flex-1 px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 <>
@@ -1049,7 +1104,7 @@ export default function AddCarPage() {
             </button>
             <Link
               href="/dashboard-seller/my-cars"
-              className="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-colors"
+              className="w-full sm:w-auto text-center px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-colors"
             >
               {t('Annuler')}
             </Link>

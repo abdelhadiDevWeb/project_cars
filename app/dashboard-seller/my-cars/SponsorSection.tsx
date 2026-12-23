@@ -1,9 +1,16 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import Image from "next/image";
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { getImageUrl } from "@/utils/backend";
-import { useT } from "@/utils/i18n";
+import { useRouter, useSearchParams } from "next/navigation";
+import { getImageUrl } from "../../../utils/backend";
+import { useT } from "../../../utils/i18n";
+import {
+  fetchSponsorCheckoutUrl,
+  redirectToChargilyCheckout,
+  SPONSOR_SELLER_MY_CARS_PATH,
+} from "../../../utils/sponsorPayment";
 
 interface SponsorableCar {
   id: string;
@@ -34,11 +41,22 @@ interface Sponsor {
   duration: number;
   price: number;
   status: boolean;
+  payment_status?: 'pending' | 'paid' | 'failed' | 'cancelled';
+  chargily_checkout_id?: string | null;
+  paid_at?: string | null;
   createdAt?: string;
 }
 
 function isSponsorActive(s: Sponsor, now: number): boolean {
-  return s.status === true && new Date(s.end_date).getTime() > now;
+  return (
+    s.payment_status === 'paid' &&
+    s.status === true &&
+    new Date(s.end_date).getTime() > now
+  );
+}
+
+function isPendingPayment(s: Sponsor): boolean {
+  return s.payment_status === 'pending' && s.status !== true;
 }
 
 function formatCountdown(endDate: string, now: number): string {
@@ -69,6 +87,8 @@ function getSponsorCarInfo(s: Sponsor): { brand: string; model: string; year: nu
 
 export default function SponsorSection() {
   const t = useT();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [sponsors, setSponsors] = useState<Sponsor[]>([]);
   const [loadingSponsors, setLoadingSponsors] = useState(true);
   const [now, setNow] = useState(Date.now());
@@ -90,8 +110,68 @@ export default function SponsorSection() {
   const [paymentPlan, setPaymentPlan] = useState<SponsorPlan | null>(null);
   const [payingNow, setPayingNow] = useState(false);
   const [paymentDone, setPaymentDone] = useState(false);
+  const [paymentError, setPaymentError] = useState('');
+  const [createdSponsorId, setCreatedSponsorId] = useState<string | null>(null);
+  const [verifyingPayment, setVerifyingPayment] = useState(false);
 
-  // Tick every minute for countdown
+  // Handle return from Chargily (success / failure URLs)
+  useEffect(() => {
+    const paymentResult = searchParams.get('sponsor_payment');
+    const sponsorId = searchParams.get('sponsor_id');
+    if (!paymentResult || !sponsorId) return;
+
+    const clearQuery = () => {
+      router.replace(SPONSOR_SELLER_MY_CARS_PATH, { scroll: false });
+    };
+
+    if (paymentResult === 'success') {
+      setCreatedSponsorId(sponsorId);
+      setShowPaymentModal(true);
+      setPaymentDone(false);
+      setPaymentError('');
+      setVerifyingPayment(true);
+
+      const pollStatus = async (attempt = 0) => {
+        try {
+          const token = localStorage.getItem('token');
+          const res = await fetch(getApiUrl(`/api/sponsor/payment/status/${sponsorId}`), {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const data = await safeJsonResponse(res);
+          if (res.ok && data.ok && data.payment_status === 'paid' && data.status) {
+            setPaymentDone(true);
+            setVerifyingPayment(false);
+            fetchSponsors();
+            clearQuery();
+            return;
+          }
+          if (attempt < 8) {
+            setTimeout(() => pollStatus(attempt + 1), 1500);
+            return;
+          }
+          setVerifyingPayment(false);
+          setPaymentError(
+            t('Paiement reçu — activation en cours. Actualisez dans quelques instants.')
+          );
+          fetchSponsors();
+          clearQuery();
+        } catch {
+          setVerifyingPayment(false);
+          setPaymentError(t('Erreur de vérification du paiement'));
+          clearQuery();
+        }
+      };
+
+      pollStatus();
+    } else if (paymentResult === 'failed') {
+      setCreatedSponsorId(sponsorId);
+      setShowPaymentModal(true);
+      setPaymentDone(false);
+      setPaymentError(t('Paiement annulé ou échoué. Vous pouvez réessayer.'));
+      clearQuery();
+    }
+  }, [searchParams, router, t]);
+
   useEffect(() => {
     const interval = setInterval(() => setNow(Date.now()), 60_000);
     return () => clearInterval(interval);
@@ -106,10 +186,10 @@ export default function SponsorSection() {
     try {
       setLoadingSponsors(true);
       const token = localStorage.getItem('token');
-      const res = await fetch('/api/sponsor/my-sponsors', {
+      const res = await fetch(getApiUrl('/api/sponsor/my-sponsors'), {
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (res.ok && data.ok && Array.isArray(data.sponsors)) {
         setSponsors(data.sponsors);
       }
@@ -131,11 +211,11 @@ export default function SponsorSection() {
     const token = localStorage.getItem('token');
     try {
       const [carsRes, plansRes] = await Promise.all([
-        fetch('/api/sponsor/sponsorable-cars', { headers: { Authorization: `Bearer ${token}` } }),
-        fetch('/api/sponsor/plans'),
+        fetch(getApiUrl('/api/sponsor/sponsorable-cars'), { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(getApiUrl('/api/sponsor/plans')),
       ]);
-      const carsData = await carsRes.json().catch(() => null);
-      const plansData = await plansRes.json().catch(() => null);
+      const carsData = await safeJsonResponse(carsRes);
+      const plansData = await safeJsonResponse(plansRes);
 
       setSponsorableCars(carsRes.ok && carsData?.ok ? carsData.cars : []);
       setSponsorPlans(plansRes.ok && plansData?.ok ? plansData.plans : []);
@@ -158,7 +238,7 @@ export default function SponsorSection() {
 
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch('/api/sponsor/create', {
+      const res = await fetch(getApiUrl('/api/sponsor/create'), {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -166,7 +246,7 @@ export default function SponsorSection() {
         },
         body: JSON.stringify({ id_car: selectedCarId, id_abonnement: selectedPlanId }),
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (!res.ok || !data.ok) {
         setCreateError(data?.message || t('Erreur lors de la création du sponsor'));
         setCreating(false);
@@ -175,9 +255,13 @@ export default function SponsorSection() {
 
       setShowCreateModal(false);
       setCreating(false);
+      const sponsorId =
+        data.sponsor?.id || data.sponsor?._id || data.sponsor_id || null;
+      setCreatedSponsorId(sponsorId);
       setPaymentCar(car);
       setPaymentPlan(plan);
       setPaymentDone(false);
+      setPaymentError('');
       setPayingNow(false);
       setShowPaymentModal(true);
       fetchSponsors();
@@ -187,16 +271,94 @@ export default function SponsorSection() {
     }
   }, [selectedCarId, selectedPlanId, sponsorableCars, sponsorPlans, t]);
 
-  const handlePayNow = () => {
+  const handlePayNow = async () => {
+    if (!createdSponsorId) {
+      setPaymentError(t('Sponsor introuvable'));
+      return;
+    }
+
     setPayingNow(true);
-    setTimeout(() => {
+    setPaymentError('');
+
+    const data = await fetchSponsorCheckoutUrl(
+      createdSponsorId,
+      t,
+      SPONSOR_SELLER_MY_CARS_PATH
+    );
+
+    if (data.message) {
+      setPaymentError(data.message);
       setPayingNow(false);
-      setPaymentDone(true);
-    }, 1500);
+      return;
+    }
+
+    if (data.already_paid) {
+      setPayingNow(false);
+      fetchSponsors();
+      const token = localStorage.getItem('token');
+      const statusRes = await fetch(getApiUrl(`/api/sponsor/payment/status/${createdSponsorId}`), {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const statusData = (await safeJsonResponse(statusRes)) ?? {};
+      if (
+        statusRes.ok &&
+        statusData.ok &&
+        statusData.payment_status === 'paid' &&
+        statusData.status
+      ) {
+        setPaymentDone(true);
+      } else {
+        setPaymentError(t('Paiement non confirmé — réessayez après validation Chargily'));
+      }
+      return;
+    }
+
+    if (data.checkout_url) {
+      redirectToChargilyCheckout(
+        data.checkout_url,
+        () => {
+          setPaymentError(t('URL de paiement indisponible'));
+          setPayingNow(false);
+        },
+        { historyPath: SPONSOR_SELLER_MY_CARS_PATH }
+      );
+      return;
+    }
+
+    setPaymentError(t('URL de paiement indisponible'));
+    setPayingNow(false);
   };
 
+  /** Open payment modal — user confirms with "Payer avec Chargily" (no auto redirect). */
+  const openPaymentForSponsor = useCallback((sponsor: Sponsor) => {
+    const carInfo = getSponsorCarInfo(sponsor);
+    setCreatedSponsorId(sponsor._id || sponsor.id || null);
+    setPaymentCar({
+      id: typeof sponsor.id_car === 'string' ? sponsor.id_car : (sponsor.id_car as any)?._id || '',
+      _id: typeof sponsor.id_car === 'string' ? sponsor.id_car : (sponsor.id_car as any)?._id || '',
+      brand: carInfo.brand,
+      model: carInfo.model,
+      year: carInfo.year,
+      had_previous_sponsor: false,
+      previous_sponsor_end_date: null,
+    });
+    setPaymentPlan({
+      id: '',
+      duration: sponsor.duration,
+      price: sponsor.price,
+    });
+    setPaymentDone(false);
+    setPaymentError('');
+    setPayingNow(false);
+    setShowPaymentModal(true);
+  }, []);
+
   const activeSponsors = useMemo(() => sponsors.filter((s) => isSponsorActive(s, now)), [sponsors, now]);
-  const inactiveSponsors = useMemo(() => sponsors.filter((s) => !isSponsorActive(s, now)), [sponsors, now]);
+  const pendingSponsors = useMemo(() => sponsors.filter((s) => isPendingPayment(s)), [sponsors]);
+  const inactiveSponsors = useMemo(
+    () => sponsors.filter((s) => !isSponsorActive(s, now) && !isPendingPayment(s)),
+    [sponsors, now]
+  );
 
   return (
     <div>
@@ -229,6 +391,27 @@ export default function SponsorSection() {
         </div>
       ) : (
         <div className="space-y-6">
+          {/* Pending payment */}
+          {pendingSponsors.length > 0 && (
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
+                {t('En attente de paiement')} ({pendingSponsors.length})
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {pendingSponsors.map((s) => (
+                  <SponsorCard
+                    key={s._id || s.id}
+                    sponsor={s}
+                    now={now}
+                    t={t}
+                    onPay={() => openPaymentForSponsor(s)}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Active sponsors */}
           {activeSponsors.length > 0 && (
             <div>
@@ -263,10 +446,10 @@ export default function SponsorSection() {
 
       {/* ─── Create Sponsor Modal ─── */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col border border-gray-200">
+        <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto mx-3 sm:mx-4 flex flex-col border border-gray-200">
             {/* Header */}
-            <div className="flex items-center justify-between p-6 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-t-3xl">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 sm:p-6 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-t-3xl">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
                   <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -282,7 +465,7 @@ export default function SponsorSection() {
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto flex-1 space-y-6">
+            <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
               {createError && (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{createError}</div>
               )}
@@ -349,7 +532,7 @@ export default function SponsorSection() {
                     <p className="text-gray-500 text-sm">{t('Aucun plan disponible')}</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                     {sponsorPlans.map((plan) => {
                       const selected = selectedPlanId === plan.id;
                       return (
@@ -374,17 +557,17 @@ export default function SponsorSection() {
             </div>
 
             {/* Footer */}
-            <div className="p-6 border-t border-gray-200 flex gap-3">
+            <div className="p-4 sm:p-6 border-t border-gray-200 flex flex-col sm:flex-row gap-3">
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all"
+                className="w-full sm:w-auto px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all"
               >
                 {t('Annuler')}
               </button>
               <button
                 onClick={submitCreate}
                 disabled={!selectedCarId || !selectedPlanId || creating}
-                className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="w-full sm:flex-1 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {creating ? (
                   <>
@@ -402,22 +585,34 @@ export default function SponsorSection() {
 
       {/* ─── Payment Modal ─── */}
       {showPaymentModal && (
-        <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full border border-gray-200 overflow-hidden">
-            {!paymentDone ? (
+        <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto mx-3 sm:mx-4 border border-gray-200">
+            {verifyingPayment ? (
+              <div className="p-4 sm:p-8 text-center">
+                <svg className="animate-spin h-12 w-12 text-purple-500 mx-auto mb-4" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                </svg>
+                <h2 className="text-xl font-bold text-gray-900 mb-2">{t('Vérification du paiement...')}</h2>
+                <p className="text-sm text-gray-500">{t('Merci de patienter')}</p>
+              </div>
+            ) : !paymentDone ? (
               <>
-                <div className="p-8 text-center">
+                <div className="p-4 sm:p-8 text-center">
                   <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
                     <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                     </svg>
                   </div>
                   <h2 className="text-xl font-bold text-gray-900 mb-1">{t('Paiement du sponsor')}</h2>
-                  <p className="text-sm text-gray-500 mb-6">
+                  <p className="text-sm text-gray-500 mb-2">
                     {paymentCar ? `${paymentCar.brand} ${paymentCar.model}` : '—'}
                   </p>
+                  <p className="text-xs text-teal-600 font-medium mb-6">
+                    {t('Paiement sécurisé via Chargily Pay (CIB / Edahabia)')}
+                  </p>
 
-                  <div className="bg-gray-50 rounded-xl p-4 space-y-3 text-left mb-6">
+                  <div className="bg-gray-50 rounded-xl p-4 space-y-3 text-left mb-4">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-500">{t('Durée')}</span>
                       <span className="font-semibold text-gray-900">{paymentPlan?.duration} {t('jours')}</span>
@@ -428,28 +623,38 @@ export default function SponsorSection() {
                     </div>
                   </div>
 
-                  <p className="text-xs text-gray-400 mb-6 italic">
-                    {t('Le paiement est simulé pour le moment. Votre sponsor est déjà créé.')}
-                  </p>
+                  {paymentError && (
+                    <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 text-left">
+                      {paymentError}
+                    </div>
+                  )}
 
                   <button
                     onClick={handlePayNow}
-                    disabled={payingNow}
+                    disabled={payingNow || !createdSponsorId}
                     className="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition-all shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     {payingNow ? (
                       <>
                         <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg>
-                        {t('Traitement...')}
+                        {t('Redirection...')}
                       </>
                     ) : (
-                      t('Payer maintenant')
+                      t('Payer avec Chargily')
                     )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowPaymentModal(false)}
+                    className="mt-3 w-full py-2 text-sm text-gray-500 hover:text-gray-700"
+                  >
+                    {t('Payer plus tard')}
                   </button>
                 </div>
               </>
             ) : (
-              <div className="p-8 text-center">
+              <div className="p-4 sm:p-8 text-center">
                 <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
                   <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
@@ -473,11 +678,22 @@ export default function SponsorSection() {
 }
 
 /* ─── Sponsor Card ─── */
-function SponsorCard({ sponsor, now, t }: { sponsor: Sponsor; now: number; t: (key: string) => string }) {
+function SponsorCard({
+  sponsor,
+  now,
+  t,
+  onPay,
+}: {
+  sponsor: Sponsor;
+  now: number;
+  t: (key: string) => string;
+  onPay?: () => void;
+}) {
   const active = isSponsorActive(sponsor, now);
+  const pending = isPendingPayment(sponsor);
   const info = getSponsorCarInfo(sponsor);
-  const cancelled = !sponsor.status;
-  const expired = sponsor.status && new Date(sponsor.end_date).getTime() <= now;
+  const cancelled = !sponsor.status && !pending && sponsor.payment_status !== 'paid';
+  const expired = sponsor.status && sponsor.payment_status === 'paid' && new Date(sponsor.end_date).getTime() <= now;
 
   return (
     <div className={`bg-white rounded-2xl shadow-lg border overflow-hidden transition-all hover:shadow-xl ${active ? 'border-purple-200' : 'border-gray-200'}`}>
@@ -498,6 +714,8 @@ function SponsorCard({ sponsor, now, t }: { sponsor: Sponsor; now: number; t: (k
               <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
               {t('Actif')}
             </span>
+          ) : pending ? (
+            <span className="px-3 py-1 bg-amber-500 text-white text-xs font-bold rounded-full">{t('En attente')}</span>
           ) : cancelled ? (
             <span className="px-3 py-1 bg-gray-500 text-white text-xs font-bold rounded-full">{t('Annulé')}</span>
           ) : (
@@ -520,11 +738,15 @@ function SponsorCard({ sponsor, now, t }: { sponsor: Sponsor; now: number; t: (k
         <div className="bg-gray-50 rounded-xl p-3 space-y-2 text-sm">
           <div className="flex justify-between">
             <span className="text-gray-500">{t('Début')}</span>
-            <span className="font-medium text-gray-900">{new Date(sponsor.start_date).toLocaleDateString('fr-FR')}</span>
+            <span className="font-medium text-gray-900">
+              {pending ? t('Après paiement') : new Date(sponsor.start_date).toLocaleDateString('fr-FR')}
+            </span>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">{t('Fin')}</span>
-            <span className="font-medium text-gray-900">{new Date(sponsor.end_date).toLocaleDateString('fr-FR')}</span>
+            <span className="font-medium text-gray-900">
+              {pending ? t('Après paiement') : new Date(sponsor.end_date).toLocaleDateString('fr-FR')}
+            </span>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">{t('Durée')}</span>
@@ -539,7 +761,22 @@ function SponsorCard({ sponsor, now, t }: { sponsor: Sponsor; now: number; t: (k
         </div>
 
         {/* Countdown / status */}
-        {active ? (
+        {pending ? (
+          <div className="space-y-2">
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
+              <p className="text-sm font-semibold text-amber-700">{t('Paiement requis pour activer le sponsor')}</p>
+            </div>
+            {onPay && (
+              <button
+                type="button"
+                onClick={onPay}
+                className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl text-sm font-semibold transition-all"
+              >
+                {t('Payer avec Chargily')}
+              </button>
+            )}
+          </div>
+        ) : active ? (
           <div className="bg-purple-50 border border-purple-200 rounded-xl p-3 text-center">
             <p className="text-xs text-purple-600 font-medium">{t('Temps restant')}</p>
             <p className="text-lg font-bold text-purple-700">{formatCountdown(sponsor.end_date, now)}</p>

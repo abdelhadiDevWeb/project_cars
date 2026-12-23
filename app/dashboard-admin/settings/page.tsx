@@ -1,8 +1,15 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { getImageUrl } from '@/utils/backend';
+import { getImageUrl } from '../../../utils/backend';
+import {
+  dashboardPageClassAdmin,
+  dashboardTitleClass,
+  dashboardSubtitleClass,
+  dashboardCardClass,
+} from '../../../hooks/useDashboardSidebar';
 
 interface Admin {
   id: string;
@@ -74,10 +81,10 @@ export default function SettingsPage() {
     setColorsLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/admin/colors', {
+      const response = await fetch(getApiUrl('/api/admin/colors'), {
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await response.json();
+      const data = await safeJsonResponse(response);
       if (data.ok && Array.isArray(data.colors)) {
         setCarColors(data.colors);
       }
@@ -103,7 +110,7 @@ export default function SettingsPage() {
     setSuccessMessage('');
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/admin/colors', {
+      const response = await fetch(getApiUrl('/api/admin/colors'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -111,7 +118,7 @@ export default function SettingsPage() {
         },
         body: JSON.stringify({ name }),
       });
-      const data = await response.json();
+      const data = await safeJsonResponse(response);
       if (data.ok) {
         setNewColorName('');
         setSuccessMessage('Couleur ajoutée');
@@ -145,7 +152,7 @@ export default function SettingsPage() {
     setSuccessMessage('');
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/admin/colors/${id}`, {
+      const response = await fetch(getApiUrl(`/api/admin/colors/${id}`), {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -153,7 +160,7 @@ export default function SettingsPage() {
         },
         body: JSON.stringify({ name }),
       });
-      const data = await response.json();
+      const data = await safeJsonResponse(response);
       if (data.ok) {
         setEditingColorId(null);
         setEditingColorName('');
@@ -177,11 +184,11 @@ export default function SettingsPage() {
     setSuccessMessage('');
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/admin/colors/${id}`, {
+      const response = await fetch(getApiUrl(`/api/admin/colors/${id}`), {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await response.json();
+      const data = await safeJsonResponse(response);
       if (response.ok && data.ok) {
         if (editingColorId === id) cancelEditColor();
         setSuccessMessage('Couleur supprimée');
@@ -200,13 +207,13 @@ export default function SettingsPage() {
   const fetchProfile = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/admin/profile', {
+      const response = await fetch(getApiUrl('/api/admin/profile'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
 
-      const data = await response.json();
+      const data = await safeJsonResponse(response);
       if (data.ok && data.user) {
         setUser(data.user);
         setProfileForm({
@@ -226,13 +233,13 @@ export default function SettingsPage() {
   const fetchAdmins = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/admin/admins', {
+      const response = await fetch(getApiUrl('/api/admin/admins'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
 
-      const data = await response.json();
+      const data = await safeJsonResponse(response);
       if (data.ok && data.admins) {
         setAdmins(data.admins);
       }
@@ -249,7 +256,7 @@ export default function SettingsPage() {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/admin/profile', {
+      const response = await fetch(getApiUrl('/api/admin/profile'), {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -258,7 +265,7 @@ export default function SettingsPage() {
         body: JSON.stringify(profileForm),
       });
 
-      const data = await response.json();
+      const data = await safeJsonResponse(response);
       if (data.ok) {
         setUser(data.user);
         // Update localStorage
@@ -301,7 +308,7 @@ export default function SettingsPage() {
       const formData = new FormData();
       formData.append('profileImage', file);
 
-      const response = await fetch('/api/admin/profile/image', {
+      const response = await fetch(getApiUrl('/api/admin/profile/image'), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -309,7 +316,7 @@ export default function SettingsPage() {
         body: formData,
       });
 
-      const data = await response.json();
+      const data = await safeJsonResponse(response);
       if (data.ok) {
         setUser(data.user);
         // Update localStorage
@@ -343,7 +350,7 @@ export default function SettingsPage() {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/admin/password', {
+      const response = await fetch(getApiUrl('/api/admin/password'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -355,7 +362,7 @@ export default function SettingsPage() {
         }),
       });
 
-      const data = await response.json();
+      const data = await safeJsonResponse(response);
       if (data.ok) {
         setSuccessMessage('Mot de passe modifié avec succès');
         setPasswordForm({
@@ -392,7 +399,7 @@ export default function SettingsPage() {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/admin/admins/${adminId}/status`, {
+      const response = await fetch(getApiUrl(`/api/admin/admins/${adminId}/status`), {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -401,7 +408,7 @@ export default function SettingsPage() {
         body: JSON.stringify({ status: newStatus }),
       });
 
-      const data = await response.json();
+      const data = await safeJsonResponse(response);
       if (!response.ok) {
         throw new Error(data.message || 'Erreur lors de la mise à jour du statut');
       }
@@ -433,7 +440,7 @@ export default function SettingsPage() {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/admin/admins', {
+      const response = await fetch(getApiUrl('/api/admin/admins'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -442,7 +449,7 @@ export default function SettingsPage() {
         body: JSON.stringify(createAdminForm),
       });
 
-      const data = await response.json();
+      const data = await safeJsonResponse(response);
       if (data.ok) {
         setSuccessMessage('Administrateur créé avec succès');
         setCreateAdminForm({
@@ -481,17 +488,17 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className={`${dashboardPageClassAdmin} flex items-center justify-center min-h-[50vh]`}>
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-600"></div>
       </div>
     );
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)]">Paramètres</h1>
-        <p className="text-gray-600 mt-2">Gérez votre profil et les administrateurs</p>
+    <div className={`${dashboardPageClassAdmin} mx-auto w-full max-w-7xl`}>
+      <div className="mb-4 sm:mb-6">
+        <h1 className={dashboardTitleClass}>Paramètres</h1>
+        <p className={dashboardSubtitleClass}>Gérez votre profil et les administrateurs</p>
       </div>
 
       {/* Success Message */}
@@ -509,10 +516,10 @@ export default function SettingsPage() {
       )}
 
       {/* Tabs */}
-      <div className="mb-6 flex gap-4 border-b border-gray-200">
+      <div className="mb-6 flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-4 border-b border-gray-200 overflow-x-auto">
         <button
           onClick={() => setActiveTab('profile')}
-          className={`px-6 py-3 font-semibold transition-colors border-b-2 ${
+          className={`w-full sm:w-auto px-4 sm:px-6 py-3 font-semibold transition-colors border-b-2 ${
             activeTab === 'profile'
               ? 'border-purple-600 text-purple-600'
               : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -522,7 +529,7 @@ export default function SettingsPage() {
         </button>
         <button
           onClick={() => setActiveTab('admins')}
-          className={`px-6 py-3 font-semibold transition-colors border-b-2 ${
+          className={`w-full sm:w-auto px-4 sm:px-6 py-3 font-semibold transition-colors border-b-2 ${
             activeTab === 'admins'
               ? 'border-purple-600 text-purple-600'
               : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -532,7 +539,7 @@ export default function SettingsPage() {
         </button>
         <button
           onClick={() => setActiveTab('colors')}
-          className={`px-6 py-3 font-semibold transition-colors border-b-2 ${
+          className={`w-full sm:w-auto px-4 sm:px-6 py-3 font-semibold transition-colors border-b-2 ${
             activeTab === 'colors'
               ? 'border-purple-600 text-purple-600'
               : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -546,9 +553,9 @@ export default function SettingsPage() {
       {activeTab === 'profile' && user && (
         <div className="space-y-6">
           {/* Profile Image Section */}
-          <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm">
+          <div className={`${dashboardCardClass} border-2 shadow-sm`}>
             <h2 className="text-xl font-bold text-gray-900 mb-4 font-[var(--font-poppins)]">Photo de Profil</h2>
-            <div className="flex items-center gap-6">
+            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
               <div className="relative w-32 h-32 rounded-full overflow-hidden border-4 border-purple-200 shadow-lg">
                 {uploadingImage ? (
                   <div className="w-full h-full bg-gray-200 flex items-center justify-center">
@@ -601,7 +608,7 @@ export default function SettingsPage() {
           </div>
 
           {/* Profile Information Section */}
-          <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm">
+          <div className={`${dashboardCardClass} border-2 shadow-sm`}>
             <h2 className="text-xl font-bold text-gray-900 mb-4 font-[var(--font-poppins)]">Informations Personnelles</h2>
             <form onSubmit={handleProfileUpdate} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -656,11 +663,11 @@ export default function SettingsPage() {
                   )}
                 </div>
               </div>
-              <div className="flex justify-end">
+              <div className="flex flex-col sm:flex-row sm:justify-end gap-3">
                 <button
                   type="submit"
                   disabled={updating}
-                  className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full sm:w-auto px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {updating ? 'Mise à jour...' : 'Enregistrer les modifications'}
                 </button>
@@ -669,7 +676,7 @@ export default function SettingsPage() {
           </div>
 
           {/* Change Password Section */}
-          <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm">
+          <div className={`${dashboardCardClass} border-2 shadow-sm`}>
             <h2 className="text-xl font-bold text-gray-900 mb-4 font-[var(--font-poppins)]">Changer le Mot de Passe</h2>
             <form onSubmit={handlePasswordChange} className="space-y-4">
               <div>
@@ -719,11 +726,11 @@ export default function SettingsPage() {
                   )}
                 </div>
               </div>
-              <div className="flex justify-end">
+              <div className="flex flex-col sm:flex-row sm:justify-end gap-3">
                 <button
                   type="submit"
                   disabled={changingPassword}
-                  className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full sm:w-auto px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {changingPassword ? 'Modification...' : 'Changer le mot de passe'}
                 </button>
@@ -745,7 +752,7 @@ export default function SettingsPage() {
             </p>
           </div>
 
-          <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm">
+          <div className={`${dashboardCardClass} border-2 shadow-sm`}>
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Ajouter une couleur</h3>
             <form onSubmit={handleAddColor} className="flex flex-col sm:flex-row gap-3 sm:items-end">
               <div className="flex-1">
@@ -769,7 +776,7 @@ export default function SettingsPage() {
             </form>
           </div>
 
-          <div className="bg-white rounded-xl border-2 border-gray-200 shadow-sm overflow-hidden">
+          <div className={`${dashboardCardClass} border-2 shadow-sm overflow-hidden p-0`}>
             <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
               <h3 className="font-semibold text-gray-900">Liste des couleurs</h3>
             </div>
@@ -780,8 +787,8 @@ export default function SettingsPage() {
             ) : carColors.length === 0 ? (
               <div className="p-12 text-center text-gray-500">Aucune couleur enregistrée</div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
+              <div className="overflow-x-auto -webkit-overflow-scrolling-touch">
+                <table className="w-full min-w-[640px]">
                   <thead className="bg-gray-50 border-b border-gray-200">
                     <tr>
                       <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">Nom</th>
@@ -861,11 +868,11 @@ export default function SettingsPage() {
       {/* Admins Tab */}
       {activeTab === 'admins' && (
         <div className="space-y-6">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)]">Liste des Administrateurs</h2>
             <button
               onClick={() => setShowCreateAdminModal(true)}
-              className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold flex items-center gap-2"
+              className="w-full sm:w-auto px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold flex items-center justify-center gap-2"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -874,14 +881,14 @@ export default function SettingsPage() {
             </button>
           </div>
 
-          <div className="bg-white rounded-xl border-2 border-gray-200 shadow-sm overflow-hidden">
+          <div className={`${dashboardCardClass} border-2 shadow-sm overflow-hidden p-0`}>
             {admins.length === 0 ? (
               <div className="p-12 text-center text-gray-500">
                 <p>Aucun autre administrateur trouvé</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
+              <div className="overflow-x-auto -webkit-overflow-scrolling-touch">
+                <table className="w-full min-w-[640px]">
                   <thead className="bg-gray-50 border-b border-gray-200">
                     <tr>
                       <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Photo</th>
@@ -972,7 +979,7 @@ export default function SettingsPage() {
             onClick={() => setShowCreateAdminModal(false)}
           ></div>
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-xl p-6 max-w-md w-full shadow-2xl border-2 border-gray-200">
+            <div className="bg-white rounded-xl w-full max-w-md mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-2xl border-2 border-gray-200">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-2xl font-bold text-gray-900 font-[var(--font-poppins)]">Créer un Administrateur</h3>
                 <button
@@ -986,7 +993,7 @@ export default function SettingsPage() {
               </div>
 
               <form onSubmit={handleCreateAdmin} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Prénom</label>
                     <input
@@ -1066,7 +1073,7 @@ export default function SettingsPage() {
                     Min. 8 caractères, avec majuscule, minuscule, chiffre et caractère spécial
                   </p>
                 </div>
-                <div className="flex gap-4 pt-4">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4">
                   <button
                     type="button"
                     onClick={() => setShowCreateAdminModal(false)}

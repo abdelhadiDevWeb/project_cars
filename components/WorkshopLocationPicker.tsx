@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { getWorkshopMapProvider, type WorkshopLocationPickerProps } from './workshopLocationShared';
 import WorkshopLocationPickerGoogle from './WorkshopLocationPickerGoogle';
 import WorkshopLocationPickerOsm from './WorkshopLocationPickerOsm';
@@ -13,11 +14,24 @@ export { GOOGLE_CLOUD_BILLING_URL, getWorkshopMapProvider } from './workshopLoca
 export { parseAddressDetailsFromComponents } from './WorkshopLocationPickerGoogle';
 
 /**
- * Workshop map: Google Maps (needs billing) or OpenStreetMap (set NEXT_PUBLIC_WORKSHOP_MAP_PROVIDER=osm).
+ * Workshop map: Google Places (register) or OpenStreetMap (env `NEXT_PUBLIC_WORKSHOP_MAP_PROVIDER=osm`).
+ * Pass `mapProvider="google"` to force Google on a specific page.
  */
-export default function WorkshopLocationPicker(props: WorkshopLocationPickerProps) {
-  if (getWorkshopMapProvider() === 'osm') {
+export default function WorkshopLocationPicker({
+  mapProvider,
+  onBillingFailure,
+  ...props
+}: WorkshopLocationPickerProps) {
+  const [forceOsm, setForceOsm] = useState(false);
+  const provider = forceOsm ? 'osm' : (mapProvider ?? getWorkshopMapProvider());
+
+  const handleBillingFailure = () => {
+    setForceOsm(true);
+    onBillingFailure?.();
+  };
+
+  if (provider === 'osm') {
     return <WorkshopLocationPickerOsm {...props} />;
   }
-  return <WorkshopLocationPickerGoogle {...props} />;
+  return <WorkshopLocationPickerGoogle {...props} onBillingFailure={handleBillingFailure} />;
 }

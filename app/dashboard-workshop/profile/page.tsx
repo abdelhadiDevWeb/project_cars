@@ -1,20 +1,27 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
-import { useUser } from "@/contexts/UserContext";
+import { useUser } from "../../../contexts/UserContext";
 import { useRouter } from "next/navigation";
-import { getImageUrl } from "@/utils/backend";
-import { useT } from "@/utils/i18n";
+import { getImageUrl } from "../../../utils/backend";
+import { useT } from "../../../utils/i18n";
+import {
+  dashboardPageClassWorkshop,
+  dashboardTitleClass,
+  dashboardSubtitleClass,
+  dashboardCardClass,
+} from "../../../hooks/useDashboardSidebar";
 import WorkshopLocationPicker, {
   type WorkshopLocationValue,
-} from "@/components/WorkshopLocationPicker";
+} from "../../../components/WorkshopLocationPicker";
 
 const mapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
 export default function WorkshopProfilePage() {
   const router = useRouter();
-  const { user, isLoading, updateUser, refreshUser } = useUser();
+  const { user, isLoading, updateUser, refreshUser, updateToken } = useUser();
   const t = useT();
   const [activeTab, setActiveTab] = useState('profile');
   const [formData, setFormData] = useState({
@@ -109,14 +116,14 @@ export default function WorkshopProfilePage() {
       if (!token) return;
 
       const userId = user._id || user.id;
-      const res = await fetch(`/api/user-image/${userId}`, {
+      const res = await fetch(getApiUrl(`/api/user-image/${userId}`), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
 
       if (res.ok) {
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (data.ok && data.userImage) {
           setProfileImage(data.userImage.image);
         }
@@ -165,7 +172,7 @@ export default function WorkshopProfilePage() {
       const formData = new FormData();
       formData.append('profileImage', file);
 
-      const res = await fetch('/api/user-image/upload', {
+      const res = await fetch(getApiUrl('/api/user-image/upload'), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -183,7 +190,7 @@ export default function WorkshopProfilePage() {
         return;
       }
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       if (!res.ok) {
         setError(data?.message || t("Erreur lors de l'upload de l'image"));
@@ -234,7 +241,7 @@ export default function WorkshopProfilePage() {
         return;
       }
 
-      const res = await fetch('/api/user-image/delete', {
+      const res = await fetch(getApiUrl('/api/user-image/delete'), {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -251,7 +258,7 @@ export default function WorkshopProfilePage() {
         return;
       }
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       if (!res.ok) {
         setError(data?.message || t("Erreur lors de la suppression de l'image"));
@@ -312,7 +319,7 @@ export default function WorkshopProfilePage() {
         return;
       }
 
-      const res = await fetch('/api/auth/profile', {
+      const res = await fetch(getApiUrl('/api/auth/profile'), {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -355,7 +362,7 @@ export default function WorkshopProfilePage() {
         return;
       }
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       if (!res.ok) {
         setError(data?.message || t("Erreur lors de la mise à jour du profil"));
@@ -402,7 +409,7 @@ export default function WorkshopProfilePage() {
         return;
       }
 
-      const res = await fetch('/api/auth/password', {
+      const res = await fetch(getApiUrl('/api/auth/password'), {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -424,7 +431,7 @@ export default function WorkshopProfilePage() {
         return;
       }
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       if (!res.ok) {
         // Check for detailed validation errors
@@ -439,6 +446,8 @@ export default function WorkshopProfilePage() {
         return;
       }
 
+      // The server revokes every session on password change and returns a fresh token.
+      if (typeof data?.token === "string") updateToken(data.token);
       setSuccess(t("Mot de passe modifié avec succès"));
       setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setErrors([]);
@@ -456,7 +465,7 @@ export default function WorkshopProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100 flex items-center justify-center min-h-screen">
+      <div className={`${dashboardPageClassWorkshop} flex items-center justify-center min-h-[50vh]`}>
         <div className="text-center">
           <svg className="animate-spin h-12 w-12 text-blue-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -473,10 +482,10 @@ export default function WorkshopProfilePage() {
   }
 
   return (
-    <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">{t('Profil')}</h1>
-        <p className="text-gray-600">{t('Gérez les informations de votre atelier')}</p>
+    <div className={dashboardPageClassWorkshop}>
+      <div className="mb-4 sm:mb-6">
+        <h1 className={dashboardTitleClass}>{t('Profil')}</h1>
+        <p className={dashboardSubtitleClass}>{t('Gérez vos informations personnelles et paramètres')}</p>
       </div>
 
       {/* Warning messages based on workshop type */}
@@ -587,8 +596,8 @@ export default function WorkshopProfilePage() {
         )}
 
         {/* Profile Header */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 mb-6">
-          <div className="flex items-center gap-6">
+        <div className={`${dashboardCardClass} mb-4 sm:mb-6`}>
+          <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
             <div className="relative">
               {profileImage ? (
                 <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-blue-500 shadow-lg">
@@ -690,10 +699,10 @@ export default function WorkshopProfilePage() {
 
         {/* Tabs */}
         <div className="bg-white rounded-2xl shadow-lg border border-gray-200 mb-6">
-          <div className="flex border-b border-gray-200">
+          <div className="flex flex-col sm:flex-row border-b border-gray-200 overflow-x-auto">
             <button
               onClick={() => setActiveTab('profile')}
-              className={`flex-1 px-6 py-4 font-semibold transition-colors ${
+              className={`flex-1 w-full sm:w-auto px-4 sm:px-6 py-4 font-semibold transition-colors ${
                 activeTab === 'profile'
                   ? 'text-blue-600 border-b-2 border-blue-600'
                   : 'text-gray-600 hover:text-gray-900'
@@ -703,7 +712,7 @@ export default function WorkshopProfilePage() {
             </button>
             <button
               onClick={() => setActiveTab('password')}
-              className={`flex-1 px-6 py-4 font-semibold transition-colors ${
+              className={`flex-1 w-full sm:w-auto px-4 sm:px-6 py-4 font-semibold transition-colors ${
                 activeTab === 'password'
                   ? 'text-blue-600 border-b-2 border-blue-600'
                   : 'text-gray-600 hover:text-gray-900'
@@ -785,6 +794,7 @@ export default function WorkshopProfilePage() {
                     </p>
                     <WorkshopLocationPicker
                       apiKey={mapsApiKey}
+                      mapProvider="google"
                       value={effectiveWorkshopLocation}
                       autoLocateIfEmpty
                       onChange={(loc) => {
@@ -883,11 +893,11 @@ export default function WorkshopProfilePage() {
                   )}
                 </div>
 
-                <div className="flex gap-4">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                   <button
                     type="submit"
                     disabled={isUpdating}
-                    className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isUpdating ? t('Mise à jour...') : t('Enregistrer les modifications')}
                   </button>
@@ -942,11 +952,11 @@ export default function WorkshopProfilePage() {
                   />
                 </div>
 
-                <div className="flex gap-4">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                   <button
                     type="submit"
                     disabled={isChangingPassword}
-                    className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isChangingPassword ? t('Changement en cours...') : t('Changer le mot de passe')}
                   </button>

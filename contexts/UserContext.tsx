@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../utils/api";
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -41,6 +42,8 @@ interface UserContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (token: string, user: User, type: string, role?: string) => void;
+  /** Replace the access token (e.g. after a password change returns a fresh session). */
+  updateToken: (token: string) => void;
   logout: () => void;
   updateUser: (userData: Partial<User>) => void;
   refreshUser: () => Promise<void>;
@@ -56,71 +59,94 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
-  // Initialize from localStorage on mount - only once
+  const syncAuthCookies = (
+    authToken: string,
+    type: string | null,
+    role: string | null,
+  ) => {
+    const maxAge = 7 * 24 * 60 * 60;
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    // The cookie is only a routing hint for proxy.ts (the API never reads cookies),
+    // so it carries a marker, never the real token.
+    void authToken;
+    document.cookie = `token=1; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
+    if (type) document.cookie = `userType=${type}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
+    if (role) document.cookie = `userRole=${role}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
+  };
+
+  const parseStoredUser = (raw: string): User => {
+    const parsed = JSON.parse(raw) as User;
+    return {
+      ...parsed,
+      _id: String(parsed._id || parsed.id || ''),
+    };
+  };
+
+  // Restore session from localStorage immediately, then refresh profile in background.
   useEffect(() => {
-    let isMounted = true;
-    let hasInitialized = false;
+    let cancelled = false;
 
     const initAuth = async () => {
-      // Prevent multiple initializations
-      if (hasInitialized) return;
-      hasInitialized = true;
-
       try {
         const storedToken = localStorage.getItem('token');
         const storedUser = localStorage.getItem('user');
         const storedUserType = localStorage.getItem('userType');
         const storedUserRole = localStorage.getItem('userRole');
 
-        if (storedToken && storedUser) {
-          // Verify token is still valid by fetching user data - only once
-          try {
-            const res = await fetch('/api/auth/me', {
-              headers: {
-                'Authorization': `Bearer ${storedToken}`,
-              },
-            });
+        if (!storedToken || !storedUser) {
+          return;
+        }
 
-            if (!isMounted) return;
+        const userFromStorage = parseStoredUser(storedUser);
 
-            if (res.ok) {
-              const data = await res.json();
-              if (data.ok && data.user) {
-                setToken(storedToken);
-                setUser(data.user);
-                setUserType(data.user.type || storedUserType);
-                setUserRole(data.user.role || storedUserRole);
-              } else {
-                // Invalid response, use stored data
-                setToken(storedToken);
-                setUser(JSON.parse(storedUser));
-                setUserType(storedUserType);
-                setUserRole(storedUserRole);
-              }
-            } else {
-              // Token invalid, clear storage
-              if (isMounted) {
-                clearAuth();
-              }
+        // Optimistic restore prevents refresh from briefly looking logged out.
+        setToken(storedToken);
+        setUser(userFromStorage);
+        setUserType(storedUserType);
+        setUserRole(storedUserRole);
+        syncAuthCookies(storedToken, storedUserType, storedUserRole);
+
+        try {
+          const res = await fetch(getApiUrl('/api/auth/me'), {
+            headers: {
+              Authorization: `Bearer ${storedToken}`,
+            },
+          });
+
+          if (cancelled) return;
+
+          if (res.ok) {
+            const data = await safeJsonResponse(res);
+            if (data.ok && data.user) {
+              const freshUser: User = {
+                ...data.user,
+                _id: String(data.user._id || data.user.id || ''),
+              };
+              const freshType = data.user.type || storedUserType;
+              const freshRole = data.user.role || storedUserRole;
+
+              setUser(freshUser);
+              setUserType(freshType);
+              setUserRole(freshRole);
+              localStorage.setItem('user', JSON.stringify(freshUser));
+              if (freshType) localStorage.setItem('userType', freshType);
+              if (freshRole) localStorage.setItem('userRole', freshRole);
+              syncAuthCookies(storedToken, freshType, freshRole);
             }
-          } catch (error) {
-            console.error('Error verifying token:', error);
-            // If verification fails, use stored data
-            if (isMounted) {
-              setToken(storedToken);
-              setUser(JSON.parse(storedUser));
-              setUserType(storedUserType);
-              setUserRole(storedUserRole);
-            }
+          } else if (res.status === 401 || res.status === 403) {
+            clearAuth();
           }
+        } catch (error) {
+          console.error('Error verifying token:', error);
+          // Keep stored session when backend is temporarily unreachable.
         }
       } catch (error) {
         console.error('Error initializing auth:', error);
-        if (isMounted) {
+        if (!cancelled) {
           clearAuth();
         }
       } finally {
-        if (isMounted) {
+        if (!cancelled) {
           setIsLoading(false);
         }
       }
@@ -129,7 +155,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     initAuth();
 
     return () => {
-      isMounted = false;
+      cancelled = true;
     };
   }, []);
 
@@ -159,18 +185,20 @@ export function UserProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('userType', type);
     localStorage.setItem('userRole', role || 'client');
 
-    // Store in cookies for proxy (route protection)
-    const maxAge = 7 * 24 * 60 * 60; // 7 days
-    document.cookie = `token=${newToken}; path=/; max-age=${maxAge}`;
-    document.cookie = `userType=${type}; path=/; max-age=${maxAge}`;
-    document.cookie = `userRole=${role || 'client'}; path=/; max-age=${maxAge}`;
+    syncAuthCookies(newToken, type, role || 'client');
+  };
+
+  const updateToken = (newToken: string) => {
+    setToken(newToken);
+    localStorage.setItem('token', newToken);
+    syncAuthCookies(newToken, localStorage.getItem('userType'), localStorage.getItem('userRole'));
   };
 
   const logout = async () => {
     try {
       // Call logout API
       if (token) {
-        await fetch('/api/auth/logout', {
+        await fetch(getApiUrl('/api/auth/logout'), {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -200,14 +228,14 @@ export function UserProvider({ children }: { children: ReactNode }) {
     if (!token) return;
 
     try {
-      const res = await fetch('/api/auth/me', {
+      const res = await fetch(getApiUrl('/api/auth/me'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
 
       if (res.ok) {
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (data.user) {
           setUser(data.user);
           localStorage.setItem('user', JSON.stringify(data.user));
@@ -226,6 +254,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     isLoading,
     isAuthenticated: !!token && !!user,
     login,
+    updateToken,
     logout,
     updateUser,
     refreshUser,

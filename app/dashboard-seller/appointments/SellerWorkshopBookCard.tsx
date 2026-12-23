@@ -28,11 +28,7 @@ interface Props {
   distanceKm: number | null;
 }
 
-function formatDistance(km: number | null): string | null {
-  if (km == null) return null;
-  if (km < 1) return `${Math.round(km * 1000)} m`;
-  return `${km.toFixed(1)} km`;
-}
+import { formatDistanceKm } from "../../../utils/geoDistance";
 
 function getWorkshopTypeLabel(t: Props["t"], type?: string) {
   switch (type) {
@@ -51,7 +47,7 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
   const hasMec = workshop.price_visit_mec != null && workshop.price_visit_mec > 0;
   const hasPaint = workshop.price_visit_paint != null && workshop.price_visit_paint > 0;
   const hasAnyPrice = hasMec || hasPaint;
-  const dist = formatDistance(distanceKm);
+  const dist = formatDistanceKm(distanceKm);
   const workshopId = workshop._id || workshop.id;
 
   return (
@@ -88,23 +84,8 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
         <span className="line-clamp-2">{workshop.adr}</span>
       </div>
 
-      {/* Distance + Wilaya */}
-      {(dist || workshop.locationRegion) && (
-        <div className="flex flex-wrap gap-2 mb-3">
-          {dist && (
-            <span className="inline-flex items-center gap-1 px-2 py-1 bg-blue-50 text-blue-700 rounded-lg text-xs font-semibold border border-blue-200">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-              </svg>
-              {t("Distance approx.")} {dist}
-            </span>
-          )}
-          {workshop.locationRegion && (
-            <span className="inline-flex items-center gap-1 px-2 py-1 bg-purple-50 text-purple-700 rounded-lg text-xs font-semibold border border-purple-200">
-              {t("Wilaya")}: {workshop.locationRegion}
-            </span>
-          )}
-        </div>
+      {dist && (
+        <p className="text-xs font-semibold text-teal-700 mb-2">{dist}</p>
       )}
 
       {/* Rating */}
@@ -153,11 +134,11 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
       </div>
 
       {/* Actions */}
-      <div className="mt-auto flex gap-2">
+      <div className="mt-auto flex flex-col sm:flex-row gap-2">
         <button
           onClick={() => hasAnyPrice && onBook(workshop)}
           disabled={!hasAnyPrice}
-          className={`flex-1 px-4 py-2.5 rounded-xl font-semibold transition-all text-sm flex items-center justify-center gap-2 ${
+          className={`w-full sm:flex-1 px-4 py-2.5 rounded-xl font-semibold transition-all text-sm flex items-center justify-center gap-2 ${
             hasAnyPrice
               ? "bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white shadow-md hover:shadow-lg"
               : "bg-gray-200 text-gray-400 cursor-not-allowed"
@@ -173,7 +154,7 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
             href={`https://www.google.com/maps/dir/?api=1&destination=${workshop.locationLat},${workshop.locationLng}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3 py-2.5 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-xl font-semibold transition-all text-sm flex items-center justify-center shadow-md hover:shadow-lg"
+            className="w-full sm:w-auto px-3 py-2.5 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-xl font-semibold transition-all text-sm flex items-center justify-center shadow-md hover:shadow-lg"
             title={t("Itinéraire Google Maps")}
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -184,7 +165,7 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
         )}
         <Link
           href={`/workshops/${workshopId}`}
-          className="px-3 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all text-sm flex items-center justify-center"
+          className="w-full sm:w-auto px-3 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all text-sm flex items-center justify-center"
           title={t("Voir détails")}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

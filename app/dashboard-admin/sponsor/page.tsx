@@ -1,7 +1,14 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import {
+  dashboardPageClassSponsor,
+  dashboardTitleClass,
+  dashboardSubtitleClass,
+  dashboardCardClass,
+} from '../../../hooks/useDashboardSidebar';
 
 interface SponsorPlan {
   id: string;
@@ -51,16 +58,16 @@ export default function AdminSponsorPage() {
       if (!token) return;
 
       const [plansRes, sponsorsRes] = await Promise.all([
-        fetch('/api/admin/sponsor-plans', {
+        fetch(getApiUrl('/api/admin/sponsor-plans'), {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        fetch('/api/admin/sponsors?limit=200', {
+        fetch(getApiUrl('/api/admin/sponsors?limit=200'), {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ]);
 
       if (plansRes.ok) {
-        const data = await plansRes.json();
+        const data = await safeJsonResponse(plansRes);
         if (data.ok && Array.isArray(data.plans)) {
           setSponsorPlans(
             data.plans.map((p: SponsorPlan & { _id?: string }) => ({
@@ -72,7 +79,7 @@ export default function AdminSponsorPage() {
       }
 
       if (sponsorsRes.ok) {
-        const data = await sponsorsRes.json();
+        const data = await safeJsonResponse(sponsorsRes);
         if (data.ok && Array.isArray(data.sponsors)) {
           setSponsors(data.sponsors);
         }
@@ -131,7 +138,7 @@ export default function AdminSponsorPage() {
         },
         body,
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (data.ok) {
         setShowPlanModal(false);
         setEditingPlanId(null);
@@ -159,11 +166,11 @@ export default function AdminSponsorPage() {
     setPlanSubmitting(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`/api/admin/sponsor-plans/${id}`, {
+      const res = await fetch(getApiUrl(`/api/admin/sponsor-plans/${id}`), {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (data.ok) await fetchAll(false);
       else alert(data.message || 'Erreur');
     } catch {
@@ -175,7 +182,7 @@ export default function AdminSponsorPage() {
 
   if (loading) {
     return (
-      <div className="p-6 min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-amber-50/30 to-gray-100">
+      <div className={`${dashboardPageClassSponsor} flex items-center justify-center min-h-[50vh]`}>
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-amber-500 border-r-transparent" />
           <p className="mt-4 text-gray-600 font-medium">Chargement...</p>
@@ -187,9 +194,9 @@ export default function AdminSponsorPage() {
   const now = Date.now();
 
   return (
-    <div className="p-6 bg-gradient-to-br from-gray-50 via-amber-50/20 to-gray-100 min-h-screen">
+    <div className={dashboardPageClassSponsor}>
       <div className="max-w-7xl mx-auto">
-        <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+        <div className="mb-4 sm:mb-8 flex flex-col sm:flex-row flex-wrap items-start justify-between gap-4">
           <div>
             <Link
               href="/dashboard-admin/abonnement"
@@ -197,7 +204,7 @@ export default function AdminSponsorPage() {
             >
               ← Abonnements plateforme
             </Link>
-            <h1 className="text-4xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">
+            <h1 className={dashboardTitleClass}>
               Sponsoring & plans
             </h1>
             <p className="text-gray-600">
@@ -207,7 +214,7 @@ export default function AdminSponsorPage() {
           <button
             type="button"
             onClick={() => fetchAll(false)}
-            className="px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-700 font-medium hover:bg-gray-50"
+            className="w-full sm:w-auto px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-700 font-medium hover:bg-gray-50"
           >
             Actualiser
           </button>
@@ -215,7 +222,7 @@ export default function AdminSponsorPage() {
 
         {/* Catalog: AbonnementSponsor */}
         <div className="mb-10">
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+          <div className={`${dashboardCardClass} overflow-hidden p-0`}>
             <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-2xl font-bold text-white font-[var(--font-poppins)]">
@@ -240,8 +247,8 @@ export default function AdminSponsorPage() {
                   Aucun plan. Ajoutez-en pour que les vendeurs puissent sponsoriser leurs annonces.
                 </p>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-gray-200">
-                  <table className="min-w-full text-sm">
+                <div className="overflow-x-auto -webkit-overflow-scrolling-touch rounded-xl border border-gray-200">
+                  <table className="w-full min-w-[640px] text-sm">
                     <thead>
                       <tr className="bg-amber-50 text-left text-gray-700">
                         <th className="px-4 py-3 font-semibold">Durée (jours)</th>
@@ -291,7 +298,7 @@ export default function AdminSponsorPage() {
 
         {/* Active sponsorships on cars */}
         <div>
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+          <div className={`${dashboardCardClass} overflow-hidden p-0`}>
             <div className="bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 px-6 py-4">
               <h2 className="text-2xl font-bold text-white font-[var(--font-poppins)]">
                 Sponsorings sur annonces ({sponsors.length})
@@ -300,7 +307,7 @@ export default function AdminSponsorPage() {
                 Mise en avant payante par vendeur — voiture, dates et statut.
               </p>
             </div>
-            <div className="p-6 overflow-x-auto">
+            <div className="p-4 sm:p-6 overflow-x-auto -webkit-overflow-scrolling-touch">
               {sponsors.length === 0 ? (
                 <p className="text-center text-gray-500 py-12">
                   Aucun sponsoring enregistré pour le moment.
@@ -393,7 +400,7 @@ export default function AdminSponsorPage() {
 
         {showPlanModal && (
           <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 border-2 border-amber-200">
+            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto p-4 sm:p-6 border-2 border-amber-200">
               <h2 className="text-2xl font-bold text-gray-900 mb-2 font-[var(--font-poppins)]">
                 {editingPlanId ? 'Modifier le plan' : 'Nouveau plan sponsor'}
               </h2>

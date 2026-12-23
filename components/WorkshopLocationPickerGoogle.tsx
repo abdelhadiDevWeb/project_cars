@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import WorkshopLocationDetailsPanel from './WorkshopLocationDetailsPanel';
-import { acquireBestGeolocation } from '@/utils/acquireGeolocation';
+import { acquireBestGeolocation } from '../utils/acquireGeolocation';
+import { ALGERIA_BOUNDS } from '../utils/algeriaBounds';
+import { parseAlgeriaAdminFromComponents } from '../utils/algeriaGeocode';
 import {
   DEFAULT_CENTER,
   GOOGLE_CLOUD_BILLING_URL,
@@ -74,7 +76,16 @@ export function parseAddressDetailsFromComponents(
     postalCode: getComponent(components, 'postal_code'),
     country: getComponent(components, 'country'),
   };
-  return hasWorkshopAddressDetails(details) ? details : null;
+
+  const algeria = parseAlgeriaAdminFromComponents(components);
+  const enriched: WorkshopLocationAddressDetails = {
+    ...details,
+    locality: details.locality || algeria.commune || null,
+    administrativeAreaLevel1: details.administrativeAreaLevel1 || algeria.wilaya || null,
+    administrativeAreaLevel2: details.administrativeAreaLevel2 || algeria.daira || null,
+  };
+
+  return hasWorkshopAddressDetails(enriched) ? enriched : null;
 }
 
 let mapsScriptPromise: Promise<void> | null = null;
@@ -102,7 +113,7 @@ function ensureGoogleMaps(apiKey: string): Promise<void> {
       }
       const s = document.createElement('script');
       s.id = id;
-      s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=places`;
+      s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=places&language=fr&region=DZ`;
       s.async = true;
       s.defer = true;
       s.onload = () => resolve();
@@ -119,6 +130,7 @@ export default function WorkshopLocationPickerGoogle({
   onChange,
   className = '',
   autoLocateIfEmpty = false,
+  onBillingFailure,
 }: WorkshopLocationPickerProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -128,6 +140,8 @@ export default function WorkshopLocationPickerGoogle({
   onChangeRef.current = onChange;
   const valueRef = useRef(value);
   valueRef.current = value;
+  const onBillingFailureRef = useRef(onBillingFailure);
+  onBillingFailureRef.current = onBillingFailure;
 
   const [loadError, setLoadError] = useState<string | null>(null);
   const [mapsBillingBlocked, setMapsBillingBlocked] = useState(false);
@@ -167,6 +181,7 @@ export default function WorkshopLocationPickerGoogle({
       );
       setGeoBusy(false);
       setGeoHint(null);
+      onBillingFailureRef.current?.();
     };
     installGmAuthFailureHookOnce();
     mapsAuthFailureListeners.add(onMapsAuthFailure);
@@ -180,12 +195,21 @@ export default function WorkshopLocationPickerGoogle({
         const hasPin = value.lat != null && value.lng != null;
         const center = hasPin ? { lat: value.lat!, lng: value.lng! } : DEFAULT_CENTER;
 
+        const algeriaBounds = new g.LatLngBounds(
+          { lat: ALGERIA_BOUNDS.south, lng: ALGERIA_BOUNDS.west },
+          { lat: ALGERIA_BOUNDS.north, lng: ALGERIA_BOUNDS.east },
+        );
+
         const map = new g.Map(mapRef.current, {
           center,
           zoom: hasPin ? 16 : 6,
           mapTypeControl: false,
           streetViewControl: false,
           fullscreenControl: true,
+          restriction: {
+            latLngBounds: algeriaBounds,
+            strictBounds: false,
+          },
         });
         mapInstanceRef.current = map;
 
@@ -199,7 +223,9 @@ export default function WorkshopLocationPickerGoogle({
         const geocoder = new g.Geocoder();
 
         const refreshDetailsAt = (lat: number, lng: number, fallbackFormatted?: string, fallbackPlaceId?: string | null) => {
-          geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+          geocoder.geocode(
+            { location: { lat, lng }, componentRestrictions: { country: 'dz' } },
+            (results, status) => {
             if (cancelled) return;
             if (status === 'OK' && results?.[0]) {
               applyGeocodeResult(lat, lng, results[0]);
@@ -246,10 +272,9 @@ export default function WorkshopLocationPickerGoogle({
 
         const ac = new g.places.Autocomplete(inputRef.current, {
           fields: ['formatted_address', 'geometry', 'place_id', 'name', 'address_components'],
-          types: ['establishment', 'geocode'],
+          componentRestrictions: { country: 'dz' },
         });
-
-        ac.bindTo('bounds', map);
+        ac.setBounds(algeriaBounds);
 
         ac.addListener('place_changed', () => {
           const place = ac.getPlace();
@@ -261,17 +286,21 @@ export default function WorkshopLocationPickerGoogle({
           marker.setPosition({ lat, lng });
           const comps = place.address_components as google.maps.GeocoderAddressComponent[] | undefined;
           const fromPlace = parseAddressDetailsFromComponents(comps);
+          const formattedAddress =
+            place.formatted_address ||
+            (place.name ? `${place.name}, Algérie` : '') ||
+            '';
           if (fromPlace) {
             setAddressDetails(fromPlace);
             onChangeRef.current({
               lat,
               lng,
-              formattedAddress: place.formatted_address || '',
+              formattedAddress,
               googlePlaceId: place.place_id ?? null,
               ...storedLocationPartsFromDetails(fromPlace),
             });
           } else {
-            refreshDetailsAt(lat, lng, place.formatted_address, place.place_id ?? null);
+            refreshDetailsAt(lat, lng, formattedAddress, place.place_id ?? null);
           }
         });
 
@@ -280,7 +309,9 @@ export default function WorkshopLocationPickerGoogle({
           if (!pos) return;
           const lat = pos.lat();
           const lng = pos.lng();
-          geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+          geocoder.geocode(
+            { location: { lat, lng }, componentRestrictions: { country: 'dz' } },
+            (results, status) => {
             if (status === 'OK' && results?.[0]) {
               applyGeocodeResult(lat, lng, results[0]);
             } else {
@@ -302,7 +333,9 @@ export default function WorkshopLocationPickerGoogle({
           const lat = e.latLng.lat();
           const lng = e.latLng.lng();
           marker.setPosition({ lat, lng });
-          geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+          geocoder.geocode(
+            { location: { lat, lng }, componentRestrictions: { country: 'dz' } },
+            (results, status) => {
             if (status === 'OK' && results?.[0]) {
               applyGeocodeResult(lat, lng, results[0]);
             } else {
@@ -362,7 +395,9 @@ export default function WorkshopLocationPickerGoogle({
     if (!mapsReady || !window.google?.maps) return;
     lastSyncedRef.current = key;
     const geocoder = new window.google.maps.Geocoder();
-    geocoder.geocode({ location: { lat: value.lat, lng: value.lng } }, (results, status) => {
+    geocoder.geocode(
+      { location: { lat: value.lat, lng: value.lng }, componentRestrictions: { country: 'dz' } },
+      (results, status) => {
       if (status === 'OK' && results?.[0]) {
         setAddressDetails(parseAddressDetailsFromComponents(results[0].address_components));
       } else {
@@ -399,7 +434,9 @@ export default function WorkshopLocationPickerGoogle({
         const geocoder = new g.Geocoder();
         await Promise.race([
           new Promise<void>((resolve) => {
-            geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+            geocoder.geocode(
+              { location: { lat, lng }, componentRestrictions: { country: 'dz' } },
+              (results, status) => {
               if (status === 'OK' && results?.[0]) {
                 applyGeocodeResult(lat, lng, results[0]);
               } else {
@@ -479,7 +516,7 @@ export default function WorkshopLocationPickerGoogle({
     <div className={`space-y-3 ${className}`}>
       <div>
         <label htmlFor="workshop-map-search" className="mb-1 block text-sm font-medium text-gray-700">
-          Rechercher une adresse sur la carte
+          Rechercher une adresse (Google Places)
         </label>
         <input
           ref={inputRef}

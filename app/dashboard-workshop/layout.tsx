@@ -1,14 +1,23 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../utils/api";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useUser } from "@/contexts/UserContext";
-import { getImageUrl, getBackendUrl } from "@/utils/backend";
+import { useUser } from "../../contexts/UserContext";
+import { getImageUrl, getBackendUrl } from "../../utils/backend";
 import { io, Socket } from 'socket.io-client';
-import { useT } from "@/utils/i18n";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useT } from "../../utils/i18n";
+import { useLanguage } from "../../contexts/LanguageContext";
+import {
+  useDashboardSidebar,
+  getDashboardAsideClass,
+  getDashboardMainClass,
+  dashboardDropdownClass,
+  dashboardHeaderClass,
+  dashboardUserMenuClass,
+} from "../../hooks/useDashboardSidebar";
 
 export default function WorkshopDashboardLayout({
   children,
@@ -18,18 +27,8 @@ export default function WorkshopDashboardLayout({
   const t = useT();
   const { language } = useLanguage();
   const isRTL = language === 'ar';
-  /** Desktop (lg+): full sidebar open; tablet/phone: always collapsed (w-20), no toggle */
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 1023px)");
-    const syncSidebarToViewport = () => {
-      setSidebarOpen(!mq.matches);
-    };
-    syncSidebarToViewport();
-    mq.addEventListener("change", syncSidebarToViewport);
-    return () => mq.removeEventListener("change", syncSidebarToViewport);
-  }, []);
+  const { sidebarOpen, setSidebarOpen, isMobile, toggleSidebar, closeSidebarIfMobile } =
+    useDashboardSidebar();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
@@ -81,7 +80,7 @@ export default function WorkshopDashboardLayout({
       router.push('/');
       return;
     }
-    if (!user.status) {
+    if (user.status === false) {
       logout();
       router.push('/login');
       return;
@@ -89,6 +88,7 @@ export default function WorkshopDashboardLayout({
     if (user && user._id) {
       fetchProfileImage();
     }
+
   }, [isLoading, isAuthenticated, token, user, userType, userRole, router, logout]);
 
   const fetchProfileImage = async () => {
@@ -97,11 +97,11 @@ export default function WorkshopDashboardLayout({
       const token = localStorage.getItem('token');
       if (!token) return;
       const userId = user._id;
-      const res = await fetch(`/api/user-image/${userId}`, {
+      const res = await fetch(getApiUrl(`/api/user-image/${userId}`), {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       if (res.ok) {
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (data.ok && data.userImage) {
           setProfileImage(data.userImage.image);
         } else {
@@ -131,11 +131,11 @@ export default function WorkshopDashboardLayout({
     try {
       const token = localStorage.getItem('token');
       if (!token) return;
-      const res = await fetch('/api/notification', {
+      const res = await fetch(getApiUrl('/api/notification'), {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       if (res.ok) {
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (data.ok && data.notifications) {
           const filteredNotifications = data.notifications.filter((notif: any) => notif.type !== 'other');
           setNotifications(filteredNotifications);
@@ -206,8 +206,8 @@ export default function WorkshopDashboardLayout({
             setUnreadCount((prev) => prev + 1);
           }
           
-          // Bridge to RDV "today" page: any rdv_workshop notification should refresh the list.
-          if (notification.type === 'rdv_workshop') {
+          // Bridge to RDV "today" page: rdv changes and cancellations should refresh the list.
+          if (notification.type === 'rdv_workshop' || notification.type === 'cancel_rdv_workshop') {
             if (typeof window !== 'undefined') {
               window.dispatchEvent(new CustomEvent('workshopNewAppointment', { detail: data }));
             }
@@ -266,14 +266,14 @@ export default function WorkshopDashboardLayout({
   const fetchTodayAppointmentsCount = useCallback(async () => {
     if (!user || !token) return;
     try {
-      const res = await fetch('/api/workshop-stats/today', {
+      const res = await fetch(getApiUrl('/api/workshop-stats/today'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
         cache: 'no-store',
       });
       if (res.ok) {
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
         if (data.ok && data.appointments) {
           // Count appointments that are not finished (accepted, en_cours, en_attente)
           const count = data.appointments.filter((apt: any) => apt.status !== 'finish').length;
@@ -309,7 +309,7 @@ export default function WorkshopDashboardLayout({
     try {
       const token = localStorage.getItem('token');
       if (!token) return;
-      const res = await fetch(`/api/notification/${notificationId}/read`, {
+      const res = await fetch(getApiUrl(`/api/notification/${notificationId}/read`), {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}` },
       });
@@ -328,7 +328,7 @@ export default function WorkshopDashboardLayout({
     try {
       const token = localStorage.getItem('token');
       if (!token) return;
-      const res = await fetch('/api/notification/read-all', {
+      const res = await fetch(getApiUrl('/api/notification/read-all'), {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}` },
       });
@@ -372,7 +372,15 @@ export default function WorkshopDashboardLayout({
 
   return (
     <div dir={isRTL ? 'rtl' : 'ltr'} className="min-h-screen bg-gray-100 flex">
-      <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} fixed ${isRTL ? 'right-0' : 'left-0'} top-0 h-screen text-white transition-all duration-300 flex flex-col overflow-hidden z-50`}>
+      {isMobile && sidebarOpen && (
+        <button
+          type="button"
+          aria-label="Close menu"
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+      <aside className={getDashboardAsideClass(isRTL, isMobile, sidebarOpen)}>
         <div className="absolute inset-0 overflow-hidden">
           <div className="relative w-full h-full">
             <Image
@@ -387,7 +395,7 @@ export default function WorkshopDashboardLayout({
           <div className="absolute inset-0 bg-gradient-to-br from-blue-900/95 via-blue-800/90 to-indigo-900/95"></div>
         </div>
         <div className="relative z-10 flex flex-col h-full">
-          <div className="p-6 border-b border-white/20 backdrop-blur-sm">
+          <div className="p-4 sm:p-6 border-b border-white/20 backdrop-blur-sm">
             <div className={`flex items-center justify-center gap-3 transition-all duration-300 ${sidebarOpen ? 'opacity-100' : 'opacity-0'}`}>
               <div className="relative w-12 h-12 flex-shrink-0 bg-white/20 backdrop-blur-sm rounded-xl p-2 border border-white/30 animate-pulse">
                 <svg className="w-full h-full text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -409,6 +417,7 @@ export default function WorkshopDashboardLayout({
                 <Link
                   key={item.name}
                   href={item.path}
+                  onClick={closeSidebarIfMobile}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
                     isActive
                       ? 'bg-white/20 text-white shadow-lg backdrop-blur-sm border border-white/30'
@@ -467,8 +476,8 @@ export default function WorkshopDashboardLayout({
             })}
           </nav>
           {sidebarOpen && (
-            <div className="p-4 border-t border-white/20 backdrop-blur-sm">
-              <div className="bg-white/10 backdrop-blur-md rounded-xl p-5 border border-white/20 shadow-xl">
+            <div className="p-3 sm:p-4 border-t border-white/20 backdrop-blur-sm">
+              <div className="bg-white/10 backdrop-blur-md rounded-xl p-4 sm:p-5 border border-white/20 shadow-xl">
                 <p className="text-lg font-bold mb-1 text-white drop-shadow-md">
                   {user.name || t('Atelier')}
                 </p>
@@ -480,25 +489,21 @@ export default function WorkshopDashboardLayout({
           )}
         </div>
       </aside>
-      <div
-        className={`flex-1 flex flex-col overflow-hidden relative transition-[margin] duration-300 ${
-          sidebarOpen ? (isRTL ? 'mr-64' : 'ml-64') : (isRTL ? 'mr-20' : 'ml-20')
-        }`}
-      >
-        <header className="bg-white border-b border-gray-200 shadow-sm px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+      <div className={getDashboardMainClass(isRTL, isMobile, sidebarOpen)}>
+        <header className={dashboardHeaderClass}>
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <button
               type="button"
               aria-label="Toggle sidebar"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="hidden lg:flex p-2 hover:bg-gray-100 rounded-xl transition-colors"
+              onClick={toggleSidebar}
+              className="p-2 hover:bg-gray-100 rounded-xl transition-colors shrink-0"
             >
               <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <div className="relative">
               <button 
                 onClick={() => setShowNotifications(!showNotifications)}
@@ -519,7 +524,7 @@ export default function WorkshopDashboardLayout({
                     className="fixed inset-0 z-40" 
                     onClick={() => setShowNotifications(false)}
                   ></div>
-                  <div className={`absolute ${isRTL ? 'left-0' : 'right-0'} mt-2 w-96 bg-white rounded-xl shadow-lg border border-gray-200 z-50 max-h-[600px] flex flex-col`}>
+                  <div className={dashboardDropdownClass(isRTL)}>
                     <div className="p-4 border-b border-gray-200 flex items-center justify-between">
                       <h3 className="text-lg font-bold text-gray-900 font-[var(--font-poppins)]">
                         {t('Notifications')}
@@ -553,7 +558,11 @@ export default function WorkshopDashboardLayout({
                                 if (!notification.is_read) {
                                   await markAsRead(notification._id || notification.id);
                                 }
-                                if (notification.type === 'rdv_workshop' || notification.type === 'new_rdv_workshop') {
+                                if (
+                                  notification.type === 'rdv_workshop' ||
+                                  notification.type === 'new_rdv_workshop' ||
+                                  notification.type === 'cancel_rdv_workshop'
+                                ) {
                                   router.push('/dashboard-workshop/appointments');
                                   setShowNotifications(false);
                                 }
@@ -636,7 +645,7 @@ export default function WorkshopDashboardLayout({
                     className="fixed inset-0 z-40" 
                     onClick={() => setShowUserMenu(false)}
                   ></div>
-                  <div className={`absolute ${isRTL ? 'left-0' : 'right-0'} mt-2 w-56 bg-white rounded-xl shadow-lg border border-gray-200 z-50`}>
+                  <div className={dashboardUserMenuClass(isRTL)}>
                     <div className="py-2">
                       <button
                         onClick={logout}
@@ -658,6 +667,7 @@ export default function WorkshopDashboardLayout({
           {children}
         </main>
       </div>
+
     </div>
   );
 }

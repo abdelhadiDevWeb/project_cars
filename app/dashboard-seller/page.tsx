@@ -1,11 +1,12 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../utils/api";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { useUser } from "@/contexts/UserContext";
+import { useUser } from "../../contexts/UserContext";
 import { useRouter } from "next/navigation";
-import { useT } from "@/utils/i18n";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useT } from "../../utils/i18n";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 interface Stats {
   activeCars: number;
@@ -69,7 +70,7 @@ export default function DashboardSellerPage() {
 
       try {
         setLoading(true);
-        const res = await fetch('/api/seller-stats', {
+        const res = await fetch(getApiUrl('/api/seller-stats'), {
           headers: {
             'Authorization': `Bearer ${token}`,
           },
@@ -83,7 +84,7 @@ export default function DashboardSellerPage() {
           return;
         }
 
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
 
         if (res.ok && data.ok) {
           setStats(data.stats);
@@ -116,7 +117,7 @@ export default function DashboardSellerPage() {
 
   if (userLoading || loading) {
     return (
-      <div className="p-6 bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100 flex items-center justify-center min-h-screen">
+      <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100 flex items-center justify-center min-h-screen">
         <div className="text-center">
           <svg className="animate-spin h-12 w-12 text-teal-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -190,14 +191,14 @@ export default function DashboardSellerPage() {
   }).slice(0, 5);
 
   return (
-    <div className="p-6 bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100">
+    <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">{t('Tableau de bord')}</h1>
+        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">{t('Tableau de bord')}</h1>
         <p className="text-gray-600">{t('Bienvenue dans votre espace vendeur')}</p>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6">
         {statsCards.map((stat, index) => {
           const colorMap = {
             blue: {
@@ -269,7 +270,7 @@ export default function DashboardSellerPage() {
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6">
         <Link href="/dashboard-seller/add-car" className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-all hover:-translate-y-1">
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-xl flex items-center justify-center">
@@ -327,7 +328,7 @@ export default function DashboardSellerPage() {
         ) : (
           <div className="space-y-4">
             {recentActivity.map((activity, index) => (
-              <div key={index} className="flex items-center gap-4 p-4 rounded-xl hover:bg-gray-50 transition-colors border border-gray-100">
+              <div key={index} className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 p-4 rounded-xl hover:bg-gray-50 transition-colors border border-gray-100">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
                   activity.type === 'appointment' ? 'bg-orange-100' : 'bg-purple-100'
                 }`}>

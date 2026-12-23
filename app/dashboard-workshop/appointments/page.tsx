@@ -1,14 +1,22 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import { useState, useEffect } from "react";
-import { useUser } from "@/contexts/UserContext";
+import { useUser } from "../../../contexts/UserContext";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { getImageUrl, getBackendUrl } from "@/utils/backend";
+import { getImageUrl, getBackendUrl } from "../../../utils/backend";
 import { io, Socket } from 'socket.io-client';
 import QRCode from "react-qr-code";
-import { useT } from "@/utils/i18n";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useT } from "../../../utils/i18n";
+import { useLanguage } from "../../../contexts/LanguageContext";
+import {
+  dashboardPageClassWorkshop,
+  dashboardTitleClass,
+  dashboardSubtitleClass,
+  dashboardCardClass,
+  dashboardFilterScrollClass,
+} from "../../../hooks/useDashboardSidebar";
 
 interface Appointment {
   _id: string;
@@ -79,7 +87,7 @@ export default function WorkshopAppointmentsPage() {
       setLoading(true);
       setError('');
 
-      const res = await fetch('/api/rdv-workshop/workshop-appointments', {
+      const res = await fetch(getApiUrl('/api/rdv-workshop/workshop-appointments'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -95,7 +103,7 @@ export default function WorkshopAppointmentsPage() {
         return;
       }
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       if (!res.ok) {
         setError(data?.message || t("Erreur lors de la récupération des rendez-vous"));
@@ -231,7 +239,7 @@ export default function WorkshopAppointmentsPage() {
         return;
       }
 
-      const res = await fetch(`/api/rdv-workshop/${appointmentId}/status`, {
+      const res = await fetch(getApiUrl(`/api/rdv-workshop/${appointmentId}/status`), {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -248,7 +256,7 @@ export default function WorkshopAppointmentsPage() {
         return;
       }
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       if (!res.ok) {
         setError(data?.message || t("Erreur lors de la mise à jour du statut"));
@@ -265,13 +273,13 @@ export default function WorkshopAppointmentsPage() {
       );
       
       // Refresh appointments to get updated data
-      const refreshRes = await fetch('/api/rdv-workshop/workshop-appointments', {
+      const refreshRes = await fetch(getApiUrl('/api/rdv-workshop/workshop-appointments'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
       if (refreshRes.ok) {
-        const refreshData = await refreshRes.json();
+        const refreshData = await safeJsonResponse(refreshRes);
         if (refreshData.ok && refreshData.appointments) {
           setAppointments(refreshData.appointments);
         }
@@ -303,7 +311,7 @@ export default function WorkshopAppointmentsPage() {
         formData.append('images', file);
       });
 
-      const res = await fetch(`/api/rdv-workshop/${selectedAppointment._id || selectedAppointment.id}/images`, {
+      const res = await fetch(getApiUrl(`/api/rdv-workshop/${selectedAppointment._id || selectedAppointment.id}/images`), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -311,7 +319,7 @@ export default function WorkshopAppointmentsPage() {
         body: formData,
       });
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       if (!res.ok) {
         setError(data?.message || t("Erreur lors de l'upload des images"));
@@ -320,14 +328,14 @@ export default function WorkshopAppointmentsPage() {
       }
 
       // Refresh appointments
-      const refreshRes = await fetch('/api/rdv-workshop/workshop-appointments', {
+      const refreshRes = await fetch(getApiUrl('/api/rdv-workshop/workshop-appointments'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
       let updatedAppointment: Appointment | undefined;
       if (refreshRes.ok) {
-        const refreshData = await refreshRes.json();
+        const refreshData = await safeJsonResponse(refreshRes);
         if (refreshData.ok && refreshData.appointments) {
           setAppointments(refreshData.appointments);
           // Update selectedAppointment with new data
@@ -377,7 +385,7 @@ export default function WorkshopAppointmentsPage() {
       const formData = new FormData();
       formData.append('rapport_pdf', selectedPdf);
 
-      const res = await fetch(`/api/rdv-workshop/${selectedAppointment._id || selectedAppointment.id}/pdf`, {
+      const res = await fetch(getApiUrl(`/api/rdv-workshop/${selectedAppointment._id || selectedAppointment.id}/pdf`), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -385,7 +393,7 @@ export default function WorkshopAppointmentsPage() {
         body: formData,
       });
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       if (!res.ok) {
         setError(data?.message || t("Erreur lors de l'upload du PDF"));
@@ -394,14 +402,14 @@ export default function WorkshopAppointmentsPage() {
       }
 
       // Refresh appointments
-      const refreshRes = await fetch('/api/rdv-workshop/workshop-appointments', {
+      const refreshRes = await fetch(getApiUrl('/api/rdv-workshop/workshop-appointments'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
       let updatedAppointment: Appointment | undefined;
       if (refreshRes.ok) {
-        const refreshData = await refreshRes.json();
+        const refreshData = await safeJsonResponse(refreshRes);
         if (refreshData.ok && refreshData.appointments) {
           setAppointments(refreshData.appointments);
           // Update selectedAppointment with new data
@@ -483,7 +491,7 @@ export default function WorkshopAppointmentsPage() {
 
   if (userLoading) {
     return (
-      <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100 flex items-center justify-center min-h-screen">
+      <div className={`${dashboardPageClassWorkshop} flex items-center justify-center min-h-[50vh]`}>
         <div className="text-center">
           <svg className="animate-spin h-12 w-12 text-blue-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -496,10 +504,10 @@ export default function WorkshopAppointmentsPage() {
   }
 
   return (
-    <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">{t('Rendez-vous')}</h1>
-        <p className="text-gray-600">{t('Gérez les demandes de rendez-vous des clients')}</p>
+    <div className={dashboardPageClassWorkshop}>
+      <div className="mb-4 sm:mb-6">
+        <h1 className={dashboardTitleClass}>{t('Rendez-vous')}</h1>
+        <p className={dashboardSubtitleClass}>{t('Gérez les demandes de rendez-vous des clients')}</p>
       </div>
 
       {/* Error Message */}
@@ -515,7 +523,7 @@ export default function WorkshopAppointmentsPage() {
       )}
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 mb-6">
+      <div className={`${dashboardCardClass} mb-4 sm:mb-6`}>
         {/* Search Input */}
         <div className="mb-4">
           <div className="relative">
@@ -545,7 +553,7 @@ export default function WorkshopAppointmentsPage() {
         </div>
 
         {/* Status Filters */}
-        <div className="flex flex-wrap gap-3">
+        <div className={dashboardFilterScrollClass}>
           {[
             { value: 'all' as const, label: t('Tous'), count: appointments.length },
             { value: 'en_attente' as const, label: t('En attente'), count: appointments.filter(a => a.status === 'en_attente').length },
@@ -560,7 +568,7 @@ export default function WorkshopAppointmentsPage() {
                 setFilter(filterOption.value);
                 setNewNotifications(prev => ({ ...prev, [filterOption.value]: false }));
               }}
-              className={`px-6 py-2 rounded-lg font-semibold transition-colors relative ${
+              className={`shrink-0 px-4 sm:px-6 py-2 rounded-lg font-semibold text-sm sm:text-base transition-colors relative whitespace-nowrap ${
                 filter === filterOption.value
                   ? 'bg-blue-500 text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -598,7 +606,7 @@ export default function WorkshopAppointmentsPage() {
       ) : (
       <div className="space-y-4">
           {filteredAppointments.map((appointment) => (
-            <div key={appointment._id || appointment.id} className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-all">
+            <div key={appointment._id || appointment.id} className={`${dashboardCardClass} hover:shadow-xl transition-all`}>
               <div className="flex flex-col lg:flex-row gap-6">
                 {/* Car Image */}
                 <div className="relative w-full lg:w-48 h-48 rounded-xl overflow-hidden flex-shrink-0">
@@ -695,18 +703,18 @@ export default function WorkshopAppointmentsPage() {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-col sm:flex-row flex-wrap gap-3">
                     {appointment.status === 'en_attente' && (
                       <>
                         <button
                           onClick={() => handleStatusChange(appointment._id || appointment.id!, 'accepted')}
-                          className="px-6 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold transition-colors text-sm"
+                          className="w-full sm:w-auto px-6 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold transition-colors text-sm"
                         >
                           {t('Accepter')}
                         </button>
                         <button
                           onClick={() => handleStatusChange(appointment._id || appointment.id!, 'refused')}
-                          className="px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-lg font-semibold transition-colors text-sm"
+                          className="w-full sm:w-auto px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-lg font-semibold transition-colors text-sm"
                         >
                           {t('Refuser')}
                         </button>
@@ -832,8 +840,8 @@ export default function WorkshopAppointmentsPage() {
             }}
           ></div>
           <div className="fixed inset-0 flex items-center justify-center z-50 p-4 animate-fadeIn">
-            <div className="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-gray-200 animate-slideUp modal-scroll-blue">
-              <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600 rounded-t-3xl">
+            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto border border-gray-200 animate-slideUp modal-scroll-blue">
+              <div className="p-4 sm:p-6 border-b border-gray-200 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600 rounded-t-3xl">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
@@ -869,7 +877,7 @@ export default function WorkshopAppointmentsPage() {
                 </div>
               </div>
 
-              <div className="p-6 space-y-6">
+              <div className="p-4 sm:p-6 space-y-6">
                 {/* Success Message */}
                 {successMessage && (
                   <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg flex items-center justify-between" role="alert">
@@ -907,7 +915,7 @@ export default function WorkshopAppointmentsPage() {
                       </svg>
                       {t('Images existantes ({n})', { n: selectedAppointment.images.length })}
                     </h3>
-                    <div className="grid grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                       {selectedAppointment.images.map((image, index) => (
                         <div key={index} className="relative group">
                           <Image

@@ -1,9 +1,16 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { getImageUrl } from '@/utils/backend';
+import { getImageUrl } from '../../../utils/backend';
+import {
+  dashboardPageClassAdmin,
+  dashboardTitleClass,
+  dashboardSubtitleClass,
+  dashboardCardClass,
+} from '../../../hooks/useDashboardSidebar';
 
 interface RdvWorkshop {
   id: string;
@@ -92,14 +99,14 @@ export default function CarsPage() {
     try {
       setLoading(true);
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/admin/cars', {
+      const response = await fetch(getApiUrl('/api/admin/cars'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
 
       if (response.ok) {
-        const data = await response.json();
+        const data = await safeJsonResponse(response);
         if (data.ok) {
           setCars(data.cars || []);
         }
@@ -144,7 +151,7 @@ export default function CarsPage() {
 
   if (loading) {
     return (
-      <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100 min-h-screen flex items-center justify-center">
+      <div className={`${dashboardPageClassAdmin} flex items-center justify-center min-h-[50vh]`}>
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">Chargement des véhicules...</p>
@@ -154,20 +161,20 @@ export default function CarsPage() {
   }
 
   return (
-    <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100 min-h-screen">
+    <div className={dashboardPageClassAdmin}>
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">
+      <div className="mb-4 sm:mb-6">
+        <h1 className={dashboardTitleClass}>
           Gestion des Véhicules
         </h1>
-        <p className="text-gray-600">Tous les véhicules de la plateforme</p>
+        <p className={dashboardSubtitleClass}>Tous les véhicules de la plateforme</p>
       </div>
 
       {/* Search Bar */}
       <div className="mb-6">
         <div className="bg-white rounded-2xl shadow-lg p-4 border border-gray-200">
-          <div className="flex items-center gap-4">
-            <div className="flex-1 relative">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+            <div className="flex-1 relative w-full">
               <input
                 type="text"
                 placeholder="Rechercher par marque, modèle ou propriétaire..."
@@ -193,9 +200,9 @@ export default function CarsPage() {
 
         return (
           <div key={status} className="mb-8">
-            <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+            <div className={`${dashboardCardClass} overflow-hidden p-0`}>
               {/* Section Header */}
-              <div className={`bg-gradient-to-r ${config.color} px-6 py-4 flex items-center justify-between`}>
+              <div className={`bg-gradient-to-r ${config.color} px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3`}>
                 <div className="flex items-center gap-3">
                   <div className={`w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center`}>
                     <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -215,7 +222,7 @@ export default function CarsPage() {
               </div>
 
               {/* Cars Grid */}
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 {filteredCars.length === 0 ? (
                   <div className="text-center py-12">
                     <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -226,7 +233,7 @@ export default function CarsPage() {
                     <p className="text-gray-500 font-medium">Aucun véhicule {config.label.toLowerCase()}</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                     {filteredCars.map((car) => (
                       <Link
                         key={car.id}
@@ -306,7 +313,7 @@ export default function CarsPage() {
                             >
                               Voir les Détails
                             </button>
-                            <div className="flex gap-2">
+                            <div className="flex flex-col sm:flex-row gap-2">
                               <button
                                 onClick={(e) => {
                                   e.preventDefault();
@@ -315,7 +322,7 @@ export default function CarsPage() {
                                   setWarningMessage(`Veuillez corriger le prix de votre véhicule "${car.brand} ${car.model}" dans les 24 heures, sinon il sera supprimé.`);
                                   setShowWarningModal(true);
                                 }}
-                                className="flex-1 px-3 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg font-semibold text-sm hover:from-orange-600 hover:to-red-600 transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
+                                className="w-full sm:flex-1 px-3 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg font-semibold text-sm hover:from-orange-600 hover:to-red-600 transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
                               >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -329,7 +336,7 @@ export default function CarsPage() {
                                   setCarToDelete(car);
                                   setShowDeleteModal(true);
                                 }}
-                                className="flex-1 px-3 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg font-semibold text-sm hover:from-red-600 hover:to-red-700 transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
+                                className="w-full sm:flex-1 px-3 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg font-semibold text-sm hover:from-red-600 hover:to-red-700 transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
                               >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -352,9 +359,9 @@ export default function CarsPage() {
       {/* Details Modal */}
       {showDetailsModal && selectedCar && (
         <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className={`bg-gradient-to-r ${statusConfig[selectedCar.status].color} px-6 py-4 flex items-center justify-between sticky top-0 z-10`}>
+            <div className={`bg-gradient-to-r ${statusConfig[selectedCar.status].color} px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky top-0 z-10`}>
               <div>
                 <h2 className="text-2xl font-bold text-white font-[var(--font-poppins)]">
                   Détails du Véhicule
@@ -377,12 +384,12 @@ export default function CarsPage() {
             </div>
 
             {/* Modal Content */}
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               {/* Images Gallery */}
               {selectedCar.images && selectedCar.images.length > 0 && (
                 <div className="mb-6">
                   <h3 className="text-lg font-bold text-gray-900 mb-4 font-[var(--font-poppins)]">Images</h3>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
                     {selectedCar.images.map((image, index) => (
                       <div key={index} className="relative w-full h-48 rounded-xl overflow-hidden border-2 border-gray-200">
                         <Image
@@ -400,7 +407,7 @@ export default function CarsPage() {
               {/* Car Information Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 {/* Basic Information */}
-                <div className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-6 border-2 border-gray-200">
+                <div className={`${dashboardCardClass} bg-gradient-to-br from-gray-50 to-white border-2`}>
                   <h3 className="text-lg font-bold text-gray-900 mb-4 font-[var(--font-poppins)] flex items-center gap-2">
                     <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
@@ -433,7 +440,7 @@ export default function CarsPage() {
                 </div>
 
                 {/* Status Information */}
-                <div className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-6 border-2 border-gray-200">
+                <div className={`${dashboardCardClass} bg-gradient-to-br from-gray-50 to-white border-2`}>
                   <h3 className="text-lg font-bold text-gray-900 mb-4 font-[var(--font-poppins)] flex items-center gap-2">
                     <svg className="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
@@ -621,7 +628,7 @@ export default function CarsPage() {
             }}
           ></div>
           <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-gray-200">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto border border-gray-200">
               <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-red-500 to-red-600 rounded-t-2xl">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -650,7 +657,7 @@ export default function CarsPage() {
                 </div>
               </div>
 
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <p className="text-gray-700 mb-4">
                   Êtes-vous sûr de vouloir supprimer <strong>"{carToDelete.brand} {carToDelete.model}"</strong> ?
                 </p>
@@ -660,12 +667,12 @@ export default function CarsPage() {
                   </svg>
                   <span>Cette action est irréversible. La voiture et toutes ses données associées seront définitivement supprimées.</span>
                 </p>
-                <div className="flex gap-3">
+                <div className="flex flex-col sm:flex-row gap-3">
                   <button
                     onClick={async () => {
                       try {
                         const token = localStorage.getItem('token');
-                        const res = await fetch(`/api/admin/cars/${carToDelete.id}`, {
+                        const res = await fetch(getApiUrl(`/api/admin/cars/${carToDelete.id}`), {
                           method: 'DELETE',
                           headers: {
                             'Authorization': `Bearer ${token}`,
@@ -681,7 +688,7 @@ export default function CarsPage() {
                             setSelectedCar(null);
                           }
                         } else {
-                          const data = await res.json();
+                          const data = await safeJsonResponse(res);
                           alert(data.message || 'Erreur lors de la suppression');
                         }
                       } catch (error) {
@@ -721,7 +728,7 @@ export default function CarsPage() {
             }}
           ></div>
           <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-gray-200">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto border border-gray-200">
               <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-orange-500 to-red-500 rounded-t-2xl">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -751,7 +758,7 @@ export default function CarsPage() {
                 </div>
               </div>
 
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <div className="mb-4">
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
                     Véhicule concerné
@@ -775,7 +782,7 @@ export default function CarsPage() {
                     Le propriétaire recevra ce message et aura 24 heures pour corriger le prix.
                   </p>
                 </div>
-                <div className="flex gap-3">
+                <div className="flex flex-col sm:flex-row gap-3">
                   <button
                     onClick={async () => {
                       if (!warningMessage.trim()) {
@@ -784,7 +791,7 @@ export default function CarsPage() {
                       }
                       try {
                         const token = localStorage.getItem('token');
-                        const res = await fetch(`/api/admin/cars/${carToWarn.id}/warning`, {
+                        const res = await fetch(getApiUrl(`/api/admin/cars/${carToWarn.id}/warning`), {
                           method: 'POST',
                           headers: {
                             'Authorization': `Bearer ${token}`,
@@ -803,7 +810,7 @@ export default function CarsPage() {
                             setSelectedCar(null);
                           }
                         } else {
-                          const data = await res.json();
+                          const data = await safeJsonResponse(res);
                           alert(data.message || 'Erreur lors de l\'envoi de l\'avertissement');
                         }
                       } catch (error) {

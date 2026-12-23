@@ -1,5 +1,6 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../../utils/api";
 import { useState, useEffect } from 'react';
 import {
   Chart as ChartJS,
@@ -14,6 +15,14 @@ import {
   Legend,
 } from 'chart.js';
 import { Bar, Line, Doughnut } from 'react-chartjs-2';
+import {
+  dashboardPageClassAdmin,
+  dashboardTitleClass,
+  dashboardSubtitleClass,
+  dashboardCardClass,
+  dashboardStatValueClassMd,
+  dashboardStatCardClass,
+} from '../../../hooks/useDashboardSidebar';
 
 // Register Chart.js components
 ChartJS.register(
@@ -80,14 +89,14 @@ export default function PaymentsPage() {
     try {
       setLoading(true);
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/admin/finance', {
+      const response = await fetch(getApiUrl('/api/admin/finance'), {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
 
       if (response.ok) {
-        const data = await response.json();
+        const data = await safeJsonResponse(response);
         if (data.ok) {
           setFinanceData(data.finance);
         }
@@ -101,7 +110,7 @@ export default function PaymentsPage() {
 
   if (loading) {
     return (
-      <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100 min-h-screen flex items-center justify-center">
+      <div className={`${dashboardPageClassAdmin} flex items-center justify-center min-h-[50vh]`}>
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">Chargement des données financières...</p>
@@ -112,7 +121,7 @@ export default function PaymentsPage() {
 
   if (!financeData) {
     return (
-      <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100 min-h-screen flex items-center justify-center">
+      <div className={`${dashboardPageClassAdmin} flex items-center justify-center min-h-[50vh]`}>
         <p className="text-red-600">Erreur lors du chargement des données financières</p>
       </div>
     );
@@ -226,27 +235,27 @@ export default function PaymentsPage() {
   };
 
   return (
-    <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100 min-h-screen">
+    <div className={dashboardPageClassAdmin}>
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">
+      <div className="mb-4 sm:mb-6">
+        <h1 className={dashboardTitleClass}>
           Gestion Financière
         </h1>
-        <p className="text-gray-600">Vue d'ensemble des revenus et transactions</p>
+        <p className={dashboardSubtitleClass}>Vue d&apos;ensemble des revenus et transactions</p>
       </div>
 
       {/* Overview Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl shadow-lg p-6 border border-blue-200/50 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-blue-700 font-medium mb-2">Revenus Totaux</p>
-              <p className="text-3xl font-bold text-blue-900 font-[var(--font-poppins)]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-4 sm:mb-6">
+        <div className={`bg-gradient-to-br from-blue-50 to-blue-100 ${dashboardStatCardClass} border-blue-200/50`}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm text-blue-700 font-medium mb-1 sm:mb-2">Revenus Totaux</p>
+              <p className={`${dashboardStatValueClassMd} text-blue-900 break-words`}>
                 {formatPrice(financeData.overview.totalRevenue)} DA
               </p>
             </div>
-            <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
-              <svg className="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+              <svg className="w-6 h-6 sm:w-7 sm:h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
               </svg>
@@ -254,11 +263,11 @@ export default function PaymentsPage() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-emerald-100 rounded-2xl shadow-lg p-6 border border-green-200/50 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-green-700 font-medium mb-2">Ce Mois</p>
-              <p className="text-3xl font-bold text-green-900 font-[var(--font-poppins)]">
+        <div className={`bg-gradient-to-br from-green-50 to-emerald-100 ${dashboardStatCardClass} border-green-200/50`}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm text-green-700 font-medium mb-1 sm:mb-2">Ce Mois</p>
+              <p className={`${dashboardStatValueClassMd} text-green-900 break-words`}>
                 {formatPrice(financeData.overview.thisMonthRevenue)} DA
               </p>
               <p className={`text-xs mt-2 flex items-center gap-1 ${financeData.overview.growth >= 0 ? 'text-green-600' : 'text-red-600'}`}>
@@ -276,11 +285,11 @@ export default function PaymentsPage() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-indigo-100 rounded-2xl shadow-lg p-6 border border-purple-200/50 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-purple-700 font-medium mb-2">Cette Année</p>
-              <p className="text-3xl font-bold text-purple-900 font-[var(--font-poppins)]">
+        <div className={`bg-gradient-to-br from-purple-50 to-indigo-100 ${dashboardStatCardClass} border-purple-200/50`}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm text-purple-700 font-medium mb-1 sm:mb-2">Cette Année</p>
+              <p className={`${dashboardStatValueClassMd} text-purple-900 break-words`}>
                 {formatPrice(financeData.overview.thisYearRevenue)} DA
               </p>
             </div>
@@ -292,11 +301,11 @@ export default function PaymentsPage() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-teal-50 to-cyan-100 rounded-2xl shadow-lg p-6 border border-teal-200/50 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-teal-700 font-medium mb-2">Total Transactions</p>
-              <p className="text-3xl font-bold text-teal-900 font-[var(--font-poppins)]">
+        <div className={`bg-gradient-to-br from-teal-50 to-cyan-100 ${dashboardStatCardClass} border-teal-200/50`}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm text-teal-700 font-medium mb-1 sm:mb-2">Total Transactions</p>
+              <p className={`${dashboardStatValueClassMd} text-teal-900`}>
                 {financeData.overview.totalTransactions.toLocaleString('fr-FR')}
               </p>
             </div>
@@ -311,47 +320,47 @@ export default function PaymentsPage() {
       </div>
 
       {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
         {/* Monthly Revenue Chart */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-shadow">
-          <h3 className="text-lg font-bold text-gray-900 mb-6 font-[var(--font-poppins)]">Revenus Mensuels</h3>
-          <div className="h-64">
+        <div className={`${dashboardCardClass} hover:shadow-xl transition-shadow`}>
+          <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-4 sm:mb-6 font-[var(--font-poppins)]">Revenus Mensuels</h3>
+          <div className="h-64 min-h-[240px] overflow-x-auto">
             <Bar data={monthlyChartData} options={monthlyChartOptions} />
           </div>
         </div>
 
         {/* Revenue by Type Chart */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-shadow">
-          <h3 className="text-lg font-bold text-gray-900 mb-6 font-[var(--font-poppins)]">Revenus par Type d'Abonnement</h3>
-          <div className="h-64">
+        <div className={`${dashboardCardClass} hover:shadow-xl transition-shadow`}>
+          <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-4 sm:mb-6 font-[var(--font-poppins)]">Revenus par Type d&apos;Abonnement</h3>
+          <div className="h-64 min-h-[240px] overflow-x-auto">
             <Doughnut data={typeChartData} options={chartOptions} />
           </div>
         </div>
       </div>
 
       {/* Revenue by Client Type */}
-      <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-shadow mb-6">
-        <h3 className="text-lg font-bold text-gray-900 mb-6 font-[var(--font-poppins)]">Revenus par Type de Client</h3>
-        <div className="h-64">
+      <div className={`${dashboardCardClass} hover:shadow-xl transition-shadow mb-4 sm:mb-6`}>
+        <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-4 sm:mb-6 font-[var(--font-poppins)]">Revenus par Type de Client</h3>
+        <div className="h-64 min-h-[240px] overflow-x-auto">
           <Doughnut data={clientTypeChartData} options={chartOptions} />
         </div>
       </div>
 
       {/* Recent Transactions Table */}
-      <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden hover:shadow-xl transition-shadow">
-        <div className="p-5 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white">
-          <h3 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)]">Transactions Récentes</h3>
+      <div className={`${dashboardCardClass} overflow-hidden p-0 hover:shadow-xl transition-shadow`}>
+        <div className="p-4 sm:p-5 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white">
+          <h3 className="text-lg sm:text-xl font-bold text-gray-900 font-[var(--font-poppins)]">Transactions Récentes</h3>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
+        <div className="overflow-x-auto -webkit-overflow-scrolling-touch">
+          <table className="w-full min-w-[800px]">
             <thead className="bg-gradient-to-r from-gray-50 to-gray-100">
               <tr>
-                <th className="px-5 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Type</th>
-                <th className="px-5 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Client</th>
-                <th className="px-5 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Montant</th>
-                <th className="px-5 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Date de Début</th>
-                <th className="px-5 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Date de Fin</th>
-                <th className="px-5 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Date de Transaction</th>
+                <th className="px-3 sm:px-5 py-3 sm:py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Type</th>
+                <th className="px-3 sm:px-5 py-3 sm:py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Client</th>
+                <th className="px-3 sm:px-5 py-3 sm:py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Montant</th>
+                <th className="px-3 sm:px-5 py-3 sm:py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Date de Début</th>
+                <th className="px-3 sm:px-5 py-3 sm:py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Date de Fin</th>
+                <th className="px-3 sm:px-5 py-3 sm:py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Date de Transaction</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">

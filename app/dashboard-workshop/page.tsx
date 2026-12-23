@@ -1,13 +1,21 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../utils/api";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { useUser } from "@/contexts/UserContext";
+import { useUser } from "../../contexts/UserContext";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { getImageUrl } from "@/utils/backend";
-import { useT } from "@/utils/i18n";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { getImageUrl } from "../../utils/backend";
+import { useT } from "../../utils/i18n";
+import { useLanguage } from "../../contexts/LanguageContext";
+import {
+  dashboardPageClassWorkshop,
+  dashboardTitleClass,
+  dashboardSubtitleClass,
+  dashboardCardClass,
+  dashboardStatValueClass,
+} from "../../hooks/useDashboardSidebar";
 
 interface Stats {
   pendingAppointments: number;
@@ -59,7 +67,7 @@ export default function WorkshopDashboardPage() {
 
       try {
         setLoading(true);
-        const res = await fetch('/api/workshop-stats', {
+        const res = await fetch(getApiUrl('/api/workshop-stats'), {
           headers: {
             'Authorization': `Bearer ${token}`,
           },
@@ -73,7 +81,7 @@ export default function WorkshopDashboardPage() {
           return;
         }
 
-        const data = await res.json();
+        const data = await safeJsonResponse(res);
 
         if (res.ok && data.ok) {
           setStats(data.stats);
@@ -121,7 +129,7 @@ export default function WorkshopDashboardPage() {
 
   if (loading) {
     return (
-      <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100 flex items-center justify-center min-h-screen">
+      <div className={`${dashboardPageClassWorkshop} flex items-center justify-center min-h-[50vh]`}>
         <div className="text-center">
           <svg className="animate-spin h-12 w-12 text-blue-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -165,14 +173,14 @@ export default function WorkshopDashboardPage() {
   ];
 
   return (
-    <div className="p-6 bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">{t('Tableau de bord')}</h1>
-        <p className="text-gray-600">{t('Bienvenue dans votre espace atelier')}</p>
+    <div className={dashboardPageClassWorkshop}>
+      <div className="mb-4 sm:mb-6">
+        <h1 className={dashboardTitleClass}>{t('Tableau de bord')}</h1>
+        <p className={dashboardSubtitleClass}>{t('Bienvenue dans votre espace atelier')}</p>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6">
         {statsCards.map((stat, index) => {
           const colorMap = {
             orange: {
@@ -211,31 +219,31 @@ export default function WorkshopDashboardPage() {
           const colorClasses = colorMap[stat.color as keyof typeof colorMap];
           
           return (
-            <div key={index} className={`${colorClasses.bg} rounded-2xl shadow-lg p-6 border ${colorClasses.border} hover:shadow-xl transition-all duration-300 hover:-translate-y-1`}>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className={`text-sm ${colorClasses.text} font-medium mb-2`}>{stat.title}</p>
-                  <p className={`text-4xl font-bold ${colorClasses.textBold} font-[var(--font-poppins)]`}>{stat.value}</p>
-                  <p className={`text-xs ${colorClasses.textLight} mt-2`}>{stat.change}</p>
+            <div key={index} className={`${colorClasses.bg} rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6 border ${colorClasses.border} hover:shadow-xl transition-all duration-300 sm:hover:-translate-y-1`}>
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className={`text-xs sm:text-sm ${colorClasses.text} font-medium mb-1 sm:mb-2 truncate`}>{stat.title}</p>
+                  <p className={`${dashboardStatValueClass} ${colorClasses.textBold}`}>{stat.value}</p>
+                  <p className={`text-xs ${colorClasses.textLight} mt-1 sm:mt-2`}>{stat.change}</p>
                 </div>
-                <div className={`w-16 h-16 ${colorClasses.icon} rounded-2xl flex items-center justify-center shadow-lg`}>
+                <div className={`w-12 h-12 sm:w-16 sm:h-16 shrink-0 ${colorClasses.icon} rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg`}>
                   {stat.icon === 'pending' && (
-                    <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
                     </svg>
                   )}
                   {stat.icon === 'check' && (
-                    <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
                   )}
                   {stat.icon === 'appointment' && (
-                    <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
                     </svg>
                   )}
                   {stat.icon === 'rating' && (
-                    <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                     </svg>
                   )}
@@ -247,40 +255,40 @@ export default function WorkshopDashboardPage() {
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <Link href="/dashboard-workshop/appointments" className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-all hover:-translate-y-1">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
-              <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
+        <Link href="/dashboard-workshop/appointments" className={`${dashboardCardClass} hover:shadow-xl transition-all sm:hover:-translate-y-1 block`}>
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 shrink-0 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+              <svg className="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
               </svg>
             </div>
-            <div>
-              <h3 className="text-lg font-bold text-gray-900 font-[var(--font-poppins)]">{t('Rendez-vous')}</h3>
-              <p className="text-sm text-gray-600">{t('Voir et accepter les rendez-vous')}</p>
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-bold text-gray-900 font-[var(--font-poppins)]">{t('Rendez-vous')}</h3>
+              <p className="text-xs sm:text-sm text-gray-600">{t('Voir et accepter les rendez-vous')}</p>
             </div>
           </div>
         </Link>
 
-        <Link href="/dashboard-workshop/today" className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-all hover:-translate-y-1">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-xl flex items-center justify-center">
-              <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+        <Link href="/dashboard-workshop/today" className={`${dashboardCardClass} hover:shadow-xl transition-all sm:hover:-translate-y-1 block`}>
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 shrink-0 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-xl flex items-center justify-center">
+              <svg className="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
               </svg>
             </div>
-            <div>
-              <h3 className="text-lg font-bold text-gray-900 font-[var(--font-poppins)]">{t('Liste du jour')}</h3>
-              <p className="text-sm text-gray-600">{t("Voir les rendez-vous d'aujourd'hui")}</p>
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-bold text-gray-900 font-[var(--font-poppins)]">{t('Liste du jour')}</h3>
+              <p className="text-xs sm:text-sm text-gray-600">{t("Voir les rendez-vous d'aujourd'hui")}</p>
             </div>
           </div>
         </Link>
       </div>
 
       {/* Recent Appointments */}
-      <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)]">{t('Rendez-vous récents')}</h2>
+      <div className={dashboardCardClass}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6">
+          <h2 className="text-lg sm:text-xl font-bold text-gray-900 font-[var(--font-poppins)]">{t('Rendez-vous récents')}</h2>
           <Link href="/dashboard-workshop/appointments" className="text-sm text-blue-600 hover:text-blue-700 font-medium">
             {t('Voir tout')} →
           </Link>
@@ -295,14 +303,14 @@ export default function WorkshopDashboardPage() {
         ) : (
         <div className="space-y-4">
             {recentAppointments.map((appointment) => (
-              <div key={appointment._id || appointment.id} className="flex items-center gap-4 p-4 rounded-xl hover:bg-gray-50 transition-colors border border-gray-100">
+              <div key={appointment._id || appointment.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 p-4 rounded-xl hover:bg-gray-50 transition-colors border border-gray-100">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${getStatusColor(appointment.status)}`}>
                   <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
                   </svg>
               </div>
               <div className="flex-1">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 w-full">
                   <div>
                       <p className="font-semibold text-gray-900">
                         {appointment.id_car?.brand} {appointment.id_car?.model} {appointment.id_car?.year}

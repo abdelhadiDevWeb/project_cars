@@ -26,6 +26,8 @@ body {
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  max-width: 100vw;
 }
 
 /* Custom Animations */
@@ -400,4 +402,9 @@ html {
 .reveal.visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Google Places suggestions above Leaflet / map tiles */
+.pac-container {
+  z-index: 100 !important;
 }

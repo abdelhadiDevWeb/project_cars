@@ -1,10 +1,16 @@
 'use client';
 
+import { getApiUrl, safeJsonResponse } from "../../utils/api";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useUser } from "@/contexts/UserContext";
-import { useT } from "@/utils/i18n";
+import { useUser } from "../../contexts/UserContext";
+import { useT } from "../../utils/i18n";
+import { scrollPageToTop } from "../../utils/scrollToTop";
+import {
+  hasAccountAccessFromVerify,
+  getPlatformPath,
+} from "../../utils/starterPlan";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -36,20 +42,16 @@ export default function LoginPage() {
   const [confirmedEmailRole, setConfirmedEmailRole] = useState<string | null>(null);
 
   const redirectAfterLogin = (type: string, role?: string | null) => {
-    if (type === 'workshop') {
-      router.push('/dashboard-workshop');
-      return;
-    }
-    if (type === 'user') {
-      if (role === 'admin') {
-        router.push('/dashboard-admin');
-      } else {
-        router.push('/');
-      }
-      return;
-    }
-    router.push('/');
+    router.push(getPlatformPath(type, role));
   };
+
+  useEffect(() => {
+    if (error) scrollPageToTop();
+  }, [error]);
+
+  useEffect(() => {
+    if (verificationError) scrollPageToTop();
+  }, [verificationError]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,13 +59,13 @@ export default function LoginPage() {
     setError('');
 
     try {
-      const res = await fetch("/api/auth/login", {
+      const res = await fetch(getApiUrl("/api/auth/login"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
 
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       if (!res.ok) {
         // Check if account needs email verification (show confirmation modal)
@@ -138,7 +140,7 @@ export default function LoginPage() {
     setVerificationError('');
 
     try {
-      const res = await fetch('/api/auth/verify-email', {
+      const res = await fetch(getApiUrl('/api/auth/verify-email'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -147,32 +149,38 @@ export default function LoginPage() {
           type: pendingLoginData.type,
         }),
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
 
       if (!res.ok || !data.ok) {
         setVerificationError(data?.message || t("Code invalide ou expiré"));
         return;
       }
 
+      const hasAccess = hasAccountAccessFromVerify(data);
+
       // If we already have token/user from prior successful login response, use it.
       // Otherwise, login again after successful email verification.
       if (pendingLoginData.token && pendingLoginData.user) {
-        login(
-          pendingLoginData.token,
-          { ...pendingLoginData.user, verfie: true },
-          pendingLoginData.type,
-          pendingLoginData.role || undefined
-        );
-        setConfirmedEmailHasAccess(true);
+        if (hasAccess) {
+          login(
+            pendingLoginData.token,
+            { ...pendingLoginData.user, verfie: true, status: true },
+            pendingLoginData.type,
+            pendingLoginData.role || undefined
+          );
+          setConfirmedEmailHasAccess(true);
+        } else {
+          setConfirmedEmailHasAccess(false);
+        }
         setConfirmedEmailType(pendingLoginData.type);
         setConfirmedEmailRole(pendingLoginData.role || null);
       } else if (pendingCredentials) {
-        const loginRes = await fetch("/api/auth/login", {
+        const loginRes = await fetch(getApiUrl("/api/auth/login"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(pendingCredentials),
         });
-        const loginData = await loginRes.json();
+        const loginData = await safeJsonResponse(loginRes);
         if (!loginRes.ok) {
           if (loginData?.needsActivation && loginData?.status === false) {
             setConfirmedEmailHasAccess(false);
@@ -212,12 +220,12 @@ export default function LoginPage() {
     setIsResendingCode(true);
     setVerificationError('');
     try {
-      const res = await fetch('/api/auth/resend-verification', {
+      const res = await fetch(getApiUrl('/api/auth/resend-verification'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: pendingLoginData.email }),
       });
-      const data = await res.json();
+      const data = await safeJsonResponse(res);
       if (!res.ok || data?.ok !== true) {
         setVerificationError(data?.message || t("Impossible de renvoyer le code"));
       }
@@ -536,8 +544,8 @@ export default function LoginPage() {
               </h2>
 
               {confirmedEmailHasAccess ? (
-                <p className="text-base text-gray-700 mb-6">
-                  {t("Votre email est confirmé. Vous pouvez maintenant accéder à votre espace.")}
+                <p className="text-base text-green-700 font-medium mb-6">
+                  {t("Vous avez accès à votre plateforme.")}
                 </p>
               ) : (
                 <p className="text-base text-gray-700 mb-6">
@@ -553,7 +561,7 @@ export default function LoginPage() {
                   }}
                   className="w-full py-3.5 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white rounded-xl font-bold transition-all duration-200 shadow-xl hover:shadow-2xl hover:scale-105"
                 >
-                  {t("Aller à mon espace")}
+                  {t("Accéder à ma plateforme")}
                 </button>
               ) : (
                 <button
