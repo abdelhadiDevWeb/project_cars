@@ -1,34 +1,14 @@
 /**
- * Builds tab icons from images/logo.png: trims padding, zooms the shield, exports sizes.
+ * Builds tab icons from images/logo-website.jpeg (the website logo, used as-is).
  */
 const path = require("node:path");
 const sharp = require("sharp");
 
 const root = path.join(__dirname, "..");
-const source = path.join(root, "images", "logo.png");
+const source = path.join(root, "images", "logo-website.jpeg");
 
 async function main() {
-  const meta = await sharp(source).metadata();
-  const w = meta.width || 512;
-  const h = meta.height || 512;
-
-  // Trim black padding, then zoom so the shield nearly fills the favicon square.
-  const trimmed = await sharp(source)
-    .trim({ threshold: 12 })
-    .toBuffer();
-
-  const zoomed = await sharp(trimmed)
-    .resize(512, 512, {
-      fit: "contain",
-      background: { r: 0, g: 0, b: 0, alpha: 0 },
-    })
-    .extend({
-      top: 8,
-      bottom: 8,
-      left: 8,
-      right: 8,
-      background: { r: 0, g: 0, b: 0, alpha: 0 },
-    })
+  const square = await sharp(source)
     .resize(512, 512, { fit: "cover", position: "centre" })
     .png()
     .toBuffer();
@@ -46,15 +26,17 @@ async function main() {
   const appDir = path.join(root, "app");
 
   for (const { name, size } of sizes) {
-    const out = await sharp(zoomed).resize(size, size).png().toBuffer();
-    await sharp(out).toFile(path.join(publicDir, name));
+    await sharp(square).resize(size, size).png().toFile(path.join(publicDir, name));
   }
 
-  // Next.js file-based metadata
-  await sharp(zoomed).resize(32, 32).png().toFile(path.join(appDir, "icon.png"));
-  await sharp(zoomed).resize(180, 180).png().toFile(path.join(appDir, "apple-icon.png"));
+  // favicon.ico (PNG-encoded, 48x48 — accepted by all modern browsers)
+  await sharp(square).resize(48, 48).png().toFile(path.join(publicDir, "favicon.ico"));
 
-  console.log("Favicon assets generated (cropped + zoomed).");
+  // Next.js file-based metadata
+  await sharp(square).resize(32, 32).png().toFile(path.join(appDir, "icon.png"));
+  await sharp(square).resize(180, 180).png().toFile(path.join(appDir, "apple-icon.png"));
+
+  console.log("Favicon assets generated from images/logo-website.jpeg.");
 }
 
 main().catch((err) => {

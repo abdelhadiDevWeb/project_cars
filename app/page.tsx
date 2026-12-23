@@ -9,7 +9,7 @@ import { useUser } from "../contexts/UserContext";
 import { getImageUrl, getBackendUrl, prefetchImageUrls } from "../utils/backend";
 import ChatModal from "../components/ChatModal";
 import { io, Socket } from 'socket.io-client';
-import logo from "../images/logo.png";
+import logo from "../images/logo-website.jpeg";
 import { useT } from "../utils/i18n";
 import { isPublicCarSponsorActive } from "../utils/sponsorPayment";
 import { handleIncomingMessageNotification } from "../utils/chatNotifications";
@@ -543,7 +543,7 @@ export default function Home() {
           <div className="flex items-center justify-between gap-2 min-w-0">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2 sm:gap-3 cursor-pointer min-w-0 flex-1 lg:flex-none">
-              <div className="relative w-10 h-10 sm:w-14 sm:h-14 lg:w-[4.5rem] lg:h-[4.5rem] shrink-0">
+              <div className="relative w-10 h-10 sm:w-14 sm:h-14 lg:w-[4.5rem] lg:h-[4.5rem] shrink-0 rounded-xl overflow-hidden">
                 <Image
                   src={logo}
                   alt="CarSure DZ Logo"
@@ -777,7 +777,7 @@ export default function Home() {
           <nav className="absolute inset-y-0 right-0 w-[min(320px,88vw)] bg-white shadow-2xl flex flex-col animate-slide-in-right">
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-gradient-to-r from-teal-50 to-cyan-50">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="relative w-9 h-9 shrink-0">
+                <div className="relative w-9 h-9 shrink-0 rounded-lg overflow-hidden">
                   <Image src={logo} alt="CarSure DZ" fill className="object-contain" />
                 </div>
                 <span className="font-bold text-gray-900 font-[var(--font-poppins)] truncate">CarSure DZ</span>
@@ -1952,7 +1952,7 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className="relative w-12 h-12">
+                <div className="relative w-12 h-12 rounded-xl overflow-hidden">
                   <Image
                     src={logo}
                     alt="CarSure DZ Logo"

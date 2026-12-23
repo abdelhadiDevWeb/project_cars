@@ -15,7 +15,8 @@ export const storeToken = (token: string, userType: string, userRole?: string): 
 
     // Also set cookies for proxy (route protection)
     const maxAge = 7 * 24 * 60 * 60; // 7 days
-    document.cookie = `token=${token}; path=/; max-age=${maxAge}; SameSite=Strict`;
+    // Routing hint only (proxy.ts): never put the real token in a JS-readable cookie.
+    document.cookie = `token=1; path=/; max-age=${maxAge}; SameSite=Strict`;
     document.cookie = `userType=${userType}; path=/; max-age=${maxAge}; SameSite=Strict`;
     if (userRole) {
       document.cookie = `userRole=${userRole}; path=/; max-age=${maxAge}; SameSite=Strict`;

@@ -42,6 +42,8 @@ interface UserContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (token: string, user: User, type: string, role?: string) => void;
+  /** Replace the access token (e.g. after a password change returns a fresh session). */
+  updateToken: (token: string) => void;
   logout: () => void;
   updateUser: (userData: Partial<User>) => void;
   refreshUser: () => Promise<void>;
@@ -63,9 +65,13 @@ export function UserProvider({ children }: { children: ReactNode }) {
     role: string | null,
   ) => {
     const maxAge = 7 * 24 * 60 * 60;
-    document.cookie = `token=${authToken}; path=/; max-age=${maxAge}`;
-    if (type) document.cookie = `userType=${type}; path=/; max-age=${maxAge}`;
-    if (role) document.cookie = `userRole=${role}; path=/; max-age=${maxAge}`;
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    // The cookie is only a routing hint for proxy.ts (the API never reads cookies),
+    // so it carries a marker, never the real token.
+    void authToken;
+    document.cookie = `token=1; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
+    if (type) document.cookie = `userType=${type}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
+    if (role) document.cookie = `userRole=${role}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
   };
 
   const parseStoredUser = (raw: string): User => {
@@ -182,6 +188,12 @@ export function UserProvider({ children }: { children: ReactNode }) {
     syncAuthCookies(newToken, type, role || 'client');
   };
 
+  const updateToken = (newToken: string) => {
+    setToken(newToken);
+    localStorage.setItem('token', newToken);
+    syncAuthCookies(newToken, localStorage.getItem('userType'), localStorage.getItem('userRole'));
+  };
+
   const logout = async () => {
     try {
       // Call logout API
@@ -242,6 +254,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     isLoading,
     isAuthenticated: !!token && !!user,
     login,
+    updateToken,
     logout,
     updateUser,
     refreshUser,

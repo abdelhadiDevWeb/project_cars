@@ -21,7 +21,7 @@ const mapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
 export default function WorkshopProfilePage() {
   const router = useRouter();
-  const { user, isLoading, updateUser, refreshUser } = useUser();
+  const { user, isLoading, updateUser, refreshUser, updateToken } = useUser();
   const t = useT();
   const [activeTab, setActiveTab] = useState('profile');
   const [formData, setFormData] = useState({
@@ -446,6 +446,8 @@ export default function WorkshopProfilePage() {
         return;
       }
 
+      // The server revokes every session on password change and returns a fresh token.
+      if (typeof data?.token === "string") updateToken(data.token);
       setSuccess(t("Mot de passe modifié avec succès"));
       setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setErrors([]);
