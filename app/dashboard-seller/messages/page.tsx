@@ -464,17 +464,17 @@ export default function MessagesPage() {
 
   if (isLoading) {
     return (
-      <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100 min-h-screen flex items-center justify-center">
-        <p className="text-gray-600">{t('Chargement...')}</p>
+      <div className="max-w-full overflow-x-hidden min-h-[60vh] flex items-center justify-center">
+        <p className="text-slate-600">{t('Chargement...')}</p>
       </div>
     );
   }
 
   if (!isAuthenticated) {
     return (
-      <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100 min-h-screen flex items-center justify-center">
+      <div className="max-w-full overflow-x-hidden min-h-[60vh] flex items-center justify-center">
         <div className="text-center">
-          <p className="text-gray-600 mb-4">{t('Vous devez être connecté pour voir vos messages')}</p>
+          <p className="text-slate-600 mb-4">{t('Vous devez être connecté pour voir vos messages')}</p>
           <Link href="/login" className="text-teal-600 hover:text-teal-700 font-semibold">
             {t('Se connecter')}
           </Link>
@@ -484,50 +484,50 @@ export default function MessagesPage() {
   }
 
   return (
-    <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100 min-h-0">
-      <div className="mb-6">
-        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">{t('Messages')}</h1>
-        <p className="text-gray-600">{t('Communiquez avec les acheteurs intéressés')}</p>
+    <div className="max-w-full overflow-x-hidden min-h-0">
+      <div className="mb-4">
+        <h1 className="text-xl font-semibold text-slate-900">{t('Messages')}</h1>
+        <p className="mt-0.5 text-sm text-slate-500">{t('Communiquez avec les acheteurs intéressés')}</p>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden h-[calc(100vh-10rem)] sm:h-[calc(100vh-12rem)] md:h-[calc(100vh-200px)]">
+      <div className="card overflow-hidden h-[calc(100vh-10rem)] sm:h-[calc(100vh-12rem)] md:h-[calc(100vh-200px)]">
         <div className="flex h-full">
-          <div className={`${selectedChat ? 'hidden md:flex' : 'flex'} w-full md:w-1/3 border-r border-gray-200 overflow-y-auto flex-col`}>
-            <div className="p-4 border-b border-gray-200 bg-gradient-to-r from-teal-50 to-cyan-50">
+          <div className={`${selectedChat ? 'hidden md:flex' : 'flex'} w-full md:w-1/3 border-r border-slate-200 overflow-y-auto flex-col`}>
+            <div className="p-4 border-b border-slate-200 bg-teal-50">
               <input
                 type="text"
                 placeholder={t('Rechercher une conversation...')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white"
+                className="input"
               />
             </div>
 
             {loading ? (
               <div className="flex-1 flex items-center justify-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-500"></div>
+                <div className="spinner h-8 w-8"></div>
               </div>
             ) : filteredChats.length === 0 ? (
               <div className="flex-1 flex items-center justify-center p-4">
                 <div className="text-center">
-                  <svg className="mx-auto w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="mx-auto w-10 h-10 text-slate-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                   </svg>
-                  <p className="text-gray-500">{t('Aucune conversation')}</p>
+                  <p className="text-slate-500">{t('Aucune conversation')}</p>
                 </div>
               </div>
             ) : (
-              <div className="flex-1 overflow-y-auto divide-y divide-gray-200">
+              <div className="flex-1 overflow-y-auto divide-y divide-slate-200">
                 {filteredChats.map((chat) => (
                   <button
                     key={chat.id}
                     onClick={() => handleSelectChat(chat)}
-                    className={`w-full p-4 text-left hover:bg-gray-50 transition-colors ${
+                    className={`w-full p-4 text-left hover:bg-slate-50 transition-colors ${
                       selectedChat?.id === chat.id ? 'bg-teal-50 border-l-4 border-teal-500' : ''
                     }`}
                   >
                     <div className="flex items-start gap-3">
-                      <div className="w-12 h-12 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0 shadow-lg">
+                      <div className="w-10 h-10 bg-teal-600 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0 shadow-sm">
                         {chat.otherUser.firstName[0]}
                         {chat.otherUser.lastName[0]}
                       </div>
@@ -535,7 +535,7 @@ export default function MessagesPage() {
                         <div className="flex items-center justify-between mb-1">
                           <h3
                             className={`font-semibold truncate ${
-                              chat.unreadCount > 0 ? 'text-gray-900' : 'text-gray-800'
+                              chat.unreadCount > 0 ? 'text-slate-900' : 'text-slate-800'
                             }`}
                           >
                             {chat.otherUser.firstName} {chat.otherUser.lastName}
@@ -550,12 +550,12 @@ export default function MessagesPage() {
                           <>
                             <p
                               className={`text-sm truncate mb-1 ${
-                                chat.unreadCount > 0 ? 'text-gray-900 font-medium' : 'text-gray-600'
+                                chat.unreadCount > 0 ? 'text-slate-900 font-medium' : 'text-slate-600'
                               }`}
                             >
                               {chat.lastMessage.message}
                             </p>
-                            <p className="text-xs text-gray-400">{formatTime(chat.lastMessage.createdAt)}</p>
+                            <p className="text-xs text-slate-400">{formatTime(chat.lastMessage.createdAt)}</p>
                           </>
                         )}
                       </div>
@@ -569,39 +569,39 @@ export default function MessagesPage() {
           <div className={`${selectedChat ? 'flex' : 'hidden md:flex'} flex-1 flex-col min-w-0`}>
             {selectedChat ? (
               <>
-                <div className="p-4 border-b border-gray-200 bg-gradient-to-r from-teal-50 to-cyan-50">
+                <div className="p-4 border-b border-slate-200 bg-teal-50">
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setSelectedChat(null)}
-                      className="md:hidden p-2 -ml-2 text-gray-600 hover:text-gray-900 hover:bg-white/60 rounded-lg transition-colors"
+                      className="md:hidden p-2 -ml-2 text-slate-600 hover:text-slate-900 hover:bg-white/60 rounded-lg transition-colors"
                       aria-label={t('Retour aux conversations')}
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                       </svg>
                     </button>
-                    <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-full flex items-center justify-center text-white font-bold shadow-lg flex-shrink-0">
+                    <div className="w-10 h-10 bg-teal-600 rounded-full flex items-center justify-center text-white font-bold shadow-sm flex-shrink-0">
                       {selectedChat.otherUser.firstName[0]}
                       {selectedChat.otherUser.lastName[0]}
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">
+                      <h3 className="font-semibold text-slate-900">
                         {selectedChat.otherUser.firstName} {selectedChat.otherUser.lastName}
                       </h3>
-                      <p className="text-sm text-gray-600">{selectedChat.otherUser.email}</p>
+                      <p className="text-sm text-slate-600">{selectedChat.otherUser.email}</p>
                     </div>
                   </div>
                 </div>
 
-                <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+                <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50">
                   {loadingMessages ? (
                     <div className="flex items-center justify-center h-full">
-                      <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-500"></div>
+                      <div className="spinner h-8 w-8"></div>
                     </div>
                   ) : messages.length === 0 ? (
                     <div className="flex items-center justify-center h-full">
-                      <p className="text-gray-500">{t('Aucun message. Commencez la conversation !')}</p>
+                      <p className="text-slate-500">{t('Aucun message. Commencez la conversation !')}</p>
                     </div>
                   ) : (
                     messages.map((message) => {
@@ -609,14 +609,14 @@ export default function MessagesPage() {
                       return (
                         <div key={message.id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
                           <div
-                            className={`max-w-[min(100vw-4rem,20rem)] sm:max-w-xs lg:max-w-md px-4 py-2 rounded-2xl ${
+                            className={`max-w-[min(100vw-4rem,20rem)] sm:max-w-xs lg:max-w-md px-4 py-2 rounded-xl ${
                               isMine
-                                ? 'bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-br-none'
-                                : 'bg-white text-gray-900 rounded-bl-none border border-gray-200 shadow-sm'
+                                ? 'bg-teal-600 text-white rounded-br-none'
+                                : 'bg-white text-slate-900 rounded-bl-none border border-slate-200 shadow-sm'
                             }`}
                           >
                             <p className="text-sm whitespace-pre-wrap break-words">{message.message}</p>
-                            <p className={`text-xs mt-1 ${isMine ? 'text-white/70' : 'text-gray-500'}`}>
+                            <p className={`text-xs mt-1 ${isMine ? 'text-white/70' : 'text-slate-500'}`}>
                               {new Date(message.createdAt).toLocaleTimeString('fr-FR', {
                                 hour: '2-digit',
                                 minute: '2-digit',
@@ -630,20 +630,20 @@ export default function MessagesPage() {
                   <div ref={messagesEndRef} />
                 </div>
 
-                <div className="p-4 border-t border-gray-200 bg-white">
-                  <form onSubmit={handleSendMessage} className="flex flex-col sm:flex-row gap-2 sm:gap-2">
+                <div className="p-4 border-t border-slate-200 bg-white">
+                  <form onSubmit={handleSendMessage} className="flex flex-col sm:flex-row gap-2">
                     <input
                       type="text"
                       value={newMessage}
                       onChange={(e) => setNewMessage(e.target.value)}
                       placeholder={t('Tapez votre message...')}
-                      className="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
+                      className="input flex-1"
                       disabled={sending}
                     />
                     <button
                       type="submit"
                       disabled={sending || !newMessage.trim()}
-                      className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white rounded-xl font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      className="w-full sm:w-auto px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                       {sending ? (
                         <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>
@@ -660,9 +660,9 @@ export default function MessagesPage() {
                 </div>
               </>
             ) : (
-              <div className="flex-1 flex items-center justify-center text-gray-500">
+              <div className="flex-1 flex items-center justify-center text-slate-500">
                 <div className="text-center">
-                  <svg className="mx-auto w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="mx-auto w-10 h-10 text-slate-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                   </svg>
                   <p>{t('Sélectionnez une conversation pour commencer')}</p>

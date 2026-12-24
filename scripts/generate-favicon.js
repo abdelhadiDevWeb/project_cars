@@ -1,15 +1,15 @@
 /**
- * Builds tab icons from images/logo-website.jpeg (the website logo, used as-is).
+ * Builds tab icons from images/logo-website.png (transparent website logo).
  */
 const path = require("node:path");
 const sharp = require("sharp");
 
 const root = path.join(__dirname, "..");
-const source = path.join(root, "images", "logo-website.jpeg");
+const source = path.join(root, "images", "logo-website.png");
 
 async function main() {
   const square = await sharp(source)
-    .resize(512, 512, { fit: "cover", position: "centre" })
+    .resize(512, 512, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .png()
     .toBuffer();
 

@@ -8,13 +8,6 @@ import { getImageUrl } from "../../../utils/backend";
 import QRCode from "react-qr-code";
 import { useT } from "../../../utils/i18n";
 import { useLanguage } from "../../../contexts/LanguageContext";
-import {
-  dashboardPageClassWorkshop,
-  dashboardTitleClass,
-  dashboardSubtitleClass,
-  dashboardCardClass,
-  dashboardStatValueClassMd,
-} from "../../../hooks/useDashboardSidebar";
 
 interface Appointment {
   _id: string;
@@ -198,11 +191,11 @@ export default function TodayPage() {
   };
 
   const getStatusColor = (status: string) => {
-    if (status === 'accepted') return 'bg-green-100 text-green-700 border-green-300';
+    if (status === 'accepted') return 'bg-emerald-100 text-emerald-700 border-emerald-300';
     if (status === 'refused') return 'bg-red-100 text-red-700 border-red-300';
-    if (status === 'en_cours') return 'bg-blue-100 text-blue-700 border-blue-300';
-    if (status === 'finish') return 'bg-purple-100 text-purple-700 border-purple-300';
-    return 'bg-orange-100 text-orange-700 border-orange-300';
+    if (status === 'en_cours') return 'bg-teal-100 text-teal-700 border-teal-300';
+    if (status === 'finish') return 'bg-slate-100 text-slate-700 border-slate-300';
+    return 'bg-amber-100 text-amber-700 border-amber-300';
   };
 
   const handleStatusChange = async (appointmentId: string, newStatus: 'en_attente' | 'accepted' | 'refused' | 'en_cours' | 'finish') => {
@@ -535,13 +528,10 @@ export default function TodayPage() {
 
   if (loading) {
     return (
-      <div className={`${dashboardPageClassWorkshop} flex items-center justify-center min-h-[50vh]`}>
+      <div className="flex min-h-[50vh] items-center justify-center">
         <div className="text-center">
-          <svg className="animate-spin h-12 w-12 text-blue-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          <p className="mt-4 text-gray-600">{t('Chargement...')}</p>
+          <div className="spinner h-8 w-8 mx-auto" />
+          <p className="mt-3 text-sm text-slate-500">{t('Chargement...')}</p>
         </div>
       </div>
     );
@@ -556,22 +546,22 @@ export default function TodayPage() {
   const pendingTodayCount = appointments.filter(a => a.status === 'en_attente').length;
 
   return (
-    <div className={dashboardPageClassWorkshop}>
-      <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+    <div className="min-w-0 max-w-full">
+      <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className={`${dashboardTitleClass} flex flex-wrap items-center gap-2 sm:gap-3`}>
+          <h1 className={`text-xl font-semibold text-slate-900 flex flex-wrap items-center gap-2`}>
             {t('Liste du jour')}
             {todayAppointmentsCount > 0 && (
-              <span className="px-3 py-1 bg-blue-500 text-white rounded-full text-sm font-bold">
+              <span className="px-2 py-0.5 bg-teal-600 text-white rounded-md text-xs font-semibold">
                 {todayAppointmentsCount}
               </span>
             )}
           </h1>
-          <p className={dashboardSubtitleClass}>{today}</p>
+          <p className="mt-0.5 text-sm text-slate-500">{today}</p>
         </div>
         {pendingTodayCount > 0 && (
-          <div className="px-4 py-2 bg-orange-100 border-2 border-orange-300 rounded-xl">
-            <p className="text-sm font-semibold text-orange-800 flex items-center gap-2">
+          <div className="px-3 py-1.5 bg-amber-50 border border-amber-200 rounded-lg">
+            <p className="text-xs font-semibold text-amber-800 flex items-center gap-1.5">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -582,37 +572,37 @@ export default function TodayPage() {
       </div>
 
       {/* Notifications (socket) */}
-      <div className={`${dashboardCardClass} mb-4 sm:mb-6`}>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)]">
+      <div className={`card p-4 mb-4`}>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-base font-semibold text-slate-900">
             {t('Notifications')}
           </h2>
           {unreadNotificationsCount > 0 ? (
-            <span className="px-3 py-1 bg-red-500 text-white rounded-full text-sm font-bold">
+            <span className="px-2 py-0.5 bg-red-600 text-white rounded-md text-xs font-semibold">
               {unreadNotificationsCount}
             </span>
           ) : (
-            <span className="text-sm text-gray-500">{t('Aucune')}</span>
+            <span className="text-sm text-slate-500">{t('Aucune')}</span>
           )}
         </div>
 
         {notifications.length === 0 ? (
-          <p className="text-sm text-gray-600">{t('Aucune notification.')}</p>
+          <p className="text-sm text-slate-600">{t('Aucune notification.')}</p>
         ) : (
-          <div className="max-h-56 overflow-y-auto space-y-3">
+          <div className="max-h-56 overflow-y-auto space-y-2">
             {notifications.map((n: any) => (
               <div
                 key={n._id || n.id}
-                className={`p-3 rounded-xl border ${
-                  n.is_read ? "bg-gray-50 border-gray-200" : "bg-red-50 border-red-200"
+                className={`py-2.5 px-3 rounded-lg border ${
+                  n.is_read ? "bg-slate-50 border-slate-200" : "bg-red-50 border-red-200"
                 }`}
               >
-                <p className="text-sm font-semibold text-gray-900">{n.message}</p>
-                <div className="flex items-center justify-between gap-3 mt-2">
-                  <span className="text-xs text-gray-500">
+                <p className="text-sm font-semibold text-slate-900">{n.message}</p>
+                <div className="flex items-center justify-between gap-3 mt-1">
+                  <span className="text-xs text-slate-500">
                     {n.type ? t('Type: {type}', { type: n.type }) : t('Type: notification')}
                   </span>
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-slate-400">
                     {n.createdAt ? new Date(n.createdAt).toLocaleString(locale) : ""}
                   </span>
                 </div>
@@ -623,21 +613,21 @@ export default function TodayPage() {
       </div>
 
       {/* Tab Buttons */}
-      <div className="mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4 bg-white rounded-2xl shadow-lg p-2 border border-gray-200">
+      <div className="mb-4 flex flex-col sm:flex-row gap-1.5 card p-1.5">
         <button
           onClick={() => setActiveTab('accepted')}
-          className={`flex-1 w-full sm:w-auto px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 ${
+          className={`flex-1 w-full sm:w-auto px-3 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-2 ${
             activeTab === 'accepted'
-              ? 'bg-gradient-to-r from-green-500 to-green-600 text-white shadow-lg sm:transform sm:scale-105'
-              : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-50'
           }`}
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <span>{t('Acceptés')}</span>
-          <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-            activeTab === 'accepted' ? 'bg-white/30 text-white' : 'bg-green-100 text-green-700'
+          <span className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
+            activeTab === 'accepted' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-700'
           }`}>
             {appointments.filter(a => a.status === 'accepted').length}
           </span>
@@ -645,10 +635,10 @@ export default function TodayPage() {
         
         <button
           onClick={() => setActiveTab('en_cours')}
-          className={`flex-1 w-full sm:w-auto px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 ${
+          className={`flex-1 w-full sm:w-auto px-3 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-2 ${
             activeTab === 'en_cours'
-              ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg sm:transform sm:scale-105'
-              : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+              ? 'bg-teal-600 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-50'
           }`}
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -656,8 +646,8 @@ export default function TodayPage() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <span>{t('En cours')}</span>
-          <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-            activeTab === 'en_cours' ? 'bg-white/30 text-white' : 'bg-blue-100 text-blue-700'
+          <span className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
+            activeTab === 'en_cours' ? 'bg-white/20 text-white' : 'bg-teal-100 text-teal-700'
           }`}>
             {appointments.filter(a => a.status === 'en_cours').length}
           </span>
@@ -665,18 +655,18 @@ export default function TodayPage() {
         
         <button
           onClick={() => setActiveTab('finish')}
-          className={`flex-1 w-full sm:w-auto px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 ${
+          className={`flex-1 w-full sm:w-auto px-3 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-2 ${
             activeTab === 'finish'
-              ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg sm:transform sm:scale-105'
-              : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+              ? 'bg-slate-700 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-50'
           }`}
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <span>{t('Terminés')}</span>
-          <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-            activeTab === 'finish' ? 'bg-white/30 text-white' : 'bg-purple-100 text-purple-700'
+          <span className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
+            activeTab === 'finish' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
           }`}>
             {appointments.filter(a => a.status === 'finish').length}
           </span>
@@ -684,46 +674,46 @@ export default function TodayPage() {
       </div>
 
       {/* Progress Card */}
-      <div className={`${dashboardCardClass} mb-4 sm:mb-6`}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4">
-          <h2 className="text-lg sm:text-xl font-bold text-gray-900 font-[var(--font-poppins)]">{t('Progression du jour')}</h2>
+      <div className={`card p-4 mb-4`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+          <h2 className="text-sm font-semibold text-slate-900">{t('Progression du jour')}</h2>
           <div className="text-right">
-            <p className={`${dashboardStatValueClassMd} text-blue-600`}>{stats.progress}%</p>
-            <p className="text-sm text-gray-600">{t('{done} / {total} terminés', { done: stats.completed, total: stats.total })}</p>
+            <p className={`text-2xl font-semibold tracking-tight text-teal-600`}>{stats.progress}%</p>
+            <p className="text-xs text-slate-500">{t('{done} / {total} terminés', { done: stats.completed, total: stats.total })}</p>
           </div>
         </div>
         
         {/* Progress Bar */}
-        <div className="w-full bg-gray-200 rounded-full h-6 overflow-hidden">
+        <div className="w-full bg-slate-100 rounded-full h-4 overflow-hidden">
           <div 
-            className="bg-gradient-to-r from-blue-500 to-blue-600 h-6 rounded-full transition-all duration-500 flex items-center justify-end pr-2"
+            className="bg-teal-600 h-4 rounded-full transition-all duration-500 flex items-center justify-end pr-2"
             style={{ width: `${stats.progress}%` }}
           >
             {stats.progress > 10 && (
-              <span className="text-xs font-bold text-white">{stats.progress}%</span>
+              <span className="text-[10px] font-semibold text-white">{stats.progress}%</span>
             )}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-          <div className="text-center p-4 bg-blue-50 rounded-xl">
-            <p className="text-2xl font-bold text-blue-600 font-[var(--font-poppins)]">{stats.total}</p>
-            <p className="text-sm text-gray-600 mt-1">{t('Total')}</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+          <div className="text-center py-2.5 px-3 bg-teal-50 rounded-lg">
+            <p className="text-xl font-semibold text-teal-600">{stats.total}</p>
+            <p className="text-xs text-slate-500 mt-0.5">{t('Total')}</p>
           </div>
-          <div className="text-center p-4 bg-green-50 rounded-xl">
-            <p className="text-2xl font-bold text-green-600 font-[var(--font-poppins)]">{stats.completed}</p>
-            <p className="text-sm text-gray-600 mt-1">{t('Terminés')}</p>
+          <div className="text-center py-2.5 px-3 bg-emerald-50 rounded-lg">
+            <p className="text-xl font-semibold text-emerald-600">{stats.completed}</p>
+            <p className="text-xs text-slate-500 mt-0.5">{t('Terminés')}</p>
           </div>
-          <div className="text-center p-4 bg-orange-50 rounded-xl">
-            <p className="text-2xl font-bold text-orange-600 font-[var(--font-poppins)]">{stats.pending}</p>
-            <p className="text-sm text-gray-600 mt-1">{t('En attente')}</p>
+          <div className="text-center py-2.5 px-3 bg-amber-50 rounded-lg">
+            <p className="text-xl font-semibold text-amber-600">{stats.pending}</p>
+            <p className="text-xs text-slate-500 mt-0.5">{t('En attente')}</p>
           </div>
         </div>
       </div>
 
       {/* Error Message */}
       {error && (
-        <div className="mb-6 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg flex items-center justify-between" role="alert">
+        <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2.5 rounded-lg flex items-center justify-between" role="alert">
           <span>{error}</span>
           <button onClick={() => setError('')} className="text-red-700 hover:text-red-900">
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -735,10 +725,10 @@ export default function TodayPage() {
 
       {/* En Cours Appointments Section */}
       {activeTab === 'en_cours' && (
-      <div className={dashboardCardClass}>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] flex items-center gap-2">
-            <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="card p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+            <svg className="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -747,25 +737,25 @@ export default function TodayPage() {
         </div>
         
         {appointments.filter(a => a.status === 'en_cours').length === 0 ? (
-          <div className="text-center py-12 text-gray-500">
-            <svg className="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="text-center py-8 text-slate-500">
+            <svg className="w-10 h-10 mx-auto mb-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <p className="text-lg font-medium">{t("Aucun rendez-vous en cours aujourd'hui")}</p>
+            <p className="text-sm font-medium">{t("Aucun rendez-vous en cours aujourd'hui")}</p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {appointments
               .filter(a => a.status === 'en_cours')
               .map((appointment) => (
                 <div 
                   key={appointment._id || appointment.id} 
-                  className="p-4 sm:p-6 rounded-xl border-2 border-blue-200 bg-blue-50/50 transition-all hover:shadow-lg"
+                  className="p-4 rounded-lg border border-slate-200 bg-white transition-shadow hover:shadow-md"
                 >
-                  <div className="flex flex-col lg:flex-row gap-6">
+                  <div className="flex flex-col lg:flex-row gap-4">
                     {/* Car Image */}
-                    <div className="w-full lg:w-48 flex-shrink-0 relative h-48 rounded-xl overflow-hidden border-2 border-blue-300 shadow-md">
+                    <div className="w-full lg:w-36 flex-shrink-0 relative h-36 rounded-lg overflow-hidden border border-slate-200">
                       {appointment.id_car?.images && appointment.id_car.images.length > 0 && getImageUrl(appointment.id_car.images[0]) ? (
                         <Image
                           src={getImageUrl(appointment.id_car.images[0])!}
@@ -775,7 +765,7 @@ export default function TodayPage() {
                           unoptimized
                         />
                       ) : (
-                        <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-400 text-sm">
+                        <div className="w-full h-full bg-slate-100 flex items-center justify-center text-slate-400 text-sm">
                           {t('Aucune image')}
                         </div>
                       )}
@@ -783,25 +773,25 @@ export default function TodayPage() {
 
                     {/* Appointment Details */}
                     <div className="flex-1">
-                      <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-start justify-between mb-2">
                         <div>
-                          <h3 className="text-2xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">
+                          <h3 className="text-base font-semibold text-slate-900 mb-2">
                             {appointment.id_car?.brand} {appointment.id_car?.model} {appointment.id_car?.year}
                           </h3>
-                          <div className="flex items-center gap-4 mb-3 flex-wrap">
-                            <span className="px-4 py-2 rounded-full text-sm font-bold border-2 bg-blue-100 text-blue-700 border-blue-300">
+                          <div className="flex items-center gap-2 mb-2 flex-wrap">
+                            <span className="px-2 py-0.5 rounded-md text-xs font-semibold border bg-teal-100 text-teal-700 border-teal-300">
                               {getStatusLabel(appointment.status)}
                             </span>
-                            <span className="text-lg font-semibold text-gray-700 flex items-center gap-2">
-                              <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <span className="text-sm font-medium text-slate-700 flex items-center gap-1.5">
+                              <svg className="w-4 h-4 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                               </svg>
                               {appointment.time}
                             </span>
                             {appointment.id_car?.status_vin !== undefined && (
-                              <span className={`px-4 py-2 rounded-full text-sm font-bold border-2 flex items-center gap-2 ${
+                              <span className={`px-2 py-0.5 rounded-md text-xs font-semibold border flex items-center gap-2 ${
                                 appointment.id_car.status_vin 
-                                  ? 'bg-green-100 text-green-700 border-green-300' 
+                                  ? 'bg-emerald-100 text-emerald-700 border-emerald-300' 
                                   : 'bg-red-100 text-red-700 border-red-300'
                               }`}>
                                 {appointment.id_car.status_vin ? (
@@ -826,9 +816,9 @@ export default function TodayPage() {
                       </div>
 
                       {/* Owner Information */}
-                      <div className="bg-white rounded-lg p-4 mb-4 border border-blue-200">
-                        <h4 className="text-sm font-semibold text-gray-700 mb-3">{t('Informations du client')}</h4>
-                        <div className="space-y-2 text-sm text-gray-600">
+                      <div className="bg-slate-50 rounded-lg p-3 mb-3 border border-slate-200">
+                        <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">{t('Informations du client')}</h4>
+                        <div className="space-y-1 text-sm text-slate-600">
                           <p className="font-medium">
                             {typeof appointment.id_owner_car === 'string'
                               ? t('Client')
@@ -839,9 +829,9 @@ export default function TodayPage() {
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                             </svg>
                             {typeof appointment.id_owner_car === 'string' ? (
-                              <span className="text-gray-500">-</span>
+                              <span className="text-slate-500">-</span>
                             ) : (
-                              <a href={`tel:${appointment.id_owner_car.phone}`} className="text-blue-600 hover:text-blue-700 font-medium">
+                              <a href={`tel:${appointment.id_owner_car.phone}`} className="text-teal-600 hover:text-teal-700 font-medium">
                                 {appointment.id_owner_car.phone}
                               </a>
                             )}
@@ -851,9 +841,9 @@ export default function TodayPage() {
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
                             {typeof appointment.id_owner_car === 'string' ? (
-                              <span className="text-gray-500">-</span>
+                              <span className="text-slate-500">-</span>
                             ) : (
-                              <a href={`mailto:${appointment.id_owner_car.email}`} className="text-blue-600 hover:text-blue-700 font-medium">
+                              <a href={`mailto:${appointment.id_owner_car.email}`} className="text-teal-600 hover:text-teal-700 font-medium">
                                 {appointment.id_owner_car.email}
                               </a>
                             )}
@@ -862,7 +852,7 @@ export default function TodayPage() {
                       </div>
 
                       {/* Actions */}
-                      <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                      <div className="flex flex-col sm:flex-row flex-wrap gap-2">
                         {/* Only show button if both images and PDF are not uploaded */}
                         {(!appointment.images || appointment.images.length === 0 || !appointment.rapport_pdf) && (
                           <button
@@ -870,7 +860,7 @@ export default function TodayPage() {
                               setSelectedAppointment(appointment);
                               setShowUploadModal(true);
                             }}
-                            className="w-full sm:w-auto px-6 py-2.5 bg-purple-500 hover:bg-purple-600 text-white rounded-lg font-semibold transition-colors text-sm flex items-center justify-center gap-2"
+                            className="w-full sm:w-auto px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold transition-colors text-xs flex items-center justify-center gap-2"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
@@ -882,7 +872,7 @@ export default function TodayPage() {
                         {appointment.images && appointment.images.length > 0 && appointment.rapport_pdf && (
                           <button
                             onClick={() => handleStatusChange(appointment._id || appointment.id!, 'finish')}
-                            className="px-6 py-2.5 bg-purple-500 hover:bg-purple-600 text-white rounded-lg font-semibold transition-colors text-sm flex items-center gap-2"
+                            className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold transition-colors text-xs flex items-center gap-2"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -893,7 +883,7 @@ export default function TodayPage() {
                         {typeof appointment.id_owner_car !== 'string' ? (
                           <a
                             href={`tel:${appointment.id_owner_car.phone}`}
-                            className="px-6 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold transition-colors text-sm flex items-center gap-2"
+                            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold transition-colors text-xs flex items-center gap-2"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -903,7 +893,7 @@ export default function TodayPage() {
                         ) : (
                           <button
                             disabled
-                            className="px-6 py-2.5 bg-gray-200 text-gray-500 rounded-lg font-semibold text-sm flex items-center gap-2 cursor-not-allowed"
+                            className="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-semibold text-xs flex items-center gap-2 cursor-not-allowed"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -923,10 +913,10 @@ export default function TodayPage() {
 
       {/* Accepted Appointments Section */}
       {activeTab === 'accepted' && (
-      <div className={dashboardCardClass}>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] flex items-center gap-2">
-            <svg className="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="card p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+            <svg className="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             {t('Rendez-vous acceptés')} ({appointments.filter(a => a.status === 'accepted').length})
@@ -934,24 +924,24 @@ export default function TodayPage() {
         </div>
         
         {appointments.filter(a => a.status === 'accepted').length === 0 ? (
-          <div className="text-center py-12 text-gray-500">
-            <svg className="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="text-center py-8 text-slate-500">
+            <svg className="w-10 h-10 mx-auto mb-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <p className="text-lg font-medium">{t("Aucun rendez-vous accepté aujourd'hui")}</p>
+            <p className="text-sm font-medium">{t("Aucun rendez-vous accepté aujourd'hui")}</p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {appointments
               .filter(a => a.status === 'accepted')
               .map((appointment) => (
                 <div 
                   key={appointment._id || appointment.id} 
-                  className="p-4 sm:p-6 rounded-xl border-2 border-green-200 bg-green-50/50 transition-all hover:shadow-lg"
+                  className="p-4 rounded-lg border border-slate-200 bg-white transition-shadow hover:shadow-md"
                 >
-                  <div className="flex flex-col lg:flex-row gap-6">
+                  <div className="flex flex-col lg:flex-row gap-4">
                     {/* Car Image */}
-                    <div className="w-full lg:w-48 flex-shrink-0 relative h-48 rounded-xl overflow-hidden border-2 border-green-300 shadow-md">
+                    <div className="w-full lg:w-36 flex-shrink-0 relative h-36 rounded-lg overflow-hidden border border-slate-200">
                       {appointment.id_car?.images && appointment.id_car.images.length > 0 && getImageUrl(appointment.id_car.images[0]) ? (
                         <Image
                           src={getImageUrl(appointment.id_car.images[0])!}
@@ -961,7 +951,7 @@ export default function TodayPage() {
                           unoptimized
                         />
                       ) : (
-                        <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-400 text-sm">
+                        <div className="w-full h-full bg-slate-100 flex items-center justify-center text-slate-400 text-sm">
                           {t('Aucune image')}
                         </div>
                       )}
@@ -969,19 +959,19 @@ export default function TodayPage() {
 
                     {/* Appointment Details */}
                     <div className="flex-1">
-                      <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-start justify-between mb-2">
                         <div>
-                          <h3 className="text-2xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">
+                          <h3 className="text-base font-semibold text-slate-900 mb-2">
                             {appointment.id_car?.brand} {appointment.id_car?.model} {appointment.id_car?.year}
                           </h3>
-                          <div className="flex items-center gap-4 mb-3 flex-wrap">
-                            <span className="px-4 py-2 rounded-full text-sm font-bold border-2 bg-green-100 text-green-700 border-green-300">
+                          <div className="flex items-center gap-2 mb-2 flex-wrap">
+                            <span className="px-2 py-0.5 rounded-md text-xs font-semibold border bg-emerald-100 text-emerald-700 border-emerald-300">
                               {getStatusLabel(appointment.status)}
                             </span>
                             {appointment.id_car?.status_vin !== undefined && (
-                              <span className={`px-4 py-2 rounded-full text-sm font-bold border-2 flex items-center gap-2 ${
+                              <span className={`px-2 py-0.5 rounded-md text-xs font-semibold border flex items-center gap-2 ${
                                 appointment.id_car.status_vin 
-                                  ? 'bg-green-100 text-green-700 border-green-300' 
+                                  ? 'bg-emerald-100 text-emerald-700 border-emerald-300' 
                                   : 'bg-red-100 text-red-700 border-red-300'
                               }`}>
                                 {appointment.id_car.status_vin ? (
@@ -1001,8 +991,8 @@ export default function TodayPage() {
                                 )}
                               </span>
                             )}
-                            <span className="text-lg font-semibold text-gray-700 flex items-center gap-2">
-                              <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <span className="text-sm font-medium text-slate-700 flex items-center gap-1.5">
+                              <svg className="w-4 h-4 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                               </svg>
                               {appointment.time}
@@ -1012,9 +1002,9 @@ export default function TodayPage() {
                       </div>
 
                       {/* Owner Information */}
-                      <div className="bg-white rounded-lg p-4 mb-4 border border-green-200">
-                        <h4 className="text-sm font-semibold text-gray-700 mb-3">{t('Informations du client')}</h4>
-                        <div className="space-y-2 text-sm text-gray-600">
+                      <div className="bg-slate-50 rounded-lg p-3 mb-3 border border-slate-200">
+                        <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">{t('Informations du client')}</h4>
+                        <div className="space-y-1 text-sm text-slate-600">
                           <p className="font-medium">
                             {typeof appointment.id_owner_car === 'string'
                               ? t('Client')
@@ -1025,9 +1015,9 @@ export default function TodayPage() {
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                             </svg>
                             {typeof appointment.id_owner_car === 'string' ? (
-                              <span className="text-gray-500">-</span>
+                              <span className="text-slate-500">-</span>
                             ) : (
-                              <a href={`tel:${appointment.id_owner_car.phone}`} className="text-blue-600 hover:text-blue-700 font-medium">
+                              <a href={`tel:${appointment.id_owner_car.phone}`} className="text-teal-600 hover:text-teal-700 font-medium">
                                 {appointment.id_owner_car.phone}
                               </a>
                             )}
@@ -1037,9 +1027,9 @@ export default function TodayPage() {
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
                             {typeof appointment.id_owner_car === 'string' ? (
-                              <span className="text-gray-500">-</span>
+                              <span className="text-slate-500">-</span>
                             ) : (
-                              <a href={`mailto:${appointment.id_owner_car.email}`} className="text-blue-600 hover:text-blue-700 font-medium">
+                              <a href={`mailto:${appointment.id_owner_car.email}`} className="text-teal-600 hover:text-teal-700 font-medium">
                                 {appointment.id_owner_car.email}
                               </a>
                             )}
@@ -1048,10 +1038,10 @@ export default function TodayPage() {
                       </div>
 
                       {/* Actions */}
-                      <div className="flex flex-wrap gap-3">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => handleStatusChange(appointment._id || appointment.id!, 'en_cours')}
-                          className="px-6 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-semibold transition-colors text-sm flex items-center gap-2"
+                          className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold transition-colors text-xs flex items-center gap-2"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
@@ -1062,7 +1052,7 @@ export default function TodayPage() {
                         {typeof appointment.id_owner_car !== 'string' ? (
                           <a
                             href={`tel:${appointment.id_owner_car.phone}`}
-                            className="px-6 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold transition-colors text-sm flex items-center gap-2"
+                            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold transition-colors text-xs flex items-center gap-2"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -1072,7 +1062,7 @@ export default function TodayPage() {
                         ) : (
                           <button
                             disabled
-                            className="px-6 py-2.5 bg-gray-200 text-gray-500 rounded-lg font-semibold text-sm flex items-center gap-2 cursor-not-allowed"
+                            className="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-semibold text-xs flex items-center gap-2 cursor-not-allowed"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -1092,10 +1082,10 @@ export default function TodayPage() {
 
       {/* Finished Appointments Section */}
       {activeTab === 'finish' && (
-      <div className={dashboardCardClass}>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] flex items-center gap-2">
-            <svg className="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="card p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+            <svg className="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             {t('Rendez-vous terminés')} ({appointments.filter(a => a.status === 'finish').length})
@@ -1103,24 +1093,24 @@ export default function TodayPage() {
         </div>
         
         {appointments.filter(a => a.status === 'finish').length === 0 ? (
-          <div className="text-center py-12 text-gray-500">
-            <svg className="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="text-center py-8 text-slate-500">
+            <svg className="w-10 h-10 mx-auto mb-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <p className="text-lg font-medium">{t("Aucun rendez-vous terminé aujourd'hui")}</p>
+            <p className="text-sm font-medium">{t("Aucun rendez-vous terminé aujourd'hui")}</p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {appointments
               .filter(a => a.status === 'finish')
               .map((appointment) => (
                 <div 
                   key={appointment._id || appointment.id} 
-                  className="p-4 sm:p-6 rounded-xl border-2 border-purple-200 bg-purple-50/50 transition-all hover:shadow-lg"
+                  className="p-4 rounded-lg border border-slate-200 bg-white transition-shadow hover:shadow-md"
                 >
-                  <div className="flex flex-col lg:flex-row gap-6">
+                  <div className="flex flex-col lg:flex-row gap-4">
                     {/* Car Image */}
-                    <div className="w-full lg:w-48 flex-shrink-0 relative h-48 rounded-xl overflow-hidden border-2 border-purple-300 shadow-md">
+                    <div className="w-full lg:w-36 flex-shrink-0 relative h-36 rounded-lg overflow-hidden border border-slate-200">
                       {appointment.id_car?.images && appointment.id_car.images.length > 0 && getImageUrl(appointment.id_car.images[0]) ? (
                         <Image
                           src={getImageUrl(appointment.id_car.images[0])!}
@@ -1130,7 +1120,7 @@ export default function TodayPage() {
                           unoptimized
                         />
                       ) : (
-                        <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-400 text-sm">
+                        <div className="w-full h-full bg-slate-100 flex items-center justify-center text-slate-400 text-sm">
                           {t('Aucune image')}
                         </div>
                       )}
@@ -1138,19 +1128,19 @@ export default function TodayPage() {
 
                     {/* Appointment Details */}
                     <div className="flex-1">
-                      <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-start justify-between mb-2">
                         <div>
-                          <h3 className="text-2xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">
+                          <h3 className="text-base font-semibold text-slate-900 mb-2">
                             {appointment.id_car?.brand} {appointment.id_car?.model} {appointment.id_car?.year}
                           </h3>
-                          <div className="flex items-center gap-4 mb-3 flex-wrap">
-                            <span className="px-4 py-2 rounded-full text-sm font-bold border-2 bg-purple-100 text-purple-700 border-purple-300">
+                          <div className="flex items-center gap-2 mb-2 flex-wrap">
+                            <span className="px-2 py-0.5 rounded-md text-xs font-semibold border bg-slate-100 text-slate-700 border-slate-300">
                               {getStatusLabel(appointment.status)}
                             </span>
                             {appointment.id_car?.status_vin !== undefined && (
-                              <span className={`px-4 py-2 rounded-full text-sm font-bold border-2 flex items-center gap-2 ${
+                              <span className={`px-2 py-0.5 rounded-md text-xs font-semibold border flex items-center gap-2 ${
                                 appointment.id_car.status_vin 
-                                  ? 'bg-green-100 text-green-700 border-green-300' 
+                                  ? 'bg-emerald-100 text-emerald-700 border-emerald-300' 
                                   : 'bg-red-100 text-red-700 border-red-300'
                               }`}>
                                 {appointment.id_car.status_vin ? (
@@ -1170,8 +1160,8 @@ export default function TodayPage() {
                                 )}
                               </span>
                             )}
-                            <span className="text-lg font-semibold text-gray-700 flex items-center gap-2">
-                              <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <span className="text-sm font-medium text-slate-700 flex items-center gap-1.5">
+                              <svg className="w-4 h-4 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                               </svg>
                               {appointment.time}
@@ -1181,9 +1171,9 @@ export default function TodayPage() {
                       </div>
 
                       {/* Owner Information */}
-                      <div className="bg-white rounded-lg p-4 mb-4 border border-purple-200">
-                        <h4 className="text-sm font-semibold text-gray-700 mb-3">{t('Informations du client')}</h4>
-                        <div className="space-y-2 text-sm text-gray-600">
+                      <div className="bg-slate-50 rounded-lg p-3 mb-3 border border-slate-200">
+                        <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">{t('Informations du client')}</h4>
+                        <div className="space-y-1 text-sm text-slate-600">
                           <p className="font-medium">
                             {typeof appointment.id_owner_car === 'string'
                               ? t('Client')
@@ -1194,9 +1184,9 @@ export default function TodayPage() {
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                             </svg>
                             {typeof appointment.id_owner_car === 'string' ? (
-                              <span className="text-gray-500">-</span>
+                              <span className="text-slate-500">-</span>
                             ) : (
-                              <a href={`tel:${appointment.id_owner_car.phone}`} className="text-blue-600 hover:text-blue-700 font-medium">
+                              <a href={`tel:${appointment.id_owner_car.phone}`} className="text-teal-600 hover:text-teal-700 font-medium">
                                 {appointment.id_owner_car.phone}
                               </a>
                             )}
@@ -1206,9 +1196,9 @@ export default function TodayPage() {
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
                             {typeof appointment.id_owner_car === 'string' ? (
-                              <span className="text-gray-500">-</span>
+                              <span className="text-slate-500">-</span>
                             ) : (
-                              <a href={`mailto:${appointment.id_owner_car.email}`} className="text-blue-600 hover:text-blue-700 font-medium">
+                              <a href={`mailto:${appointment.id_owner_car.email}`} className="text-teal-600 hover:text-teal-700 font-medium">
                                 {appointment.id_owner_car.email}
                               </a>
                             )}
@@ -1218,14 +1208,14 @@ export default function TodayPage() {
 
                       {/* Show uploaded images and PDF if available */}
                       {(appointment.images && appointment.images.length > 0) || appointment.rapport_pdf ? (
-                        <div className="bg-white rounded-lg p-4 mb-4 border border-purple-200">
-                          <h4 className="text-sm font-semibold text-gray-700 mb-3">{t('Fichiers de vérification')}</h4>
+                        <div className="bg-slate-50 rounded-lg p-3 mb-3 border border-slate-200">
+                          <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">{t('Fichiers de vérification')}</h4>
                           {appointment.images && appointment.images.length > 0 && (
                             <div className="mb-3">
-                              <p className="text-xs text-gray-600 mb-2">{t('Images')} ({appointment.images.length})</p>
+                              <p className="text-xs text-slate-600 mb-2">{t('Images')} ({appointment.images.length})</p>
                               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                 {appointment.images.slice(0, 4).map((image, index) => (
-                                  <div key={index} className="relative h-16 rounded-lg overflow-hidden border border-gray-200">
+                                  <div key={index} className="relative h-16 rounded-lg overflow-hidden border border-slate-200">
                                     <Image
                                       src={getImageUrl(image) || image}
                                       alt={`Image ${index + 1}`}
@@ -1244,7 +1234,7 @@ export default function TodayPage() {
                                 href={getImageUrl(appointment.rapport_pdf) || appointment.rapport_pdf}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-2"
+                                className="text-teal-600 hover:text-teal-700 text-sm font-medium flex items-center gap-2"
                               >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -1258,9 +1248,9 @@ export default function TodayPage() {
 
                       {/* QR Code Section */}
                       {appointment.id_car?._id && (
-                        <div className="bg-white rounded-lg p-4 mb-4 border border-purple-200">
-                          <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                            <svg className="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div className="bg-slate-50 rounded-lg p-3 mb-3 border border-slate-200">
+                          <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2 flex items-center gap-2">
+                            <svg className="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                             </svg>
                             {t('Code QR de vérification')}
@@ -1268,20 +1258,20 @@ export default function TodayPage() {
                           <div className="flex items-center gap-4">
                             {appointment.id_car.qr ? (
                               <div className="flex flex-col items-center gap-2">
-                                <div className="bg-white p-3 rounded-lg border-2 border-purple-300">
+                                <div className="bg-white p-2 rounded-lg border border-slate-200">
                                   <img 
                                     src={appointment.id_car.qr} 
                                     alt="QR Code" 
-                                    className="w-32 h-32"
+                                    className="w-24 h-24"
                                   />
                                 </div>
-                                <p className="text-xs text-gray-600 text-center">
+                                <p className="text-xs text-slate-600 text-center">
                                   Scannez ce code pour vérifier le statut
                                 </p>
                               </div>
                             ) : (
                               <div className="flex flex-col items-center gap-2">
-                                <div className="bg-white p-3 rounded-lg border-2 border-purple-300">
+                                <div className="bg-white p-2 rounded-lg border border-slate-200">
                                   <QRCode
                                     value={`${typeof window !== 'undefined' ? window.location.origin : ''}/verify-car/${appointment.id_car._id}`}
                                     size={128}
@@ -1290,7 +1280,7 @@ export default function TodayPage() {
                                     fgColor="#000000"
                                   />
                                 </div>
-                                <p className="text-xs text-gray-600 text-center">
+                                <p className="text-xs text-slate-600 text-center">
                                   Code QR généré
                                 </p>
                               </div>
@@ -1300,13 +1290,13 @@ export default function TodayPage() {
                       )}
 
                       {/* Actions */}
-                      <div className="flex flex-wrap gap-3">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => {
                             setSelectedAppointment(appointment);
                             setShowUploadModal(true);
                           }}
-                          className="px-6 py-2.5 bg-purple-500 hover:bg-purple-600 text-white rounded-lg font-semibold transition-colors text-sm flex items-center gap-2"
+                          className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold transition-colors text-xs flex items-center gap-2"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -1317,7 +1307,7 @@ export default function TodayPage() {
                         {typeof appointment.id_owner_car !== 'string' ? (
                           <a
                             href={`tel:${appointment.id_owner_car.phone}`}
-                            className="px-6 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold transition-colors text-sm flex items-center gap-2"
+                            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold transition-colors text-xs flex items-center gap-2"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -1327,7 +1317,7 @@ export default function TodayPage() {
                         ) : (
                           <button
                             disabled
-                            className="px-6 py-2.5 bg-gray-200 text-gray-500 rounded-lg font-semibold text-sm flex items-center gap-2 cursor-not-allowed"
+                            className="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-semibold text-xs flex items-center gap-2 cursor-not-allowed"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -1349,7 +1339,7 @@ export default function TodayPage() {
       {showUploadModal && selectedAppointment && (
         <>
           <div 
-            className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm z-50"
+            className="fixed inset-0 bg-slate-900/40 z-50"
             onClick={() => {
               setShowUploadModal(false);
               setSelectedAppointment(null);
@@ -1358,20 +1348,20 @@ export default function TodayPage() {
             }}
           ></div>
           <div className="fixed inset-0 flex items-center justify-center z-50 p-4 animate-fadeIn">
-            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto border border-gray-200 animate-slideUp modal-scroll-blue">
-              <div className="p-4 sm:p-6 border-b border-gray-200 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600 rounded-t-3xl">
+            <div className="bg-white rounded-xl shadow-sm w-full max-w-2xl mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto border border-slate-200 animate-slideUp modal-scroll">
+              <div className="px-4 py-3 border-b border-slate-200 bg-white rounded-t-xl">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                      <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 bg-teal-50 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                       </svg>
                     </div>
                     <div>
-                      <h2 className="text-2xl font-bold text-white font-[var(--font-poppins)]">
+                      <h2 className="text-base font-semibold text-slate-900">
                         Gérer les fichiers
                       </h2>
-                      <p className="text-sm text-blue-50 mt-1">
+                      <p className="text-xs text-slate-500 mt-0.5">
                         {selectedAppointment.id_car.brand} {selectedAppointment.id_car.model} {selectedAppointment.id_car.year}
                       </p>
                     </div>
@@ -1383,7 +1373,7 @@ export default function TodayPage() {
                       setSelectedImages([]);
                       setSelectedPdf(null);
                     }}
-                    className="text-white/80 hover:text-white hover:bg-white/20 transition-all p-2 rounded-lg"
+                    className="icon-btn"
                   >
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -1392,17 +1382,17 @@ export default function TodayPage() {
                 </div>
               </div>
 
-              <div className="p-4 sm:p-6 space-y-6">
+              <div className="p-4 space-y-3">
                 {/* Existing Images */}
                 {selectedAppointment.images && selectedAppointment.images.length > 0 && (
-                  <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                      <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
+                    <h3 className="text-sm font-semibold text-slate-900 mb-2 flex items-center gap-2">
+                      <svg className="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
                       {t('Images existantes ({n})', { n: selectedAppointment.images.length })}
                     </h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {selectedAppointment.images.map((image, index) => (
                         <div key={index} className="relative group">
                           <Image
@@ -1410,7 +1400,7 @@ export default function TodayPage() {
                             alt={`Image ${index + 1}`}
                             width={200}
                             height={200}
-                            className="w-full h-32 object-cover rounded-lg border border-gray-300 shadow-sm hover:shadow-md transition-shadow"
+                            className="w-full h-24 object-cover rounded-lg border border-slate-200"
                             unoptimized
                           />
                         </div>
@@ -1420,9 +1410,9 @@ export default function TodayPage() {
                 )}
 
                 {/* Upload Images */}
-                <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
-                  <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                    <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
+                  <label className="label flex items-center gap-2">
+                    <svg className="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                     </svg>
                     {t('Ajouter des images')}
@@ -1435,17 +1425,17 @@ export default function TodayPage() {
                       const files = Array.from(e.target.files || []);
                       setSelectedImages(files);
                     }}
-                    className="w-full px-4 py-3 border-2 border-dashed border-blue-300 rounded-lg bg-white hover:border-blue-400 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2 text-xs border border-dashed border-slate-300 rounded-lg bg-white hover:border-teal-400 transition-colors cursor-pointer"
                   />
                   {selectedImages.length > 0 && (
-                    <div className="mt-3 p-3 bg-white rounded-lg border border-blue-200">
-                      <p className="text-sm font-medium text-blue-700">{t('{n} image(s) sélectionnée(s)', { n: selectedImages.length })}</p>
+                    <div className="mt-2 px-3 py-2 bg-teal-50 rounded-lg border border-teal-200">
+                      <p className="text-sm font-medium text-teal-700">{t('{n} image(s) sélectionnée(s)', { n: selectedImages.length })}</p>
                     </div>
                   )}
                   <button
                     onClick={handleUploadImages}
                     disabled={uploadingImages || selectedImages.length === 0}
-                    className="mt-3 w-full px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="btn-primary mt-3 w-full py-2"
                   >
                     {uploadingImages ? (
                       <>
@@ -1467,9 +1457,9 @@ export default function TodayPage() {
                 </div>
 
                 {/* Upload PDF */}
-                <div className="bg-purple-50 rounded-xl p-4 border border-purple-200">
-                  <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                    <svg className="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
+                  <label className="label flex items-center gap-2">
+                    <svg className="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                     </svg>
                     {selectedAppointment.rapport_pdf ? 'Remplacer le rapport PDF' : 'Ajouter un rapport PDF'}
@@ -1479,7 +1469,7 @@ export default function TodayPage() {
                       href={getImageUrl(selectedAppointment.rapport_pdf) || selectedAppointment.rapport_pdf}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block mb-3 p-3 bg-white rounded-lg border border-purple-200 text-purple-600 hover:text-purple-700 hover:bg-purple-50 transition-colors flex items-center gap-2"
+                      className="mb-3 px-3 py-2 bg-white rounded-lg border border-slate-200 text-sm font-medium text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2"
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -1497,11 +1487,11 @@ export default function TodayPage() {
                         setSelectedPdf(file);
                       }
                     }}
-                    className="w-full px-4 py-3 border-2 border-dashed border-purple-300 rounded-lg bg-white hover:border-purple-400 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2 text-xs border border-dashed border-slate-300 rounded-lg bg-white hover:border-teal-400 transition-colors cursor-pointer"
                   />
                   {selectedPdf && (
-                    <div className="mt-3 p-3 bg-white rounded-lg border border-purple-200">
-                      <p className="text-sm font-medium text-purple-700 flex items-center gap-2">
+                    <div className="mt-2 px-3 py-2 bg-teal-50 rounded-lg border border-teal-200">
+                      <p className="text-sm font-medium text-teal-700 flex items-center gap-2">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
@@ -1512,7 +1502,7 @@ export default function TodayPage() {
                   <button
                     onClick={handleUploadPdf}
                     disabled={uploadingPdf || !selectedPdf}
-                    className="mt-3 w-full px-6 py-3 bg-purple-500 hover:bg-purple-600 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="btn-primary mt-3 w-full py-2"
                   >
                     {uploadingPdf ? (
                       <>
@@ -1542,7 +1532,7 @@ export default function TodayPage() {
       {showServiceModal && pendingFinishAppointment && user && user.workshopType === 'mechanic_paint_inspector' && (
         <>
           <div 
-            className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm z-50"
+            className="fixed inset-0 bg-slate-900/40 z-50"
             onClick={() => {
               setShowServiceModal(false);
               setPendingFinishAppointment(null);
@@ -1550,20 +1540,20 @@ export default function TodayPage() {
             }}
           ></div>
           <div className="fixed inset-0 flex items-center justify-center z-50 p-4 animate-fadeIn">
-            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto border border-gray-200 animate-slideUp">
-              <div className="p-4 sm:p-6 border-b border-gray-200 bg-gradient-to-r from-purple-500 via-purple-600 to-indigo-600 rounded-t-3xl">
+            <div className="bg-white rounded-xl shadow-sm w-full max-w-md mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto border border-slate-200 animate-slideUp">
+              <div className="px-4 py-3 border-b border-slate-200 bg-white rounded-t-xl">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                      <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 bg-teal-50 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     </div>
                     <div>
-                      <h2 className="text-2xl font-bold text-white font-[var(--font-poppins)]">
+                      <h2 className="text-base font-semibold text-slate-900">
                         {t('Sélectionner le service')}
                       </h2>
-                      <p className="text-sm text-purple-50 mt-1">
+                      <p className="text-xs text-slate-500 mt-0.5">
                         Choisissez le service à facturer
                       </p>
                     </div>
@@ -1574,7 +1564,7 @@ export default function TodayPage() {
                       setPendingFinishAppointment(null);
                       setSelectedService('mécanique');
                     }}
-                    className="text-white/80 hover:text-white hover:bg-white/20 transition-all p-2 rounded-lg"
+                    className="icon-btn"
                   >
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -1583,22 +1573,22 @@ export default function TodayPage() {
                 </div>
               </div>
 
-              <div className="p-4 sm:p-6 space-y-4">
+              <div className="p-4 space-y-3">
                 <div className="space-y-3">
                   <button
                     onClick={() => setSelectedService('mécanique')}
-                    className={`w-full p-4 rounded-xl border-2 transition-all ${
+                    className={`w-full px-3 py-2.5 rounded-lg border transition-colors ${
                       selectedService === 'mécanique'
-                        ? 'border-purple-500 bg-purple-50'
-                        : 'border-gray-200 bg-white hover:border-purple-300'
+                        ? 'border-teal-500 bg-teal-50'
+                        : 'border-slate-200 bg-white hover:border-teal-300'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                        <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${
                           selectedService === 'mécanique'
-                            ? 'border-purple-500 bg-purple-500'
-                            : 'border-gray-300'
+                            ? 'border-teal-500 bg-teal-500'
+                            : 'border-slate-300'
                         }`}>
                           {selectedService === 'mécanique' && (
                             <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -1607,8 +1597,8 @@ export default function TodayPage() {
                           )}
                         </div>
                         <div className="text-left">
-                          <p className="font-semibold text-gray-900">Mécanique</p>
-                          <p className="text-sm text-gray-600">{user.price_visit_mec?.toLocaleString() || 0} DA</p>
+                          <p className="text-sm font-semibold text-slate-900">Mécanique</p>
+                          <p className="text-xs text-slate-500">{user.price_visit_mec?.toLocaleString() || 0} DA</p>
                         </div>
                       </div>
                     </div>
@@ -1616,18 +1606,18 @@ export default function TodayPage() {
 
                   <button
                     onClick={() => setSelectedService('vérification peinture')}
-                    className={`w-full p-4 rounded-xl border-2 transition-all ${
+                    className={`w-full px-3 py-2.5 rounded-lg border transition-colors ${
                       selectedService === 'vérification peinture'
-                        ? 'border-purple-500 bg-purple-50'
-                        : 'border-gray-200 bg-white hover:border-purple-300'
+                        ? 'border-teal-500 bg-teal-50'
+                        : 'border-slate-200 bg-white hover:border-teal-300'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                        <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${
                           selectedService === 'vérification peinture'
-                            ? 'border-purple-500 bg-purple-500'
-                            : 'border-gray-300'
+                            ? 'border-teal-500 bg-teal-500'
+                            : 'border-slate-300'
                         }`}>
                           {selectedService === 'vérification peinture' && (
                             <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -1636,8 +1626,8 @@ export default function TodayPage() {
                           )}
                         </div>
                         <div className="text-left">
-                          <p className="font-semibold text-gray-900">Vérification Peinture</p>
-                          <p className="text-sm text-gray-600">{user.price_visit_paint?.toLocaleString() || 0} DA</p>
+                          <p className="text-sm font-semibold text-slate-900">Vérification Peinture</p>
+                          <p className="text-xs text-slate-500">{user.price_visit_paint?.toLocaleString() || 0} DA</p>
                         </div>
                       </div>
                     </div>
@@ -1645,18 +1635,18 @@ export default function TodayPage() {
 
                   <button
                     onClick={() => setSelectedService('mécanique & peinture')}
-                    className={`w-full p-4 rounded-xl border-2 transition-all ${
+                    className={`w-full px-3 py-2.5 rounded-lg border transition-colors ${
                       selectedService === 'mécanique & peinture'
-                        ? 'border-purple-500 bg-purple-50'
-                        : 'border-gray-200 bg-white hover:border-purple-300'
+                        ? 'border-teal-500 bg-teal-50'
+                        : 'border-slate-200 bg-white hover:border-teal-300'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                        <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${
                           selectedService === 'mécanique & peinture'
-                            ? 'border-purple-500 bg-purple-500'
-                            : 'border-gray-300'
+                            ? 'border-teal-500 bg-teal-500'
+                            : 'border-slate-300'
                         }`}>
                           {selectedService === 'mécanique & peinture' && (
                             <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -1665,8 +1655,8 @@ export default function TodayPage() {
                           )}
                         </div>
                         <div className="text-left">
-                          <p className="font-semibold text-gray-900">Mécanique & Peinture</p>
-                          <p className="text-sm text-gray-600">
+                          <p className="text-sm font-semibold text-slate-900">Mécanique & Peinture</p>
+                          <p className="text-xs text-slate-500">
                             {((user.price_visit_mec || 0) + (user.price_visit_paint || 0)).toLocaleString()} DA
                           </p>
                         </div>
@@ -1675,7 +1665,7 @@ export default function TodayPage() {
                   </button>
                 </div>
 
-                <div className="pt-4 border-t border-gray-200">
+                <div className="pt-3 border-t border-slate-200">
                   <button
                     onClick={() => {
                       if (pendingFinishAppointment) {
@@ -1688,7 +1678,7 @@ export default function TodayPage() {
                         setShowConfirmFactureModal(true);
                       }
                     }}
-                    className="w-full px-6 py-3 bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white rounded-lg font-semibold transition-all duration-200 shadow-xl hover:shadow-2xl flex items-center justify-center gap-2"
+                    className="btn-primary w-full"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -1706,27 +1696,27 @@ export default function TodayPage() {
       {showConfirmFactureModal && pendingFinishWithFacture && (
         <>
           <div 
-            className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm z-50"
+            className="fixed inset-0 bg-slate-900/40 z-50"
             onClick={() => {
               setShowConfirmFactureModal(false);
               setPendingFinishWithFacture(null);
             }}
           ></div>
           <div className="fixed inset-0 flex items-center justify-center z-50 p-4 animate-fadeIn">
-            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto border border-gray-200 animate-slideUp">
-              <div className="p-4 sm:p-6 border-b border-gray-200 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600 rounded-t-3xl">
+            <div className="bg-white rounded-xl shadow-sm w-full max-w-md mx-3 sm:mx-4 max-h-[90vh] overflow-y-auto border border-slate-200 animate-slideUp">
+              <div className="px-4 py-3 border-b border-slate-200 bg-white rounded-t-xl">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                      <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 bg-teal-50 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                       </svg>
                     </div>
                     <div>
-                      <h2 className="text-2xl font-bold text-white font-[var(--font-poppins)]">
+                      <h2 className="text-base font-semibold text-slate-900">
                         {t('Créer une facture ?')}
                       </h2>
-                      <p className="text-sm text-blue-50 mt-1">
+                      <p className="text-xs text-slate-500 mt-0.5">
                         Voulez-vous créer une facture pour cette vérification ?
                       </p>
                     </div>
@@ -1736,7 +1726,7 @@ export default function TodayPage() {
                       setShowConfirmFactureModal(false);
                       setPendingFinishWithFacture(null);
                     }}
-                    className="text-white/80 hover:text-white hover:bg-white/20 transition-all p-2 rounded-lg"
+                    className="icon-btn"
                   >
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -1745,17 +1735,17 @@ export default function TodayPage() {
                 </div>
               </div>
 
-              <div className="p-4 sm:p-6 space-y-4">
-                <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
-                  <p className="text-sm text-gray-700">
+              <div className="p-4 space-y-3">
+                <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
+                  <p className="text-sm text-slate-700">
                     Si vous choisissez <strong>"Oui"</strong>, une facture sera automatiquement créée avec les détails de la vérification.
                   </p>
-                  <p className="text-sm text-gray-600 mt-2">
+                  <p className="text-sm text-slate-600 mt-2">
                     Si vous choisissez <strong>"Non"</strong>, la vérification sera terminée sans créer de facture.
                   </p>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 pt-4">
+                <div className="flex flex-col sm:flex-row gap-2 pt-1">
                   <button
                     onClick={() => {
                       setShowConfirmFactureModal(false);
@@ -1769,7 +1759,7 @@ export default function TodayPage() {
                       }
                       setPendingFinishWithFacture(null);
                     }}
-                    className="flex-1 px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white rounded-lg font-semibold transition-all duration-200 shadow-xl hover:shadow-2xl flex items-center justify-center gap-2"
+                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -1789,7 +1779,7 @@ export default function TodayPage() {
                       }
                       setPendingFinishWithFacture(null);
                     }}
-                    className="flex-1 px-6 py-3 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white rounded-lg font-semibold transition-all duration-200 shadow-xl hover:shadow-2xl flex items-center justify-center gap-2"
+                    className="btn-secondary flex-1 py-2"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

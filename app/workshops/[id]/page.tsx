@@ -252,13 +252,10 @@ export default function WorkshopDetailsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="text-center">
-          <svg className="animate-spin h-12 w-12 text-teal-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          <p className="mt-4 text-gray-600">{t('Chargement...')}</p>
+          <div className="spinner mx-auto"></div>
+          <p className="mt-4 text-slate-600 font-medium">{t('Chargement...')}</p>
         </div>
       </div>
     );
@@ -266,10 +263,10 @@ export default function WorkshopDetailsPage() {
 
   if (error || !workshop) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-red-600 mb-4">{error || t("Atelier non trouvé")}</p>
-          <Link href="/" className="text-teal-600 hover:text-teal-700 font-semibold">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="card p-8 text-center max-w-md w-full">
+          <p className="text-red-600 font-medium mb-4">{error || t("Atelier non trouvé")}</p>
+          <Link href="/" className="btn-primary">
             {t("Retour à l'accueil")}
           </Link>
         </div>
@@ -278,19 +275,19 @@ export default function WorkshopDetailsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-teal-50">
-      <div className="container mx-auto px-4 py-12">
+    <div className="min-h-screen bg-slate-50">
+      <div className="page-container py-8 sm:py-12">
         <div className="max-w-4xl mx-auto">
           {/* Header */}
-          <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-8 mb-8 border-2 border-gray-200/50">
+          <div className="card p-5 sm:p-6 mb-6">
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
               {/* Avatar */}
               <div className="relative flex-shrink-0">
-                <div className="w-24 h-24 bg-gradient-to-br from-blue-600 via-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center text-white font-bold text-3xl shadow-xl">
+                <div className="w-20 h-20 bg-teal-600 rounded-xl flex items-center justify-center text-white font-semibold text-2xl">
                   {workshop.name.substring(0, 2).toUpperCase()}
                 </div>
                 {workshop.certifie && (
-                  <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full border-4 border-white flex items-center justify-center shadow-lg">
+                  <div className="absolute -bottom-1 -right-1 w-7 h-7 bg-emerald-600 rounded-full border-2 border-white flex items-center justify-center shadow-sm">
                     <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                     </svg>
@@ -300,32 +297,32 @@ export default function WorkshopDetailsPage() {
 
               {/* Info */}
               <div className="flex-1 text-center md:text-left">
-                <div className="flex items-center justify-center md:justify-start gap-3 mb-2">
-                  <h1 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)]">
+                <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mb-2">
+                  <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 font-[var(--font-poppins)]">
                     {workshop.name}
                   </h1>
                   {workshop.certifie && (
-                    <span className="inline-flex items-center px-3 py-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-md text-xs font-bold shadow-sm">
-                      <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <span className="badge-success">
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                       </svg>
                       {t('Certifié')}
                     </span>
                   )}
                 </div>
-                <p className="text-gray-600 mb-4">{workshop.email}</p>
-                <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                <p className="text-slate-600 text-sm sm:text-base mb-4">{workshop.email}</p>
+                <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
                   {workshop.status ? (
-                    <span className="px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-bold">
+                    <span className="badge-success">
                       {t('Atelier actif')}
                     </span>
                   ) : (
-                    <span className="px-4 py-2 bg-yellow-100 text-yellow-700 rounded-full text-sm font-bold">
+                    <span className="badge-warning">
                       {t('Atelier en attente')}
                     </span>
                   )}
                   {workshop.type && (
-                    <span className="px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-bold">
+                    <span className="inline-flex items-center rounded-md bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700 ring-1 ring-inset ring-teal-600/20">
                       {getWorkshopTypeLabel(t, workshop.type)}
                     </span>
                   )}
@@ -337,77 +334,77 @@ export default function WorkshopDetailsPage() {
           {/* Details */}
           <div className="grid md:grid-cols-2 gap-6">
             {/* Contact Info */}
-            <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-6 border-2 border-gray-200/50">
-              <h2 className="text-xl font-bold text-gray-900 mb-4 font-[var(--font-poppins)]">{t('Informations de contact')}</h2>
+            <div className="card p-5 sm:p-6">
+              <h2 className="text-lg font-semibold tracking-tight text-slate-900 mb-4 font-[var(--font-poppins)]">{t('Informations de contact')}</h2>
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-teal-100 to-cyan-100 rounded-xl flex items-center justify-center">
-                    <svg className="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="w-10 h-10 bg-teal-50 text-teal-600 rounded-lg flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                     </svg>
                   </div>
-                  <div>
-                    <p className="text-sm text-gray-500">{t('Téléphone')}</p>
-                    <a href={`tel:${workshop.phone}`} className="text-gray-900 font-semibold hover:text-teal-600 transition-colors">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-slate-500">{t('Téléphone')}</p>
+                    <a href={`tel:${workshop.phone}`} className="text-sm text-slate-900 font-semibold hover:text-teal-600 transition-colors">
                       {workshop.phone}
                     </a>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-xl flex items-center justify-center">
-                    <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="w-10 h-10 bg-teal-50 text-teal-600 rounded-lg flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
                   </div>
-                  <div>
-                    <p className="text-sm text-gray-500">{t('Email')}</p>
-                    <a href={`mailto:${workshop.email}`} className="text-gray-900 font-semibold hover:text-teal-600 transition-colors">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-slate-500">{t('Email')}</p>
+                    <a href={`mailto:${workshop.email}`} className="text-sm text-slate-900 font-semibold hover:text-teal-600 transition-colors truncate block">
                       {workshop.email}
                     </a>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-purple-100 to-pink-100 rounded-xl flex items-center justify-center">
-                    <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="w-10 h-10 bg-teal-50 text-teal-600 rounded-lg flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
                   </div>
-                  <div>
-                    <p className="text-sm text-gray-500">{t('Adresse')}</p>
-                    <p className="text-gray-900 font-semibold">{workshop.adr}</p>
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-slate-500">{t('Adresse')}</p>
+                    <p className="text-sm text-slate-900 font-semibold">{workshop.adr}</p>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Pricing */}
-            <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-6 border-2 border-gray-200/50">
-              <h2 className="text-xl font-bold text-gray-900 mb-4 font-[var(--font-poppins)]">{t('Tarifs de visite')}</h2>
+            <div className="card p-5 sm:p-6">
+              <h2 className="text-lg font-semibold tracking-tight text-slate-900 mb-4 font-[var(--font-poppins)]">{t('Tarifs de visite')}</h2>
               <div className="space-y-4">
                 {workshop.price_visit_mec && workshop.price_visit_mec > 0 && (
-                  <div className="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-200">
-                    <p className="text-sm text-gray-600 mb-1">{t('Prix de visite mécanique')}</p>
-                    <p className="text-2xl font-bold text-blue-600">{workshop.price_visit_mec.toLocaleString()} DA</p>
+                  <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                    <p className="text-sm text-slate-600 mb-1">{t('Prix de visite mécanique')}</p>
+                    <p className="text-2xl font-semibold text-teal-700">{workshop.price_visit_mec.toLocaleString()} DA</p>
                   </div>
                 )}
                 {workshop.price_visit_paint && workshop.price_visit_paint > 0 && (
-                  <div className="p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl border border-purple-200">
-                    <p className="text-sm text-gray-600 mb-1">{t('Prix de visite peinture')}</p>
-                    <p className="text-2xl font-bold text-purple-600">{workshop.price_visit_paint.toLocaleString()} DA</p>
+                  <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                    <p className="text-sm text-slate-600 mb-1">{t('Prix de visite peinture')}</p>
+                    <p className="text-2xl font-semibold text-teal-700">{workshop.price_visit_paint.toLocaleString()} DA</p>
                   </div>
                 )}
                 {(!workshop.price_visit_mec || workshop.price_visit_mec <= 0) && (!workshop.price_visit_paint || workshop.price_visit_paint <= 0) && (
-                  <p className="text-gray-500 text-center py-4">{t('Aucun tarif disponible')}</p>
+                  <p className="text-slate-500 text-center py-4 text-sm">{t('Aucun tarif disponible')}</p>
                 )}
               </div>
             </div>
           </div>
 
           {/* Ratings Section */}
-          <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-6 border-2 border-gray-200/50 mt-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)]">{t('Avis et notes')}</h2>
+          <div className="card p-5 sm:p-6 mt-6">
+            <div className="flex items-center justify-between gap-4 mb-6">
+              <h2 className="text-lg font-semibold tracking-tight text-slate-900 font-[var(--font-poppins)]">{t('Avis et notes')}</h2>
               {canRate && (
                 <button
                   onClick={() => {
@@ -420,7 +417,7 @@ export default function WorkshopDetailsPage() {
                     }
                     setShowRateModal(true);
                   }}
-                  className="px-4 py-2 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white rounded-lg font-semibold transition-all text-sm flex items-center gap-2"
+                  className="btn-primary"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
@@ -433,21 +430,18 @@ export default function WorkshopDetailsPage() {
             {/* Average Rating */}
             {loadingRates ? (
               <div className="text-center py-8">
-                <svg className="animate-spin h-8 w-8 text-teal-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
+                <div className="spinner mx-auto"></div>
               </div>
             ) : totalRatings > 0 ? (
               <>
-                <div className="flex items-center gap-4 mb-6 p-4 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl border border-yellow-200">
+                <div className="flex items-center gap-4 mb-6 p-4 bg-slate-50 rounded-xl border border-slate-200">
                   <div className="text-center">
-                    <div className="text-4xl font-bold text-gray-900">{averageRating.toFixed(1)}</div>
+                    <div className="text-3xl font-semibold text-slate-900">{averageRating.toFixed(1)}</div>
                     <div className="flex items-center gap-1 mt-1">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <svg
                           key={star}
-                          className={`w-5 h-5 ${star <= Math.round(averageRating) ? 'text-yellow-400' : 'text-gray-300'}`}
+                          className={`w-5 h-5 ${star <= Math.round(averageRating) ? 'text-amber-400' : 'text-slate-300'}`}
                           fill="currentColor"
                           viewBox="0 0 20 20"
                         >
@@ -455,24 +449,24 @@ export default function WorkshopDetailsPage() {
                         </svg>
                       ))}
                     </div>
-                    <div className="text-sm text-gray-600 mt-1">{totalRatings} {t('avis')}</div>
+                    <div className="text-xs text-slate-500 mt-1">{totalRatings} {t('avis')}</div>
                   </div>
                 </div>
 
                 {/* Ratings List */}
                 <div className="space-y-4">
                   {rates.map((rate) => (
-                    <div key={rate._id || rate.id} className="p-4 bg-gray-50 rounded-xl border border-gray-200">
+                    <div key={rate._id || rate.id} className="p-4 bg-slate-50 rounded-xl border border-slate-200">
                       <div className="flex items-start justify-between mb-2">
                         <div>
-                          <p className="font-semibold text-gray-900">
+                          <p className="font-semibold text-slate-900 text-sm">
                             {rate.id_rater?.firstName} {rate.id_rater?.lastName}
                           </p>
                           <div className="flex items-center gap-1 mt-1">
                             {[1, 2, 3, 4, 5].map((star) => (
                               <svg
                                 key={star}
-                                className={`w-4 h-4 ${star <= rate.star ? 'text-yellow-400' : 'text-gray-300'}`}
+                                className={`w-4 h-4 ${star <= rate.star ? 'text-amber-400' : 'text-slate-300'}`}
                                 fill="currentColor"
                                 viewBox="0 0 20 20"
                               >
@@ -481,12 +475,12 @@ export default function WorkshopDetailsPage() {
                             ))}
                           </div>
                         </div>
-                        <span className="text-xs text-gray-500">
+                        <span className="text-xs text-slate-500">
                           {new Date(rate.createdAt).toLocaleDateString('fr-FR')}
                         </span>
                       </div>
                       {rate.message && (
-                        <p className="text-sm text-gray-700 mt-2">{rate.message}</p>
+                        <p className="text-sm text-slate-700 mt-2">{rate.message}</p>
                       )}
                     </div>
                   ))}
@@ -494,12 +488,12 @@ export default function WorkshopDetailsPage() {
               </>
             ) : (
               <div className="text-center py-8">
-                <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                 </svg>
-                <p className="text-gray-600">{t('Aucun avis pour le moment')}</p>
+                <p className="text-sm text-slate-600">{t('Aucun avis pour le moment')}</p>
                 {canRate && (
-                  <p className="text-sm text-gray-500 mt-2">{t('Soyez le premier à noter cet atelier !')}</p>
+                  <p className="text-sm text-slate-500 mt-1">{t('Soyez le premier à noter cet atelier !')}</p>
                 )}
               </div>
             )}
@@ -509,19 +503,19 @@ export default function WorkshopDetailsPage() {
           {showRateModal && (
             <>
               <div
-                className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm z-50"
+                className="fixed inset-0 bg-slate-900/40 z-50"
                 onClick={() => setShowRateModal(false)}
               ></div>
               <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
-                <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-gray-200">
-                  <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-t-2xl">
+                <div className="bg-white rounded-2xl shadow-xl max-w-md w-full border border-slate-200">
+                  <div className="px-6 py-4 border-b border-slate-200">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-xl font-bold text-white font-[var(--font-poppins)]">
+                      <h2 className="text-lg font-semibold tracking-tight text-slate-900 font-[var(--font-poppins)]">
                         {userRate ? t('Modifier votre note') : t('Noter cet atelier')}
                       </h2>
                       <button
                         onClick={() => setShowRateModal(false)}
-                        className="text-white/80 hover:text-white hover:bg-white/20 transition-all p-2 rounded-lg"
+                        className="icon-btn"
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -532,7 +526,7 @@ export default function WorkshopDetailsPage() {
 
                   <div className="p-6">
                     <div className="mb-4">
-                      <label className="block text-sm font-semibold text-gray-700 mb-3">
+                      <label className="label mb-3">
                         {t('Votre note (1-5 étoiles)')}
                       </label>
                       <div className="flex items-center gap-2">
@@ -541,10 +535,10 @@ export default function WorkshopDetailsPage() {
                             key={star}
                             type="button"
                             onClick={() => setRatingStar(star)}
-                            className={`w-12 h-12 transition-all ${
+                            className={`w-10 h-10 transition-colors ${
                               star <= ratingStar
-                                ? 'text-yellow-400 scale-110'
-                                : 'text-gray-300 hover:text-yellow-300'
+                                ? 'text-amber-400'
+                                : 'text-slate-300 hover:text-amber-300'
                             }`}
                           >
                             <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
@@ -555,19 +549,19 @@ export default function WorkshopDetailsPage() {
                       </div>
                     </div>
 
-                    <div className="mb-4">
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    <div className="mb-5">
+                      <label className="label">
                         {t('Votre avis (optionnel)')}
                       </label>
                       <textarea
                         value={ratingMessage}
                         onChange={(e) => setRatingMessage(e.target.value)}
                         placeholder={t('Partagez votre expérience avec cet atelier...')}
-                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 resize-none"
+                        className="input resize-none"
                         rows={4}
                         maxLength={500}
                       />
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="text-xs text-slate-500 mt-1">
                         {ratingMessage.length}/500 {t('caractères')}
                       </p>
                     </div>
@@ -576,13 +570,13 @@ export default function WorkshopDetailsPage() {
                       <button
                         onClick={handleSubmitRate}
                         disabled={isSubmittingRate || ratingStar === 0}
-                        className="flex-1 px-6 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white rounded-lg font-semibold transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="btn-primary flex-1"
                       >
                         {isSubmittingRate ? t('Envoi...') : userRate ? t('Mettre à jour') : t('Envoyer')}
                       </button>
                       <button
                         onClick={() => setShowRateModal(false)}
-                        className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition-all"
+                        className="btn-secondary"
                       >
                         {t('Annuler')}
                       </button>
@@ -597,7 +591,7 @@ export default function WorkshopDetailsPage() {
           <div className="mt-8 text-center">
             <button
               onClick={() => router.back()}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white rounded-xl font-semibold transition-all duration-200 shadow-xl hover:shadow-2xl"
+              className="btn-secondary"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />

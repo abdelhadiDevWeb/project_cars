@@ -113,18 +113,17 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 10px;
+  background: #f8fafc;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #14b8a6, #0d9488);
+  background: #cbd5e1;
   border-radius: 10px;
-  border: 2px solid #f1f1f1;
+  border: 2px solid #f8fafc;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to bottom, #0d9488, #0f766e);
+  background: #94a3b8;
 }
 
 /* Smooth scroll for modals */
@@ -305,6 +304,33 @@ html {
   animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes ken-burns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.12) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: ken-burns 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns {
+    animation: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dashboard-zoom {
+    zoom: 0.85;
+    min-height: calc(100vh / 0.85);
+  }
+}
+
 @keyframes slide-in {
   from {
     opacity: 0;
@@ -407,4 +433,96 @@ html {
 /* Google Places suggestions above Leaflet / map tiles */
 .pac-container {
   z-index: 100 !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Design system: shared building blocks for a clean, professional UI */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .page-container {
+    @apply container mx-auto px-4 lg:px-8;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-teal-700;
+  }
+
+  .section-title {
+    @apply text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 font-[var(--font-poppins)];
+  }
+
+  .section-subtitle {
+    @apply mt-2 text-sm sm:text-base text-slate-500;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-teal-600 text-white shadow-sm hover:bg-teal-700;
+  }
+
+  .btn-secondary {
+    @apply border border-slate-300 bg-white text-slate-700 shadow-sm hover:border-slate-400 hover:bg-slate-50;
+  }
+
+  .btn-ghost {
+    @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+  }
+
+  .btn-lg {
+    @apply px-6 py-3 text-base;
+  }
+
+  .icon-btn {
+    @apply inline-flex items-center justify-center rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900;
+  }
+
+  .card,
+  .card-hover {
+    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+  }
+
+  .card-hover {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md;
+  }
+
+  .input {
+    @apply w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700;
+  }
+
+  .badge,
+  .badge-success,
+  .badge-warning,
+  .badge-neutral {
+    @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ring-1 ring-inset;
+  }
+
+  .badge-success {
+    @apply bg-emerald-50 text-emerald-700 ring-emerald-600/20;
+  }
+
+  .badge-warning {
+    @apply bg-amber-50 text-amber-700 ring-amber-600/20;
+  }
+
+  .badge-neutral {
+    @apply bg-slate-100 text-slate-700 ring-slate-500/10;
+  }
+
+  .nav-link {
+    @apply rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900;
+  }
+
+  .spinner {
+    @apply h-10 w-10 animate-spin rounded-full border-[3px] border-slate-200 border-t-teal-600;
+  }
 }

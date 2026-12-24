@@ -7,12 +7,6 @@ import { useUser } from "../../../contexts/UserContext";
 import { useRouter } from "next/navigation";
 import { getImageUrl } from "../../../utils/backend";
 import { useT } from "../../../utils/i18n";
-import {
-  dashboardPageClassWorkshop,
-  dashboardTitleClass,
-  dashboardSubtitleClass,
-  dashboardCardClass,
-} from "../../../hooks/useDashboardSidebar";
 import WorkshopLocationPicker, {
   type WorkshopLocationValue,
 } from "../../../components/WorkshopLocationPicker";
@@ -465,13 +459,10 @@ export default function WorkshopProfilePage() {
 
   if (isLoading) {
     return (
-      <div className={`${dashboardPageClassWorkshop} flex items-center justify-center min-h-[50vh]`}>
+      <div className="flex min-h-[50vh] items-center justify-center">
         <div className="text-center">
-          <svg className="animate-spin h-12 w-12 text-blue-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          <p className="mt-4 text-gray-600">{t('Chargement...')}</p>
+          <div className="spinner h-8 w-8 mx-auto" />
+          <p className="mt-3 text-sm text-slate-500">{t('Chargement...')}</p>
         </div>
       </div>
     );
@@ -482,24 +473,24 @@ export default function WorkshopProfilePage() {
   }
 
   return (
-    <div className={dashboardPageClassWorkshop}>
-      <div className="mb-4 sm:mb-6">
-        <h1 className={dashboardTitleClass}>{t('Profil')}</h1>
-        <p className={dashboardSubtitleClass}>{t('Gérez vos informations personnelles et paramètres')}</p>
+    <div className="min-w-0 max-w-full">
+      <div className="mb-4">
+        <h1 className="text-xl font-semibold text-slate-900">{t('Profil')}</h1>
+        <p className="mt-0.5 text-sm text-slate-500">{t('Gérez vos informations personnelles et paramètres')}</p>
       </div>
 
       {/* Warning messages based on workshop type */}
       {user.workshopType === 'mechanic' && (!user.price_visit_mec || user.price_visit_mec === 0) && (
-        <div className="mb-6 bg-red-50 border-2 border-red-400 rounded-xl p-6 shadow-lg">
-          <div className="flex items-start gap-4">
+        <div className="mb-4 bg-red-50 border border-red-200 rounded-xl p-4">
+          <div className="flex items-start gap-3">
             <div className="flex-shrink-0">
-              <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-bold text-red-900 mb-2">{t('Prix de visite mécanique requis')}</h3>
-              <p className="text-red-800 mb-3">
+              <h3 className="text-sm font-semibold text-red-900 mb-1">{t('Prix de visite mécanique requis')}</h3>
+              <p className="text-sm text-red-800 mb-2">
                 {t("En tant qu'atelier de mécanique, vous devez définir votre prix de visite mécanique pour accéder à votre dashboard. Ce prix sera visible par les clients lors de la réservation d'un rendez-vous.")}
               </p>
               <p className="text-sm text-red-700 font-medium">
@@ -511,16 +502,16 @@ export default function WorkshopProfilePage() {
       )}
       
       {user.workshopType === 'paint_vehicle' && (!user.price_visit_paint || user.price_visit_paint === 0) && (
-        <div className="mb-6 bg-red-50 border-2 border-red-400 rounded-xl p-6 shadow-lg">
-          <div className="flex items-start gap-4">
+        <div className="mb-4 bg-red-50 border border-red-200 rounded-xl p-4">
+          <div className="flex items-start gap-3">
             <div className="flex-shrink-0">
-              <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-bold text-red-900 mb-2">{t('Prix de visite peinture requis')}</h3>
-              <p className="text-red-800 mb-3">
+              <h3 className="text-sm font-semibold text-red-900 mb-1">{t('Prix de visite peinture requis')}</h3>
+              <p className="text-sm text-red-800 mb-2">
                 {t("En tant qu'atelier de peinture véhicule, vous devez définir votre prix de visite peinture pour accéder à votre dashboard. Ce prix sera visible par les clients lors de la réservation d'un rendez-vous.")}
               </p>
               <p className="text-sm text-red-700 font-medium">
@@ -533,16 +524,16 @@ export default function WorkshopProfilePage() {
       
       {user.workshopType === 'mechanic_paint_inspector' && (
         ((!user.price_visit_mec || user.price_visit_mec === 0) || (!user.price_visit_paint || user.price_visit_paint === 0)) && (
-          <div className="mb-6 bg-red-50 border-2 border-red-400 rounded-xl p-6 shadow-lg">
-            <div className="flex items-start gap-4">
+          <div className="mb-4 bg-red-50 border border-red-200 rounded-xl p-4">
+            <div className="flex items-start gap-3">
               <div className="flex-shrink-0">
-                <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
               </div>
               <div className="flex-1">
-                <h3 className="text-lg font-bold text-red-900 mb-2">{t('Prix de visite requis')}</h3>
-                <p className="text-red-800 mb-3">
+                <h3 className="text-sm font-semibold text-red-900 mb-1">{t('Prix de visite requis')}</h3>
+                <p className="text-sm text-red-800 mb-2">
                   {t("En tant qu'atelier de mécanique et peinture inspecteur, vous devez définir les deux prix de visite (mécanique et peinture) pour accéder à votre dashboard. Ces prix seront visibles par les clients lors de la réservation d'un rendez-vous.")}
                 </p>
                 <ul className="text-sm text-red-700 font-medium list-disc list-inside space-y-1">
@@ -565,7 +556,7 @@ export default function WorkshopProfilePage() {
       <div className="max-w-4xl mx-auto">
         {/* Error/Success Messages */}
         {error && (
-          <div className="mb-6 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg" role="alert">
+          <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2.5 rounded-lg" role="alert">
             <div className="flex items-center justify-between mb-2">
               <span className="font-semibold">{error}</span>
               <button onClick={() => { setError(''); setErrors([]); }} className="text-red-700 hover:text-red-900">
@@ -585,9 +576,9 @@ export default function WorkshopProfilePage() {
         )}
 
         {success && (
-          <div className="mb-6 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg flex items-center justify-between" role="alert">
+          <div className="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm px-3 py-2.5 rounded-lg flex items-center justify-between" role="alert">
             <span>{success}</span>
-            <button onClick={() => setSuccess('')} className="text-green-700 hover:text-green-900">
+            <button onClick={() => setSuccess('')} className="text-emerald-700 hover:text-emerald-900">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
               </svg>
@@ -596,11 +587,11 @@ export default function WorkshopProfilePage() {
         )}
 
         {/* Profile Header */}
-        <div className={`${dashboardCardClass} mb-4 sm:mb-6`}>
-          <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+        <div className={`card p-4 mb-4`}>
+          <div className="flex flex-col sm:flex-row items-center gap-3">
             <div className="relative">
               {profileImage ? (
-                <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-blue-500 shadow-lg">
+                <div className="relative w-16 h-16 rounded-full overflow-hidden border border-teal-500">
                   <Image
                     src={getImageUrl(profileImage) || '/images/default-avatar.png'}
                     alt={user.name || 'Atelier'}
@@ -610,7 +601,7 @@ export default function WorkshopProfilePage() {
                   />
                 </div>
               ) : (
-                <div className="w-24 h-24 bg-gradient-to-br from-blue-600 to-indigo-500 rounded-full flex items-center justify-center text-white font-bold text-3xl shadow-lg border-4 border-blue-500">
+                <div className="w-16 h-16 bg-teal-600 rounded-full flex items-center justify-center text-white font-semibold text-xl">
                   {user.name ? user.name.substring(0, 2).toUpperCase() : 'AT'}
                 </div>
               )}
@@ -625,7 +616,7 @@ export default function WorkshopProfilePage() {
               />
               <label
                 htmlFor="profile-image-upload"
-                className={`absolute bottom-0 right-0 bg-blue-500 hover:bg-blue-600 text-white rounded-full p-2 cursor-pointer shadow-lg transition-colors ${isUploadingImage || isDeletingImage ? 'opacity-50 cursor-not-allowed' : ''}`}
+                className={`absolute bottom-0 right-0 bg-teal-600 hover:bg-teal-700 text-white rounded-full p-1.5 cursor-pointer shadow-sm transition-colors ${isUploadingImage || isDeletingImage ? 'opacity-50 cursor-not-allowed' : ''}`}
                     title={t('Modifier la photo de profil')}
               >
                 {isUploadingImage ? (
@@ -644,7 +635,7 @@ export default function WorkshopProfilePage() {
                 <button
                   onClick={handleImageDelete}
                   disabled={isDeletingImage || isUploadingImage}
-                  className="absolute top-0 right-0 bg-red-500 hover:bg-red-600 text-white rounded-full p-1.5 cursor-pointer shadow-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="absolute top-0 right-0 bg-red-600 hover:bg-red-700 text-white rounded-full p-1 cursor-pointer shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   title={t('Supprimer la photo de profil')}
                 >
                   {isDeletingImage ? (
@@ -661,14 +652,14 @@ export default function WorkshopProfilePage() {
               )}
             </div>
             <div className="flex-1">
-              <h2 className="text-2xl font-bold text-gray-900 font-[var(--font-poppins)]">
+              <h2 className="text-base font-semibold text-slate-900">
                 {user.name || t("Nom de l'atelier")}
               </h2>
-              <p className="text-gray-600">{user.email}</p>
-              <p className="text-gray-600">{user.phone}</p>
-              <div className="flex items-center gap-2 mt-2">
+              <p className="text-sm text-slate-600">{user.email}</p>
+              <p className="text-sm text-slate-600">{user.phone}</p>
+              <div className="flex flex-wrap items-center gap-1.5 mt-2">
                 {user.certifie && (
-                  <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold flex items-center gap-1">
+                  <span className="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-md text-xs font-semibold flex items-center gap-1">
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                     </svg>
@@ -676,16 +667,16 @@ export default function WorkshopProfilePage() {
                   </span>
                 )}
                 {user.status ? (
-                  <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-bold">
+                  <span className="px-2 py-0.5 bg-teal-100 text-teal-700 rounded-md text-xs font-semibold">
                     {t('Compte actif')}
                   </span>
                 ) : (
-                  <span className="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-bold">
+                  <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-md text-xs font-semibold">
                     {t('Compte en attente')}
                   </span>
                 )}
                 {user.workshopType && (
-                  <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-bold">
+                  <span className="px-2 py-0.5 bg-teal-100 text-teal-700 rounded-md text-xs font-semibold">
                     {user.workshopType === 'mechanic' ? t('Mécanique') : 
                      user.workshopType === 'paint_vehicle' ? t('Peinture véhicule') : 
                      user.workshopType === 'mechanic_paint_inspector' ? t('Mécanique & Peinture Inspecteur') : 
@@ -698,24 +689,24 @@ export default function WorkshopProfilePage() {
         </div>
 
         {/* Tabs */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-200 mb-6">
-          <div className="flex flex-col sm:flex-row border-b border-gray-200 overflow-x-auto">
+        <div className="card mb-4">
+          <div className="flex flex-col sm:flex-row border-b border-slate-200 overflow-x-auto">
             <button
               onClick={() => setActiveTab('profile')}
-              className={`flex-1 w-full sm:w-auto px-4 sm:px-6 py-4 font-semibold transition-colors ${
+              className={`flex-1 w-full sm:w-auto px-4 py-2.5 text-sm font-semibold transition-colors ${
                 activeTab === 'profile'
-                  ? 'text-blue-600 border-b-2 border-blue-600'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'text-teal-600 border-b-2 border-teal-600'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {t("Informations de l'atelier")}
             </button>
             <button
               onClick={() => setActiveTab('password')}
-              className={`flex-1 w-full sm:w-auto px-4 sm:px-6 py-4 font-semibold transition-colors ${
+              className={`flex-1 w-full sm:w-auto px-4 py-2.5 text-sm font-semibold transition-colors ${
                 activeTab === 'password'
-                  ? 'text-blue-600 border-b-2 border-blue-600'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'text-teal-600 border-b-2 border-teal-600'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {t('Mot de passe')}
@@ -724,12 +715,12 @@ export default function WorkshopProfilePage() {
           </div>
 
           {/* Tab Content */}
-          <div className="p-6">
+          <div className="p-4">
             {activeTab === 'profile' && (
-              <form onSubmit={handleProfileSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <form onSubmit={handleProfileSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="name" className="label">
                       {t("Nom de l'atelier")} *
                     </label>
                     <input
@@ -739,12 +730,12 @@ export default function WorkshopProfilePage() {
                       required
                       value={formData.name}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="input"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="email" className="label">
                       {t('Email')}
                     </label>
                     <input
@@ -753,13 +744,13 @@ export default function WorkshopProfilePage() {
                       name="email"
                       disabled
                       value={formData.email}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed"
+                      className="input bg-slate-50 text-slate-500 cursor-not-allowed"
                     />
-                    <p className="text-xs text-gray-500 mt-1">{t("L'email ne peut pas être modifié")}</p>
+                    <p className="text-xs text-slate-500 mt-1">{t("L'email ne peut pas être modifié")}</p>
                   </div>
 
                   <div>
-                    <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="phone" className="label">
                       {t('Téléphone')} *
                     </label>
                     <input
@@ -769,12 +760,12 @@ export default function WorkshopProfilePage() {
                       required
                       value={formData.phone}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="input"
                     />
                   </div>
 
                   <div className="md:col-span-2">
-                    <label htmlFor="adr" className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="adr" className="label">
                       {t('Adresse')} *
                     </label>
                     <input
@@ -784,12 +775,12 @@ export default function WorkshopProfilePage() {
                       required
                       value={formData.adr}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="input"
                     />
                   </div>
 
-                  <div className="md:col-span-2 rounded-xl border border-blue-100 bg-blue-50/50 p-4">
-                    <p className="mb-3 text-sm font-semibold text-gray-800">
+                  <div className="md:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <p className="mb-2 text-sm font-semibold text-slate-800">
                       {t('Localisation sur la carte')}
                     </p>
                     <WorkshopLocationPicker
@@ -811,7 +802,7 @@ export default function WorkshopProfilePage() {
                   {/* Price fields based on workshop type */}
                   {user.workshopType === 'mechanic' && (
                     <div>
-                      <label htmlFor="price_visit_mec" className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="price_visit_mec" className="label">
                         {t('Prix de visite mécanique (DA) *')}
                       </label>
                       <input
@@ -824,15 +815,15 @@ export default function WorkshopProfilePage() {
                         value={formData.price_visit_mec}
                         onChange={handleChange}
                         placeholder={t('Ex: 5000')}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="input"
                       />
-                      <p className="text-xs text-gray-500 mt-1">{t('Ce prix sera visible par les clients lors de la réservation')}</p>
+                      <p className="text-xs text-slate-500 mt-1">{t('Ce prix sera visible par les clients lors de la réservation')}</p>
                     </div>
                   )}
                   
                   {user.workshopType === 'paint_vehicle' && (
                     <div>
-                      <label htmlFor="price_visit_paint" className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="price_visit_paint" className="label">
                         {t('Prix de visite peinture (DA) *')}
                       </label>
                       <input
@@ -845,16 +836,16 @@ export default function WorkshopProfilePage() {
                         value={formData.price_visit_paint}
                         onChange={handleChange}
                         placeholder={t('Ex: 5000')}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="input"
                       />
-                      <p className="text-xs text-gray-500 mt-1">{t('Ce prix sera visible par les clients lors de la réservation')}</p>
+                      <p className="text-xs text-slate-500 mt-1">{t('Ce prix sera visible par les clients lors de la réservation')}</p>
                     </div>
                   )}
                   
                   {user.workshopType === 'mechanic_paint_inspector' && (
                     <>
                       <div>
-                        <label htmlFor="price_visit_mec" className="block text-sm font-medium text-gray-700 mb-2">
+                        <label htmlFor="price_visit_mec" className="label">
                           {t('Prix de visite mécanique (DA) *')}
                         </label>
                         <input
@@ -867,12 +858,12 @@ export default function WorkshopProfilePage() {
                           value={formData.price_visit_mec}
                           onChange={handleChange}
                           placeholder={t('Ex: 5000')}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          className="input"
                         />
-                        <p className="text-xs text-gray-500 mt-1">{t('Ce prix sera visible par les clients lors de la réservation')}</p>
+                        <p className="text-xs text-slate-500 mt-1">{t('Ce prix sera visible par les clients lors de la réservation')}</p>
                       </div>
                       <div>
-                        <label htmlFor="price_visit_paint" className="block text-sm font-medium text-gray-700 mb-2">
+                        <label htmlFor="price_visit_paint" className="label">
                           {t('Prix de visite peinture (DA) *')}
                         </label>
                         <input
@@ -885,19 +876,19 @@ export default function WorkshopProfilePage() {
                           value={formData.price_visit_paint}
                           onChange={handleChange}
                           placeholder={t('Ex: 5000')}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          className="input"
                         />
-                        <p className="text-xs text-gray-500 mt-1">{t('Ce prix sera visible par les clients lors de la réservation')}</p>
+                        <p className="text-xs text-slate-500 mt-1">{t('Ce prix sera visible par les clients lors de la réservation')}</p>
                       </div>
                     </>
                   )}
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                <div className="flex flex-col sm:flex-row gap-3 pt-1">
                   <button
                     type="submit"
                     disabled={isUpdating}
-                    className="w-full sm:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="btn-primary w-full sm:w-auto"
                   >
                     {isUpdating ? t('Mise à jour...') : t('Enregistrer les modifications')}
                   </button>
@@ -906,9 +897,9 @@ export default function WorkshopProfilePage() {
             )}
 
             {activeTab === 'password' && (
-              <form onSubmit={handlePasswordSubmit} className="space-y-6">
+              <form onSubmit={handlePasswordSubmit} className="space-y-4">
                 <div>
-                  <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="currentPassword" className="label">
                     {t('Mot de passe actuel')} *
                   </label>
                   <input
@@ -918,12 +909,12 @@ export default function WorkshopProfilePage() {
                     required
                     value={passwordData.currentPassword}
                     onChange={handlePasswordChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="input"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="newPassword" className="label">
                     {t('Nouveau mot de passe')} *
                   </label>
                   <input
@@ -933,12 +924,12 @@ export default function WorkshopProfilePage() {
                     required
                     value={passwordData.newPassword}
                     onChange={handlePasswordChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="input"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="confirmPassword" className="label">
                     {t('Confirmer le nouveau mot de passe')} *
                   </label>
                   <input
@@ -948,15 +939,15 @@ export default function WorkshopProfilePage() {
                     required
                     value={passwordData.confirmPassword}
                     onChange={handlePasswordChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="input"
                   />
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                <div className="flex flex-col sm:flex-row gap-3 pt-1">
                   <button
                     type="submit"
                     disabled={isChangingPassword}
-                    className="w-full sm:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="btn-primary w-full sm:w-auto"
                   >
                     {isChangingPassword ? t('Changement en cours...') : t('Changer le mot de passe')}
                   </button>

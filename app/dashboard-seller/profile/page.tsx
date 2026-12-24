@@ -389,13 +389,10 @@ export default function ProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100 flex items-center justify-center min-h-screen">
+      <div className="max-w-full overflow-x-hidden flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <svg className="animate-spin h-12 w-12 text-teal-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          <p className="mt-4 text-gray-600">{t('Chargement...')}</p>
+          <div className="spinner mx-auto" />
+          <p className="mt-4 text-slate-600">{t('Chargement...')}</p>
         </div>
       </div>
     );
@@ -406,16 +403,16 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100">
-      <div className="mb-6">
-        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">{t('Profil')}</h1>
-        <p className="text-gray-600">{t('Gérez vos informations personnelles et paramètres')}</p>
+    <div className="max-w-full overflow-x-hidden">
+      <div className="mb-4">
+        <h1 className="text-xl font-semibold text-slate-900">{t('Profil')}</h1>
+        <p className="mt-0.5 text-sm text-slate-500">{t('Gérez vos informations personnelles et paramètres')}</p>
       </div>
 
       <div className="max-w-4xl mx-auto">
         {/* Error/Success Messages */}
         {error && (
-          <div className="mb-6 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg" role="alert">
+          <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-2 rounded-lg" role="alert">
             <div className="flex items-center justify-between mb-2">
               <span className="font-semibold">{error}</span>
               <button onClick={() => { setError(''); setErrors([]); }} className="text-red-700 hover:text-red-900">
@@ -435,9 +432,9 @@ export default function ProfilePage() {
         )}
 
         {success && (
-          <div className="mb-6 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg flex items-center justify-between" role="alert">
+          <div className="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm px-4 py-2 rounded-lg flex items-center justify-between" role="alert">
             <span>{success}</span>
-            <button onClick={() => setSuccess('')} className="text-green-700 hover:text-green-900">
+            <button onClick={() => setSuccess('')} className="text-emerald-700 hover:text-emerald-900">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
               </svg>
@@ -446,11 +443,11 @@ export default function ProfilePage() {
         )}
 
         {/* Profile Header */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 mb-6">
-          <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+        <div className="card p-4 mb-4">
+          <div className="flex flex-col sm:flex-row items-center gap-4">
             <div className="relative">
               {profileImage ? (
-                <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-teal-500 shadow-lg">
+                <div className="relative w-20 h-20 rounded-full overflow-hidden ring-2 ring-teal-500 ring-offset-2">
                   <Image
                     src={getImageUrl(profileImage) || '/images/default-avatar.png'}
                     alt={`${user.firstName} ${user.lastName}`}
@@ -460,7 +457,7 @@ export default function ProfilePage() {
                   />
                 </div>
               ) : (
-                <div className="w-24 h-24 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-full flex items-center justify-center text-white font-bold text-3xl shadow-lg border-4 border-teal-500">
+                <div className="w-20 h-20 bg-teal-600 rounded-full flex items-center justify-center text-white font-semibold text-lg ring-2 ring-teal-500 ring-offset-2">
                   {user.firstName?.[0] || 'U'}{user.lastName?.[0] || ''}
                 </div>
               )}
@@ -475,7 +472,7 @@ export default function ProfilePage() {
               />
               <label
                 htmlFor="profile-image-upload"
-                className={`absolute bottom-0 right-0 bg-teal-500 hover:bg-teal-600 text-white rounded-full p-2 cursor-pointer shadow-lg transition-colors ${isUploadingImage || isDeletingImage ? 'opacity-50 cursor-not-allowed' : ''}`}
+                className={`absolute bottom-0 right-0 bg-teal-600 hover:bg-teal-700 text-white rounded-full p-2 cursor-pointer shadow-sm transition-colors ${isUploadingImage || isDeletingImage ? 'opacity-50 cursor-not-allowed' : ''}`}
                 title={t("Modifier la photo de profil")}
               >
                 {isUploadingImage ? (
@@ -494,7 +491,7 @@ export default function ProfilePage() {
                 <button
                   onClick={handleImageDelete}
                   disabled={isDeletingImage || isUploadingImage}
-                  className="absolute top-0 right-0 bg-red-500 hover:bg-red-600 text-white rounded-full p-1.5 cursor-pointer shadow-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="absolute top-0 right-0 bg-red-500 hover:bg-red-600 text-white rounded-full p-1.5 cursor-pointer shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   title={t('Supprimer la photo de profil')}
                 >
                   {isDeletingImage ? (
@@ -511,18 +508,18 @@ export default function ProfilePage() {
               )}
             </div>
             <div className="flex-1">
-              <h2 className="text-2xl font-bold text-gray-900 font-[var(--font-poppins)]">
+              <h2 className="text-lg font-semibold text-slate-900">
                 {user.firstName} {user.lastName}
               </h2>
-              <p className="text-gray-600">{user.email}</p>
-              <p className="text-gray-600">{user.phone}</p>
+              <p className="text-slate-600">{user.email}</p>
+              <p className="text-slate-600">{user.phone}</p>
               <div className="flex items-center gap-2 mt-2">
                 {user.status ? (
-                <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">
+                <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold">
                     {t('Compte activé')}
                   </span>
                 ) : (
-                  <span className="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-bold">
+                  <span className="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">
                     {t('Compte en attente')}
                 </span>
                 )}
@@ -532,34 +529,34 @@ export default function ProfilePage() {
         </div>
 
         {/* Tabs */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-200 mb-6">
-          <div className="flex flex-col sm:flex-row border-b border-gray-200 overflow-x-auto">
+        <div className="card mb-4">
+          <div className="flex flex-col sm:flex-row border-b border-slate-200 overflow-x-auto">
             <button
               onClick={() => setActiveTab('profile')}
-              className={`flex-1 min-w-0 px-4 sm:px-6 py-4 font-semibold transition-colors text-sm sm:text-base ${
+              className={`flex-1 min-w-0 px-4 py-4 font-semibold transition-colors text-sm sm:text-base ${
                 activeTab === 'profile'
                   ? 'text-teal-600 border-b-2 border-teal-600'
-                  : 'text-gray-600 hover:text-gray-900'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {t('Informations personnelles')}
             </button>
             <button
               onClick={() => setActiveTab('password')}
-              className={`flex-1 min-w-0 px-4 sm:px-6 py-4 font-semibold transition-colors text-sm sm:text-base ${
+              className={`flex-1 min-w-0 px-4 py-4 font-semibold transition-colors text-sm sm:text-base ${
                 activeTab === 'password'
                   ? 'text-teal-600 border-b-2 border-teal-600'
-                  : 'text-gray-600 hover:text-gray-900'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {t('Mot de passe')}
             </button>
             <button
               onClick={() => setActiveTab('settings')}
-              className={`flex-1 min-w-0 px-4 sm:px-6 py-4 font-semibold transition-colors text-sm sm:text-base ${
+              className={`flex-1 min-w-0 px-4 py-4 font-semibold transition-colors text-sm sm:text-base ${
                 activeTab === 'settings'
                   ? 'text-teal-600 border-b-2 border-teal-600'
-                  : 'text-gray-600 hover:text-gray-900'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {t('Paramètres')}
@@ -567,12 +564,12 @@ export default function ProfilePage() {
           </div>
 
           {/* Tab Content */}
-          <div className="p-6">
+          <div className="p-4">
             {activeTab === 'profile' && (
-              <form onSubmit={handleProfileSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <form onSubmit={handleProfileSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="firstName" className="label">
                       {t('Prénom')} *
                     </label>
                     <input
@@ -582,12 +579,12 @@ export default function ProfilePage() {
                       required
                       value={formData.firstName}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                      className="input"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="lastName" className="label">
                       {t('Nom')} *
                     </label>
                     <input
@@ -597,12 +594,12 @@ export default function ProfilePage() {
                       required
                       value={formData.lastName}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                      className="input"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="email" className="label">
                       {t('Email')}
                     </label>
                     <input
@@ -611,13 +608,13 @@ export default function ProfilePage() {
                       name="email"
                       disabled
                       value={formData.email}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed"
+                      className="input cursor-not-allowed"
                     />
-                    <p className="text-xs text-gray-500 mt-1">{t("L'email ne peut pas être modifié")}</p>
+                    <p className="text-xs text-slate-500 mt-1">{t("L'email ne peut pas être modifié")}</p>
                   </div>
 
                   <div>
-                    <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="phone" className="label">
                       {t('Téléphone')} *
                     </label>
                     <input
@@ -627,7 +624,7 @@ export default function ProfilePage() {
                       required
                       value={formData.phone}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                      className="input"
                     />
                   </div>
 
@@ -637,7 +634,7 @@ export default function ProfilePage() {
                   <button
                     type="submit"
                     disabled={isUpdating}
-                    className="w-full sm:w-auto px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isUpdating ? t('Mise à jour...') : t('Enregistrer les modifications')}
                   </button>
@@ -646,9 +643,9 @@ export default function ProfilePage() {
             )}
 
             {activeTab === 'password' && (
-              <form onSubmit={handlePasswordSubmit} className="space-y-6">
+              <form onSubmit={handlePasswordSubmit} className="space-y-4">
                 <div>
-                  <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="currentPassword" className="label">
                     {t('Mot de passe actuel')} *
                   </label>
                   <input
@@ -658,12 +655,12 @@ export default function ProfilePage() {
                     required
                     value={passwordData.currentPassword}
                     onChange={handlePasswordChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                    className="input"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="newPassword" className="label">
                     {t('Nouveau mot de passe')} *
                   </label>
                   <input
@@ -673,12 +670,12 @@ export default function ProfilePage() {
                     required
                     value={passwordData.newPassword}
                     onChange={handlePasswordChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                    className="input"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="confirmPassword" className="label">
                     {t('Confirmer le nouveau mot de passe')} *
                   </label>
                   <input
@@ -688,7 +685,7 @@ export default function ProfilePage() {
                     required
                     value={passwordData.confirmPassword}
                     onChange={handlePasswordChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                    className="input"
                   />
                 </div>
 
@@ -696,7 +693,7 @@ export default function ProfilePage() {
                   <button
                     type="submit"
                     disabled={isChangingPassword}
-                    className="w-full sm:w-auto px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isChangingPassword ? t('Changement en cours...') : t('Changer le mot de passe')}
                   </button>
@@ -705,20 +702,20 @@ export default function ProfilePage() {
             )}
 
             {activeTab === 'settings' && (
-              <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 bg-gray-50 rounded-lg">
+              <div className="space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 bg-slate-50 rounded-lg">
                   <div>
-                    <h3 className="font-semibold text-gray-900">{t('Profil public')}</h3>
-                    <p className="text-sm text-gray-600">{t('Rendre votre profil visible aux acheteurs')}</p>
+                    <h3 className="font-semibold text-slate-900">{t('Profil public')}</h3>
+                    <p className="text-sm text-slate-600">{t('Rendre votre profil visible aux acheteurs')}</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" className="sr-only peer" defaultChecked />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-teal-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-600"></div>
+                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-teal-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-600"></div>
                   </label>
                 </div>
 
-                <div className="pt-6 border-t border-gray-200">
-                  <button className="w-full sm:w-auto px-6 py-3 bg-red-500 hover:bg-red-600 text-white rounded-lg font-semibold transition-colors">
+                <div className="pt-4 border-t border-slate-200">
+                  <button className="w-full sm:w-auto px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-semibold transition-colors">
                     {t('Supprimer mon compte')}
                   </button>
                 </div>

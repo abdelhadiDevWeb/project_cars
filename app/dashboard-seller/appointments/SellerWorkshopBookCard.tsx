@@ -51,22 +51,22 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
   const workshopId = workshop._id || workshop.id;
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-5 hover:shadow-xl transition-all duration-300 flex flex-col">
+    <div className="card-hover p-5 transition-all duration-300 flex flex-col">
       {/* Header */}
       <div className="flex items-start justify-between mb-3">
         <div className="flex-1 min-w-0">
           <Link
             href={`/workshops/${workshopId}`}
-            className="text-lg font-bold text-gray-900 font-[var(--font-poppins)] hover:text-teal-600 transition-colors truncate block"
+            className="text-lg font-bold text-slate-900 hover:text-teal-600 transition-colors truncate block"
           >
             {workshop.name}
           </Link>
-          <span className="text-xs text-gray-500 mt-0.5 block">
+          <span className="text-xs text-slate-500 mt-0.5 block">
             {getWorkshopTypeLabel(t, workshop.type)}
           </span>
         </div>
         {workshop.certifie && (
-          <span className="ml-2 flex-shrink-0 inline-flex items-center gap-1 px-2 py-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg text-xs font-bold shadow-sm">
+          <span className="ml-2 flex-shrink-0 inline-flex items-center gap-1 px-2 py-1 bg-emerald-600 text-white rounded-lg text-xs font-bold shadow-sm">
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
             </svg>
@@ -76,8 +76,8 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
       </div>
 
       {/* Address */}
-      <div className="flex items-start gap-2 text-sm text-gray-600 mb-2">
-        <svg className="w-4 h-4 text-gray-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="flex items-start gap-2 text-sm text-slate-600 mb-2">
+        <svg className="w-4 h-4 text-slate-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
@@ -95,7 +95,7 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
             {[1, 2, 3, 4, 5].map((s) => (
               <svg
                 key={s}
-                className={`w-4 h-4 ${s <= Math.round(workshop.averageRating!) ? "text-yellow-400" : "text-gray-300"}`}
+                className={`w-4 h-4 ${s <= Math.round(workshop.averageRating!) ? "text-amber-400" : "text-slate-300"}`}
                 fill="currentColor"
                 viewBox="0 0 20 20"
               >
@@ -103,11 +103,11 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
               </svg>
             ))}
           </div>
-          <span className="text-gray-600 font-medium">
+          <span className="text-slate-600 font-medium">
             {workshop.averageRating.toFixed(1)}
           </span>
           {workshop.totalRatings != null && (
-            <span className="text-gray-400 text-xs">({workshop.totalRatings})</span>
+            <span className="text-slate-400 text-xs">({workshop.totalRatings})</span>
           )}
         </div>
       )}
@@ -115,19 +115,19 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
       {/* Prices */}
       <div className="flex flex-wrap gap-2 mb-4">
         {hasMec && (
-          <div className="px-3 py-1.5 bg-gradient-to-r from-teal-50 to-cyan-50 border border-teal-200 rounded-lg text-xs">
-            <span className="text-gray-500">{t("Mécanique")}: </span>
+          <div className="px-3 py-1.5 bg-teal-50 border border-teal-200 rounded-lg text-xs">
+            <span className="text-slate-500">{t("Mécanique")}: </span>
             <span className="font-bold text-teal-700">{workshop.price_visit_mec!.toLocaleString()} DA</span>
           </div>
         )}
         {hasPaint && (
-          <div className="px-3 py-1.5 bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-lg text-xs">
-            <span className="text-gray-500">{t("Peinture")}: </span>
-            <span className="font-bold text-orange-700">{workshop.price_visit_paint!.toLocaleString()} DA</span>
+          <div className="px-3 py-1.5 bg-amber-50 border border-amber-200 rounded-lg text-xs">
+            <span className="text-slate-500">{t("Peinture")}: </span>
+            <span className="font-bold text-amber-700">{workshop.price_visit_paint!.toLocaleString()} DA</span>
           </div>
         )}
         {!hasMec && !hasPaint && (
-          <div className="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-500 italic">
+          <div className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-500 italic">
             {t("Prix non encore définis")}
           </div>
         )}
@@ -140,8 +140,8 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
           disabled={!hasAnyPrice}
           className={`w-full sm:flex-1 px-4 py-2.5 rounded-xl font-semibold transition-all text-sm flex items-center justify-center gap-2 ${
             hasAnyPrice
-              ? "bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white shadow-md hover:shadow-lg"
-              : "bg-gray-200 text-gray-400 cursor-not-allowed"
+              ? "bg-teal-600 hover:bg-teal-700 text-white shadow-md hover:shadow-md"
+              : "bg-slate-200 text-slate-400 cursor-not-allowed"
           }`}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -154,7 +154,7 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
             href={`https://www.google.com/maps/dir/?api=1&destination=${workshop.locationLat},${workshop.locationLng}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto px-3 py-2.5 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-xl font-semibold transition-all text-sm flex items-center justify-center shadow-md hover:shadow-lg"
+            className="w-full sm:w-auto px-3 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-semibold transition-all text-sm flex items-center justify-center shadow-sm"
             title={t("Itinéraire Google Maps")}
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -165,7 +165,7 @@ export default function SellerWorkshopBookCard({ workshop, onBook, t, distanceKm
         )}
         <Link
           href={`/workshops/${workshopId}`}
-          className="w-full sm:w-auto px-3 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all text-sm flex items-center justify-center"
+          className="w-full sm:w-auto px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold transition-all text-sm flex items-center justify-center"
           title={t("Voir détails")}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

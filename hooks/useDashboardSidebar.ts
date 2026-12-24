@@ -57,7 +57,7 @@ export function getDashboardAsideClass(
   const width = isMobile ? 'w-[min(100vw-3rem,16rem)] sm:w-64' : sidebarOpen ? 'w-64' : 'w-20';
 
   return [
-    'fixed top-0 h-screen text-white transition-all duration-300 flex flex-col overflow-hidden z-50',
+    'fixed inset-y-0 text-white transition-all duration-300 flex flex-col overflow-hidden z-50',
     side,
     width,
     hiddenOffScreen,

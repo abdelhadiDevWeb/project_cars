@@ -442,13 +442,10 @@ export default function SellerDashboardLayout({
   // Show loading state while checking authentication
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-100 flex items-center justify-center">
         <div className="text-center">
-          <svg className="animate-spin h-12 w-12 text-teal-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          <p className="mt-4 text-gray-600">{t('Chargement...')}</p>
+          <div className="spinner mx-auto" />
+          <p className="mt-4 text-slate-600">{t('Chargement...')}</p>
         </div>
       </div>
     );
@@ -470,7 +467,7 @@ export default function SellerDashboardLayout({
   ];
 
   return (
-    <div dir={isRTL ? 'rtl' : 'ltr'} className="min-h-screen bg-gray-100 flex">
+    <div dir={isRTL ? 'rtl' : 'ltr'} className="dashboard-zoom min-h-screen bg-slate-100 flex">
       {isMobile && sidebarOpen && (
         <button
           type="button"
@@ -493,22 +490,22 @@ export default function SellerDashboardLayout({
               style={{ transform: 'scale(1.5)', objectPosition: 'center center' }}
             />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-br from-teal-900/95 via-teal-800/90 to-cyan-900/95"></div>
+          <div className="absolute inset-0 bg-teal-900/95"></div>
         </div>
 
         {/* Content */}
         <div className="relative z-10 flex flex-col h-full">
           {/* Dashboard Header with Animation */}
-          <div className="p-6 border-b border-white/20 backdrop-blur-sm">
+          <div className="p-4 border-b border-white/20 backdrop-blur-sm">
             <div className={`flex items-center justify-center gap-3 transition-all duration-300 ${sidebarOpen ? 'opacity-100' : 'opacity-0'}`}>
-              <div className="relative w-12 h-12 flex-shrink-0 bg-white/20 backdrop-blur-sm rounded-xl p-2 border border-white/30 animate-pulse">
+              <div className="relative w-10 h-10 flex-shrink-0 bg-white/20 backdrop-blur-sm rounded-xl p-2 border border-white/30 animate-pulse">
                 <svg className="w-full h-full text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
               </div>
               {sidebarOpen && (
                 <div className="animate-slide-in">
-                  <h2 className="text-lg font-bold font-[var(--font-poppins)] text-white drop-shadow-lg">{t('Espace Vendeur')}</h2>
+                  <h2 className="text-lg font-semibold font-[var(--font-poppins)] text-white">{t('Espace Vendeur')}</h2>
                   <p className="text-xs text-teal-200 mt-0.5">{t('Gérez vos véhicules')}</p>
                 </div>
               )}
@@ -524,9 +521,9 @@ export default function SellerDashboardLayout({
                   key={item.name}
                   href={item.path}
                   onClick={closeSidebarIfMobile}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
+                  className={`w-full flex items-center gap-3 px-4 py-2 rounded-xl transition-all duration-200 ${
                     isActive
-                      ? 'bg-white/20 text-white shadow-lg backdrop-blur-sm border border-white/30'
+                      ? 'bg-white/20 text-white shadow-sm backdrop-blur-sm border border-white/30'
                       : 'text-teal-100 hover:bg-white/10 hover:text-white hover:backdrop-blur-sm'
                   }`}
                 >
@@ -594,10 +591,10 @@ export default function SellerDashboardLayout({
           <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <button
               onClick={toggleSidebar}
-              className="p-2 hover:bg-gray-100 rounded-xl transition-colors shrink-0"
+              className="p-2 hover:bg-slate-100 rounded-xl transition-colors shrink-0"
               aria-label="Toggle menu"
             >
-              <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-6 h-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
@@ -608,9 +605,9 @@ export default function SellerDashboardLayout({
             <div className="relative">
               <button 
                 onClick={() => setShowNotifications(!showNotifications)}
-                className="p-2.5 hover:bg-gray-100 rounded-xl relative transition-all group"
+                className="p-2.5 hover:bg-slate-100 rounded-xl relative transition-all group"
               >
-                <svg className="w-6 h-6 text-gray-600 group-hover:text-teal-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-6 h-6 text-slate-600 group-hover:text-teal-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                 </svg>
                 {unreadCount > 0 && (
@@ -628,8 +625,8 @@ export default function SellerDashboardLayout({
                     onClick={() => setShowNotifications(false)}
                   ></div>
                   <div className={`${dashboardDropdownClass(isRTL)} max-h-[600px]`}>
-                    <div className="p-4 border-b border-gray-200 flex items-center justify-between">
-                      <h3 className="text-lg font-bold text-gray-900 font-[var(--font-poppins)]">
+                    <div className="p-4 border-b border-slate-200 flex items-center justify-between">
+                      <h3 className="text-lg font-semibold text-slate-900 font-[var(--font-poppins)]">
                         {t('Notifications')}
                       </h3>
                       {unreadCount > 0 && (
@@ -643,19 +640,19 @@ export default function SellerDashboardLayout({
                     </div>
                     <div className="overflow-y-auto flex-1">
                       {notifications.length === 0 ? (
-                        <div className="p-8 text-center text-gray-500">
-                          <svg className="w-12 h-12 mx-auto mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div className="p-5 text-center text-slate-500">
+                          <svg className="w-10 h-10 mx-auto mb-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                           </svg>
                           <p>{t('Aucune notification')}</p>
                         </div>
                       ) : (
-                        <div className="divide-y divide-gray-100">
+                        <div className="divide-y divide-slate-100">
                           {notifications.map((notification) => (
                             <div
                               key={notification._id || notification.id}
-                              className={`p-4 hover:bg-gray-50 transition-colors cursor-pointer ${
-                                !notification.is_read ? 'bg-blue-50/50' : ''
+                              className={`p-4 hover:bg-slate-50 transition-colors cursor-pointer ${
+                                !notification.is_read ? 'bg-teal-50/50' : ''
                               }`}
                               onClick={async () => {
                                 // Mark as read when clicked
@@ -671,16 +668,16 @@ export default function SellerDashboardLayout({
                             >
                               <div className="flex items-start gap-3">
                                 <div className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${
-                                  !notification.is_read ? 'bg-blue-500' : 'bg-transparent'
+                                  !notification.is_read ? 'bg-teal-500' : 'bg-transparent'
                                 }`}></div>
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-medium text-gray-900 mb-1">
+                                  <p className="text-sm font-medium text-slate-900 mb-1">
                                     {notification.id_sender?.name || notification.id_sender?.firstName 
                                       ? (notification.id_sender.name || `${notification.id_sender.firstName} ${notification.id_sender.lastName || ''}`)
                                       : t('Atelier')}
                                   </p>
-                                  <p className="text-sm text-gray-600 mb-2">{notification.message}</p>
-                                  <p className="text-xs text-gray-400">
+                                  <p className="text-sm text-slate-600 mb-2">{notification.message}</p>
+                                  <p className="text-xs text-slate-400">
                                     {new Date(notification.createdAt).toLocaleDateString('fr-FR', {
                                       day: 'numeric',
                                       month: 'short',
@@ -705,10 +702,10 @@ export default function SellerDashboardLayout({
             <div className="relative">
               <button
                 onClick={() => setShowUserMenu(!showUserMenu)}
-                className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+                className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 {profileImage ? (
-                  <div className="relative w-11 h-11 rounded-full overflow-hidden border-2 border-teal-500 shadow-lg hover:shadow-xl transition-shadow">
+                  <div className="relative w-11 h-11 rounded-full overflow-hidden border-2 border-teal-500 shadow-sm hover:shadow-md transition-shadow">
                     <Image
                       src={getImageUrl(profileImage) || '/images/default-avatar.png'}
                       alt={`${user?.firstName || ''} ${user?.lastName || ''}`}
@@ -718,7 +715,7 @@ export default function SellerDashboardLayout({
                     />
                   </div>
                 ) : (
-                  <div className="w-11 h-11 bg-gradient-to-br from-teal-600 to-cyan-500 rounded-full flex items-center justify-center text-white font-semibold shadow-lg hover:shadow-xl transition-shadow">
+                  <div className="w-11 h-11 bg-teal-600 rounded-full flex items-center justify-center text-white font-semibold shadow-sm hover:shadow-md transition-shadow">
                     {user ? (
                       user.firstName ? (
                         `${user.firstName.charAt(0)}${user.lastName?.charAt(0) || ''}`
@@ -729,14 +726,14 @@ export default function SellerDashboardLayout({
                   </div>
                 )}
                 <div className="hidden md:block">
-                  <p className="text-sm font-semibold text-gray-900">
+                  <p className="text-sm font-semibold text-slate-900">
                     {user ? (user.firstName ? `${user.firstName} ${user.lastName || ''}` : user.name || 'Utilisateur') : 'Utilisateur'}
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-slate-500">
                     {user?.email || 'Email'}
                   </p>
                 </div>
-                <svg className={`w-5 h-5 text-gray-400 hidden md:block transition-transform ${showUserMenu ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className={`w-5 h-5 text-slate-400 hidden md:block transition-transform ${showUserMenu ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -759,7 +756,7 @@ export default function SellerDashboardLayout({
                           setShowUserMenu(false);
                           router.push('/');
                         }}
-                        className="w-full text-left px-4 py-3 text-sm text-teal-600 hover:bg-teal-50 transition-colors flex items-center gap-2"
+                        className="w-full text-left px-4 py-2 text-sm text-teal-600 hover:bg-teal-50 transition-colors flex items-center gap-2"
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
@@ -768,12 +765,12 @@ export default function SellerDashboardLayout({
                       </button>
                       
                       {/* Divider */}
-                      <div className="border-t border-gray-200 my-2"></div>
+                      <div className="border-t border-slate-200 my-2"></div>
                       
                       {/* Logout */}
                       <button
                         onClick={logout}
-                        className="w-full text-left px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2"
+                        className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2"
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -789,7 +786,7 @@ export default function SellerDashboardLayout({
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
           {children}
         </main>
       </div>
@@ -798,24 +795,24 @@ export default function SellerDashboardLayout({
       {showExpiredRdvModal && expiredRdvs.length > 0 && (
         <>
           <div
-            className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm z-50"
+            className="fixed inset-0 bg-slate-500/60 backdrop-blur-sm z-50"
             onClick={() => setShowExpiredRdvModal(false)}
           ></div>
           <div className="fixed inset-0 flex items-center justify-center z-50 p-3 sm:p-4 animate-fadeIn">
-            <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-gray-200 animate-slideUp mx-3 sm:mx-4">
-              <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-orange-500 via-orange-600 to-red-600 rounded-t-3xl">
+            <div className="card sm:rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-slideUp mx-3 sm:mx-4">
+              <div className="p-4 border-b border-slate-200 bg-amber-600 rounded-t-xl">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-                    <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                    <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
                       <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     </div>
                     <div>
-                      <h2 className="text-2xl font-bold text-white font-[var(--font-poppins)]">
+                      <h2 className="text-lg font-semibold text-white font-[var(--font-poppins)]">
                         Rendez-vous expirés supprimés
                       </h2>
-                      <p className="text-sm text-orange-50 mt-1">
+                      <p className="text-sm text-amber-50 mt-1">
                         {expiredRdvs.length} rendez-vous {expiredRdvs.length > 1 ? 'ont été' : 'a été'} automatiquement supprimé{expiredRdvs.length > 1 ? 's' : ''}
                       </p>
                     </div>
@@ -831,20 +828,20 @@ export default function SellerDashboardLayout({
                 </div>
               </div>
 
-              <div className="p-6 max-h-[60vh] overflow-y-auto">
+              <div className="p-4 max-h-[60vh] overflow-y-auto">
                 <div className="space-y-4">
                   {expiredRdvs.map((rdv, index) => (
-                    <div key={index} className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+                    <div key={index} className="bg-slate-50 rounded-xl p-4 border border-slate-200">
                       <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                          <svg className="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                         </div>
                         <div className="flex-1">
-                          <p className="font-semibold text-gray-900 mb-1">{rdv.carName}</p>
-                          <p className="text-sm text-gray-600 mb-1">Atelier: {rdv.workshopName}</p>
-                          <p className="text-sm text-gray-600">
+                          <p className="font-semibold text-slate-900 mb-1">{rdv.carName}</p>
+                          <p className="text-sm text-slate-600 mb-1">Atelier: {rdv.workshopName}</p>
+                          <p className="text-sm text-slate-600">
                             Date: {new Date(rdv.date).toLocaleDateString('fr-FR', {
                               weekday: 'long',
                               year: 'numeric',
@@ -859,10 +856,10 @@ export default function SellerDashboardLayout({
                 </div>
               </div>
 
-              <div className="p-6 border-t border-gray-200 bg-gray-50 rounded-b-3xl">
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-                  <p className="text-sm text-blue-800 flex items-start gap-2">
-                    <svg className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="p-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
+                <div className="bg-teal-50 border border-teal-200 rounded-lg p-4 mb-4">
+                  <p className="text-sm text-teal-800 flex items-start gap-2">
+                    <svg className="w-5 h-5 text-teal-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <span>
@@ -876,7 +873,7 @@ export default function SellerDashboardLayout({
                     setShowExpiredRdvModal(false);
                     setExpiredRdvs([]);
                   }}
-                  className="w-full px-6 py-3 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white rounded-lg font-semibold transition-all duration-200 shadow-lg hover:shadow-xl"
+                  className="w-full px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold transition-all duration-200 shadow-sm hover:shadow-md"
                 >
                   J'ai compris
                 </button>
@@ -890,24 +887,24 @@ export default function SellerDashboardLayout({
       {showPriceWarningModal && warningCarId && (
         <>
           <div
-            className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm z-50"
+            className="fixed inset-0 bg-slate-500/60 backdrop-blur-sm z-50"
             onClick={() => setShowPriceWarningModal(false)}
           ></div>
           <div className="fixed inset-0 flex items-center justify-center z-50 p-3 sm:p-4 animate-fadeIn">
-            <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-gray-200 animate-slideUp mx-3 sm:mx-4">
-              <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-orange-500 via-red-500 to-red-600 rounded-t-3xl">
+            <div className="card sm:rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto animate-slideUp mx-3 sm:mx-4">
+              <div className="p-4 border-b border-slate-200 bg-amber-600 rounded-t-xl">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-                    <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                    <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
                       <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                       </svg>
                     </div>
                     <div>
-                      <h2 className="text-2xl font-bold text-white font-[var(--font-poppins)]">
+                      <h2 className="text-lg font-semibold text-white font-[var(--font-poppins)]">
                         ⚠️ Avertissement Important
                       </h2>
-                      <p className="text-sm text-orange-50 mt-1">
+                      <p className="text-sm text-amber-50 mt-1">
                         Action requise dans les 24 heures
                       </p>
                     </div>
@@ -923,12 +920,12 @@ export default function SellerDashboardLayout({
                 </div>
               </div>
 
-              <div className="p-6 space-y-4">
-                <div className="bg-orange-50 border-l-4 border-orange-500 p-4 rounded-lg">
-                  <p className="text-gray-800 font-semibold mb-2">
+              <div className="p-4 space-y-4">
+                <div className="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-lg">
+                  <p className="text-slate-800 font-semibold mb-2">
                     {warningMessage}
                   </p>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-slate-600">
                     Vous devez corriger le prix de votre véhicule dans les <strong>24 heures</strong>, sinon il sera automatiquement supprimé de la plateforme.
                   </p>
                 </div>
@@ -940,7 +937,7 @@ export default function SellerDashboardLayout({
                       // Navigate to my-cars page with carId in URL to trigger edit modal
                       router.push(`/dashboard-seller/my-cars?editCar=${warningCarId}`);
                     }}
-                    className="flex-1 px-6 py-3 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-lg font-semibold transition-all duration-200 shadow-xl hover:shadow-2xl flex items-center justify-center gap-2"
+                    className="flex-1 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold transition-all duration-200 shadow-sm hover:shadow-md flex items-center justify-center gap-2"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -949,7 +946,7 @@ export default function SellerDashboardLayout({
                   </button>
                   <button
                     onClick={() => setShowPriceWarningModal(false)}
-                    className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition-all"
+                    className="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg font-semibold hover:bg-slate-300 transition-all"
                   >
                     Plus tard
                   </button>
