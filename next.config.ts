@@ -14,8 +14,6 @@ function normalizeBackendUrl(url: string): string {
 }
 
 const nextConfig: NextConfig = {
-  /** cPanel Node.js: deploy `.next/standalone` + run `npm run start:cpanel` (see DEPLOY_CPANEL.md). */
-  output: "standalone",
   // Next 16 defaults to Turbopack for `next build`; we use `next build --webpack` for custom webpack().
   // When a parent folder has its own package-lock.json, Turbopack can pick that as the root and fail to
   // resolve packages that only exist under `client/node_modules` (e.g. tailwindcss).

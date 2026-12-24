@@ -7,10 +7,7 @@
     "dev:webpack": "cross-env NODE_OPTIONS=--max-old-space-size=8192 node ./node_modules/next/dist/bin/next dev --webpack",
     "prebuild": "node scripts/check-i18n-duplicates.js",
     "build": "cross-env NODE_OPTIONS=--max-old-space-size=8192 node ./node_modules/next/dist/bin/next build --webpack",
-    "build:cpanel": "npm run build && npm run prepare:cpanel",
-    "prepare:cpanel": "node scripts/prepare-cpanel-standalone.js",
     "start": "next start",
-    "start:cpanel": "node .next/standalone/server.js",
     "lint": "eslint"
   },
   "dependencies": {
@@ -23,6 +20,7 @@
     "react-dom": "19.2.3",
     "react-leaflet": "^5.0.0",
     "react-qr-code": "^2.0.18",
+    "sharp": "^0.35.0",
     "socket.io-client": "^4.8.3"
   },
   "devDependencies": {
@@ -36,8 +34,7 @@
     "cross-env": "^7.0.3",
     "eslint": "^9",
     "eslint-config-next": "16.1.1",
-    "sharp": "^0.35.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5.9.3"
   }
 }
