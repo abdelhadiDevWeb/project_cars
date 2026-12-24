@@ -803,13 +803,10 @@ export default function AppointmentsPage() {
 
   if (userLoading) {
     return (
-      <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100 flex items-center justify-center min-h-screen">
+      <div className="max-w-full overflow-x-hidden flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <svg className="animate-spin h-12 w-12 text-teal-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          <p className="mt-4 text-gray-600">{t('Chargement...')}</p>
+          <div className="spinner mx-auto" />
+          <p className="mt-4 text-slate-600">{t('Chargement...')}</p>
         </div>
       </div>
     );
@@ -828,43 +825,43 @@ export default function AppointmentsPage() {
 
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
-      'en_attente': 'bg-yellow-100 text-yellow-700 border-yellow-200',
-      'accepted': 'bg-green-100 text-green-700 border-green-200',
+      'en_attente': 'bg-amber-100 text-amber-700 border-amber-200',
+      'accepted': 'bg-emerald-100 text-emerald-700 border-emerald-200',
       'refused': 'bg-red-100 text-red-700 border-red-200',
-      'en_cours': 'bg-blue-100 text-blue-700 border-blue-200',
-      'finish': 'bg-purple-100 text-purple-700 border-purple-200',
+      'en_cours': 'bg-teal-100 text-teal-700 border-teal-200',
+      'finish': 'bg-teal-100 text-teal-700 border-teal-200',
     };
-    return colors[status] || 'bg-gray-100 text-gray-700 border-gray-200';
+    return colors[status] || 'bg-slate-100 text-slate-700 border-slate-200';
   };
 
   return (
     <>
-    <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100">
-      <div className="mb-6">
-        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">
+    <div className="max-w-full overflow-x-hidden">
+      <div className="mb-4">
+        <h1 className="text-xl font-semibold text-slate-900">
           {t('Rendez-vous pour atelier')}
         </h1>
-        <p className="text-gray-600">{t('Réservez un rendez-vous avec un atelier pour vérifier votre véhicule')}</p>
+        <p className="mt-0.5 text-sm text-slate-500">{t('Réservez un rendez-vous avec un atelier pour vérifier votre véhicule')}</p>
       </div>
 
       {/* Tabs */}
-      <div className="mb-6 bg-white rounded-2xl shadow-lg p-2 border border-gray-200 flex flex-col sm:flex-row w-full sm:w-auto sm:inline-flex gap-1 sm:gap-0">
+      <div className="card mb-4 p-1 flex flex-col sm:flex-row w-full sm:w-auto sm:inline-flex gap-1">
         <button
           onClick={() => setActiveTab('book')}
-          className={`w-full sm:w-auto px-6 py-2 rounded-lg font-semibold transition-colors ${
+          className={`w-full sm:w-auto px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
             activeTab === 'book'
-              ? 'bg-teal-500 text-white'
-              : 'bg-transparent text-gray-700 hover:bg-gray-100'
+              ? 'bg-teal-600 text-white'
+              : 'bg-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900'
           }`}
         >
           {t('Réserver un rendez-vous')}
         </button>
         <button
           onClick={() => setActiveTab('my-appointments')}
-          className={`w-full sm:w-auto px-6 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-2 relative ${
+          className={`w-full sm:w-auto px-3 py-1.5 rounded-md text-xs font-semibold transition-colors flex items-center justify-center gap-2 relative ${
             activeTab === 'my-appointments'
-              ? 'bg-teal-500 text-white'
-              : 'bg-transparent text-gray-700 hover:bg-gray-100'
+              ? 'bg-teal-600 text-white'
+              : 'bg-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900'
           }`}
         >
           <span>{t('Mes rendez-vous')}</span>
@@ -873,7 +870,7 @@ export default function AppointmentsPage() {
 
       {/* Error/Success Messages */}
       {error && (
-        <div className="mb-6 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg flex items-center justify-between" role="alert">
+        <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-2 rounded-lg flex items-center justify-between" role="alert">
           <span>{error}</span>
           <button onClick={() => setError('')} className="text-red-700 hover:text-red-900">
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -884,9 +881,9 @@ export default function AppointmentsPage() {
       )}
 
       {success && (
-        <div className="mb-6 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg flex items-center justify-between" role="alert">
+        <div className="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm px-4 py-2 rounded-lg flex items-center justify-between" role="alert">
           <span>{success}</span>
-          <button onClick={() => setSuccess('')} className="text-green-700 hover:text-green-900">
+          <button onClick={() => setSuccess('')} className="text-emerald-700 hover:text-emerald-900">
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
             </svg>
@@ -899,8 +896,8 @@ export default function AppointmentsPage() {
         <>
           {/* Address Filter */}
           {!loadingWorkshops && workshops.length > 0 && (
-            <div className="mb-6 bg-white rounded-2xl shadow-lg p-4 border border-gray-200">
-              <label htmlFor="address-filter" className="block text-sm font-medium text-gray-700 mb-2">
+            <div className="card mb-4 p-4">
+              <label htmlFor="address-filter" className="label">
                 {t('Filtrer par nom ou adresse')}
               </label>
               <div className="relative">
@@ -910,10 +907,10 @@ export default function AppointmentsPage() {
                   value={addressFilter}
                   onChange={(e) => setAddressFilter(e.target.value)}
                   placeholder={t('Rechercher par nom ou adresse (ex: Atelier ABC, Alger...)')}
-                  className="w-full px-4 py-3 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  className="input pl-10"
                 />
                 <svg 
-                  className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" 
+                  className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" 
                   fill="none" 
                   stroke="currentColor" 
                   viewBox="0 0 24 24"
@@ -923,7 +920,7 @@ export default function AppointmentsPage() {
                 {addressFilter && (
                   <button
                     onClick={() => setAddressFilter('')}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -932,7 +929,7 @@ export default function AppointmentsPage() {
                 )}
               </div>
               {addressFilter && (
-                <p className="mt-2 text-sm text-gray-600">
+                <p className="mt-2 text-sm text-slate-600">
                   {addressFiltered.length} {t('atelier(s) trouvé(s)')}
                 </p>
               )}
@@ -941,28 +938,25 @@ export default function AppointmentsPage() {
 
           {/* Workshops List */}
           {loadingWorkshops ? (
-        <div className="flex items-center justify-center py-12">
-          <svg className="animate-spin h-12 w-12 text-teal-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
+        <div className="flex items-center justify-center py-8">
+          <div className="spinner h-8 w-8" />
         </div>
       ) : workshops.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-2xl shadow-lg border border-gray-200">
-          <svg className="mx-auto w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="card text-center py-8">
+          <svg className="mx-auto w-10 h-10 text-slate-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
           </svg>
-          <p className="text-gray-600">{t('Aucun atelier disponible pour le moment')}</p>
+          <p className="text-slate-600">{t('Aucun atelier disponible pour le moment')}</p>
         </div>
       ) : (
         <>
           {addressFilter && addressFiltered.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-2xl shadow-lg border border-gray-200">
-              <svg className="mx-auto w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="card text-center py-8">
+              <svg className="mx-auto w-10 h-10 text-slate-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-              <p className="text-gray-600 mb-2">{t('Aucun atelier trouvé pour cette adresse')}</p>
+              <p className="text-slate-600 mb-2">{t('Aucun atelier trouvé pour cette adresse')}</p>
               <button
                 onClick={() => setAddressFilter('')}
                 className="text-teal-600 hover:text-teal-700 font-medium"
@@ -971,21 +965,21 @@ export default function AppointmentsPage() {
               </button>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-4">
               {(!user?.locationLat || !user?.locationLng) && (
-                <div className="rounded-xl border border-teal-200 bg-teal-50/80 px-4 py-3 text-sm text-teal-900">
+                <div className="rounded-xl border border-teal-200 bg-teal-50/80 px-4 py-2 text-sm text-teal-900">
                   {t("Seller geo hint")}
                 </div>
               )}
 
               {/* Workshop section switcher */}
-              <div className="bg-white rounded-2xl shadow-lg p-2 border border-gray-200 flex flex-col sm:flex-row gap-1">
+              <div className="card p-2 flex flex-col sm:flex-row gap-1">
                 <button
                   onClick={() => setWorkshopSection('nearest')}
-                  className={`flex-1 px-4 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-sm ${
+                  className={`flex-1 px-4 py-2 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-sm ${
                     workshopSection === 'nearest'
-                      ? 'bg-gradient-to-r from-teal-500 to-cyan-500 text-white shadow-lg'
-                      : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                      ? 'bg-teal-600 text-white shadow-sm'
+                      : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1002,10 +996,10 @@ export default function AppointmentsPage() {
 
                 <button
                   onClick={() => setWorkshopSection('accepted')}
-                  className={`flex-1 px-4 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-sm ${
+                  className={`flex-1 px-4 py-2 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-sm ${
                     workshopSection === 'accepted'
-                      ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-lg'
-                      : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1013,7 +1007,7 @@ export default function AppointmentsPage() {
                   </svg>
                   <span>{t("SECTION_ACCEPTED_WORKSHOPS")}</span>
                   <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                    workshopSection === 'accepted' ? 'bg-white/30 text-white' : 'bg-green-100 text-green-700'
+                    workshopSection === 'accepted' ? 'bg-white/30 text-white' : 'bg-emerald-100 text-emerald-700'
                   }`}>
                     {acceptedWorkshops.length}
                   </span>
@@ -1021,10 +1015,10 @@ export default function AppointmentsPage() {
 
                 <button
                   onClick={() => setWorkshopSection('other')}
-                  className={`flex-1 px-4 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-sm ${
+                  className={`flex-1 px-4 py-2 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-sm ${
                     workshopSection === 'other'
-                      ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-lg'
-                      : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                      ? 'bg-teal-600 text-white shadow-sm'
+                      : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1032,7 +1026,7 @@ export default function AppointmentsPage() {
                   </svg>
                   <span>{t("SECTION_OTHER_WORKSHOPS")}</span>
                   <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                    workshopSection === 'other' ? 'bg-white/30 text-white' : 'bg-blue-100 text-blue-700'
+                    workshopSection === 'other' ? 'bg-white/30 text-white' : 'bg-teal-100 text-teal-700'
                   }`}>
                     {otherWorkshops.length}
                   </span>
@@ -1041,15 +1035,15 @@ export default function AppointmentsPage() {
 
               {/* Nearest workshops */}
               {workshopSection === 'nearest' && (
-                <section className="bg-white rounded-2xl shadow-lg border border-gray-200 p-4 sm:p-6">
-                  <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] mb-1">
+                <section className="card p-4">
+                  <h2 className="text-base font-semibold text-slate-900 mb-1">
                     {t("SECTION_NEAREST_WORKSHOPS")}
                   </h2>
-                  <p className="text-sm text-gray-600 mb-4">{t("SECTION_NEAREST_DESC")}</p>
+                  <p className="text-sm text-slate-600 mb-4">{t("SECTION_NEAREST_DESC")}</p>
                   {nearestSorted.length === 0 ? (
-                    <p className="text-sm text-gray-500">{t("SECTION_EMPTY")}</p>
+                    <p className="text-sm text-slate-500">{t("SECTION_EMPTY")}</p>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       {nearestSorted.map((workshop) => (
                         <SellerWorkshopBookCard
                           key={`near-${workshop._id || workshop.id}`}
@@ -1066,15 +1060,15 @@ export default function AppointmentsPage() {
 
               {/* Accepted workshops */}
               {workshopSection === 'accepted' && (
-                <section className="bg-white rounded-2xl shadow-lg border border-gray-200 p-4 sm:p-6">
-                  <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] mb-1">
+                <section className="card p-4">
+                  <h2 className="text-base font-semibold text-slate-900 mb-1">
                     {t("SECTION_ACCEPTED_WORKSHOPS")}
                   </h2>
-                  <p className="text-sm text-gray-600 mb-4">{t("SECTION_ACCEPTED_DESC")}</p>
+                  <p className="text-sm text-slate-600 mb-4">{t("SECTION_ACCEPTED_DESC")}</p>
                   {acceptedWorkshops.length === 0 ? (
-                    <p className="text-sm text-gray-500">{t("SECTION_EMPTY")}</p>
+                    <p className="text-sm text-slate-500">{t("SECTION_EMPTY")}</p>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       {acceptedWorkshops.map((workshop) => (
                         <SellerWorkshopBookCard
                           key={`acc-${workshop._id || workshop.id}`}
@@ -1091,15 +1085,15 @@ export default function AppointmentsPage() {
 
               {/* Other workshops */}
               {workshopSection === 'other' && (
-                <section className="bg-white rounded-2xl shadow-lg border border-gray-200 p-4 sm:p-6">
-                  <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] mb-1">
+                <section className="card p-4">
+                  <h2 className="text-base font-semibold text-slate-900 mb-1">
                     {t("SECTION_OTHER_WORKSHOPS")}
                   </h2>
-                  <p className="text-sm text-gray-600 mb-4">{t("SECTION_OTHER_DESC")}</p>
+                  <p className="text-sm text-slate-600 mb-4">{t("SECTION_OTHER_DESC")}</p>
                   {otherWorkshops.length === 0 ? (
-                    <p className="text-sm text-gray-500">{t("SECTION_EMPTY")}</p>
+                    <p className="text-sm text-slate-500">{t("SECTION_EMPTY")}</p>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       {otherWorkshops.map((workshop) => (
                         <SellerWorkshopBookCard
                           key={`oth-${workshop._id || workshop.id}`}
@@ -1121,9 +1115,9 @@ export default function AppointmentsPage() {
           {/* Booking Modal */}
       {showBookingModal && selectedWorkshop && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 mx-3 sm:mx-4 my-8">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-gray-900 font-[var(--font-poppins)]">
+          <div className="bg-white rounded-xl shadow-sm max-w-5xl w-full max-h-[90vh] overflow-y-auto p-4 mx-3 sm:mx-4 my-5">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-slate-900">
                 {t('Réserver un rendez-vous')}
               </h2>
               <button
@@ -1135,17 +1129,17 @@ export default function AppointmentsPage() {
                   setAppointmentTime('');
                   setError('');
                 }}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-slate-400 hover:text-slate-600"
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
 
-            <div className="mb-4 p-4 bg-gray-50 rounded-lg">
-              <p className="text-sm text-gray-600 mb-1">{t('Atelier')}</p>
-              <p className="font-semibold text-gray-900">{selectedWorkshop.name}</p>
+            <div className="mb-4 p-4 bg-slate-50 rounded-lg">
+              <p className="text-sm text-slate-600 mb-1">{t('Atelier')}</p>
+              <p className="font-semibold text-slate-900">{selectedWorkshop.name}</p>
               {formatDistanceKm(workshopDistanceKm(selectedWorkshop)) && (
                 <p className="text-xs font-semibold text-teal-700 mt-1">
                   {formatDistanceKm(workshopDistanceKm(selectedWorkshop))}
@@ -1155,12 +1149,12 @@ export default function AppointmentsPage() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="label">
                   {t('Sélectionner une voiture')} *
                 </label>
                 {loadingCars ? (
                   <div className="text-center py-4">
-                    <svg className="animate-spin h-6 w-6 text-teal-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <svg className="animate-spin h-5 w-5 text-teal-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
@@ -1174,7 +1168,7 @@ export default function AppointmentsPage() {
                       const car = cars.find(c => (c._id || c.id) === e.target.value);
                       setSelectedCar(car || null);
                     }}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                    className="input"
                     required
                   >
                     <option value="">{t('Sélectionner une voiture')}</option>
@@ -1188,7 +1182,7 @@ export default function AppointmentsPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="label">
                   {t('Date')} *
                 </label>
                 <input
@@ -1199,25 +1193,25 @@ export default function AppointmentsPage() {
                     setAppointmentTime(''); // Reset time when date changes
                   }}
                   min={getMinDate()}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  className="input"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="label">
                   {t('Heure')} *
                 </label>
                 {loadingTimes ? (
-                  <div className="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 flex items-center justify-center">
+                  <div className="w-full px-4 py-2 border border-slate-300 rounded-lg bg-slate-50 flex items-center justify-center">
                     <svg className="animate-spin h-5 w-5 text-teal-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    <span className="ml-2 text-sm text-gray-600">{t('Chargement des créneaux...')}</span>
+                    <span className="ml-2 text-sm text-slate-600">{t('Chargement des créneaux...')}</span>
                   </div>
                 ) : availableTimes.length === 0 && appointmentDate ? (
-                  <div className="w-full px-4 py-3 border border-red-300 rounded-lg bg-red-50">
+                  <div className="w-full px-4 py-2 border border-red-300 rounded-lg bg-red-50">
                     <p className="text-sm text-red-600">{t('Aucun créneau disponible pour cette date')}</p>
                   </div>
                 ) : (
@@ -1225,7 +1219,7 @@ export default function AppointmentsPage() {
                     <select
                       value={appointmentTime}
                       onChange={(e) => setAppointmentTime(e.target.value)}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white"
+                      className="input"
                       required
                       disabled={!appointmentDate || availableTimes.length === 0}
                     >
@@ -1247,8 +1241,8 @@ export default function AppointmentsPage() {
                     
                     {/* Display available times below the input */}
                     {availableTimes.length > 0 && (
-                      <div className="mt-3 p-4 bg-green-50 border border-green-200 rounded-lg">
-                        <p className="text-sm font-semibold text-green-800 mb-3 flex items-center gap-2">
+                      <div className="mt-3 p-4 bg-emerald-50 border border-emerald-200 rounded-lg">
+                        <p className="text-sm font-semibold text-emerald-800 mb-3 flex items-center gap-2">
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
@@ -1259,10 +1253,10 @@ export default function AppointmentsPage() {
                             <button
                               key={time}
                               type="button"
-                              className={`px-3 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer border-2 ${
+                              className={`px-3 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer border ${
                                 appointmentTime === time
-                                  ? 'bg-teal-500 text-white border-teal-600 shadow-md transform scale-105'
-                                  : 'bg-white text-green-700 border-green-300 hover:bg-green-100 hover:border-green-400 hover:shadow-sm'
+                                  ? 'bg-teal-500 text-white border-teal-600 shadow-md transform'
+                                  : 'bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-100 hover:border-emerald-400 hover:shadow-sm'
                               }`}
                               onClick={() => setAppointmentTime(time)}
                             >
@@ -1275,8 +1269,8 @@ export default function AppointmentsPage() {
                     
                     {/* Display unavailable times */}
                     {unavailableTimes.length > 0 && (
-                      <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                        <p className="text-xs font-medium text-yellow-800 mb-2 flex items-center gap-2">
+                      <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                        <p className="text-xs font-medium text-amber-800 mb-2 flex items-center gap-2">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
@@ -1286,7 +1280,7 @@ export default function AppointmentsPage() {
                           {unavailableTimes.map((time) => (
                             <span
                               key={time}
-                              className="px-2 py-1 bg-yellow-100 text-yellow-700 rounded text-xs font-medium opacity-75"
+                              className="px-2 py-1 bg-amber-100 text-amber-700 rounded text-xs font-medium opacity-75"
                             >
                               {time}
                             </span>
@@ -1299,11 +1293,11 @@ export default function AppointmentsPage() {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-6">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-4">
               <button
                 onClick={handleCreateAppointment}
                 disabled={isCreating || !selectedCar || !appointmentDate || !appointmentTime}
-                className="w-full sm:flex-1 px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:flex-1 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isCreating ? t('Création...') : t('Confirmer')}
               </button>
@@ -1316,7 +1310,7 @@ export default function AppointmentsPage() {
                   setAppointmentTime('');
                   setError('');
                 }}
-                className="w-full sm:w-auto px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-colors"
+                className="w-full sm:w-auto px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold transition-colors"
               >
                 {t('Annuler')}
               </button>
@@ -1331,8 +1325,8 @@ export default function AppointmentsPage() {
       {activeTab === 'my-appointments' && (
         <div>
           {/* Section Header with Badge */}
-          <div className="mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between">
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 font-[var(--font-poppins)] flex items-center gap-3">
+          <div className="mb-4 flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between">
+            <h2 className="text-base sm:text-lg font-semibold text-slate-900 flex items-center gap-3">
               {t('Mes rendez-vous')}
               {rdvNotificationCount > 0 && (
                 <span className="px-3 py-1 bg-red-500 text-white rounded-full text-sm font-bold">
@@ -1343,13 +1337,13 @@ export default function AppointmentsPage() {
           </div>
 
           {/* Filter by workshop name/address */}
-          <div className="mb-6 bg-white rounded-2xl shadow-lg p-4 border border-gray-200">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+          <div className="card mb-4 p-4">
+            <label className="label">
               {t('Filtrer par atelier (nom ou adresse)')}
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </div>
@@ -1358,13 +1352,13 @@ export default function AppointmentsPage() {
                 value={myRdvWorkshopFilter}
                 onChange={(e) => setMyRdvWorkshopFilter(e.target.value)}
                 placeholder={t('Ex: Atelier ABC, Alger, Oran...')}
-                className="w-full px-4 py-3 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                className="input pl-10"
               />
               {myRdvWorkshopFilter && (
                 <button
                   type="button"
                   onClick={() => setMyRdvWorkshopFilter('')}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
                 >
                   <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -1375,29 +1369,29 @@ export default function AppointmentsPage() {
           </div>
           
           {/* Filter Buttons */}
-          <div className="mb-6 flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-4 bg-white rounded-2xl shadow-lg p-2 border border-gray-200 overflow-x-auto">
+          <div className="card mb-4 flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-4 p-2 overflow-x-auto">
             <button
               onClick={() => {
                 setAppointmentFilter('en_attente');
                 setNewNotifications(prev => ({ ...prev, en_attente: false }));
               }}
-              className={`flex-1 min-w-[140px] px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 relative ${
+              className={`flex-1 min-w-[140px] px-4 py-2 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 relative ${
                 appointmentFilter === 'en_attente'
-                  ? 'bg-gradient-to-r from-yellow-500 to-yellow-600 text-white shadow-lg transform scale-105'
-                  : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                  ? 'bg-amber-600 text-white shadow-sm transform'
+                  : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
               }`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <span>{t('En attente')}</span>
-              <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                appointmentFilter === 'en_attente' ? 'bg-white/30 text-white' : 'bg-yellow-100 text-yellow-700'
+              <span className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
+                appointmentFilter === 'en_attente' ? 'bg-white/30 text-white' : 'bg-amber-100 text-amber-700'
               }`}>
                 {myAppointments.filter(a => a.status === 'en_attente').length}
               </span>
               {newNotifications.en_attente && appointmentFilter !== 'en_attente' && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-white animate-pulse"></span>
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border border-white animate-pulse"></span>
               )}
             </button>
             
@@ -1406,23 +1400,23 @@ export default function AppointmentsPage() {
                 setAppointmentFilter('accepted');
                 setNewNotifications(prev => ({ ...prev, accepted: false }));
               }}
-              className={`flex-1 min-w-[140px] px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 relative ${
+              className={`flex-1 min-w-[140px] px-4 py-2 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 relative ${
                 appointmentFilter === 'accepted'
-                  ? 'bg-gradient-to-r from-green-500 to-green-600 text-white shadow-lg transform scale-105'
-                  : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                  ? 'bg-emerald-600 text-white shadow-sm transform'
+                  : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
               }`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <span>{t('Acceptés')}</span>
-              <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                appointmentFilter === 'accepted' ? 'bg-white/30 text-white' : 'bg-green-100 text-green-700'
+              <span className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
+                appointmentFilter === 'accepted' ? 'bg-white/30 text-white' : 'bg-emerald-100 text-emerald-700'
               }`}>
                 {myAppointments.filter(a => a.status === 'accepted').length}
               </span>
               {newNotifications.accepted && appointmentFilter !== 'accepted' && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-white animate-pulse"></span>
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border border-white animate-pulse"></span>
               )}
             </button>
             
@@ -1431,10 +1425,10 @@ export default function AppointmentsPage() {
                 setAppointmentFilter('en_cours');
                 setNewNotifications(prev => ({ ...prev, en_cours: false }));
               }}
-              className={`flex-1 min-w-[140px] px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 relative ${
+              className={`flex-1 min-w-[140px] px-4 py-2 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 relative ${
                 appointmentFilter === 'en_cours'
-                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg transform scale-105'
-                  : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                  ? 'bg-teal-600 text-white shadow-sm transform'
+                  : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
               }`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1442,13 +1436,13 @@ export default function AppointmentsPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <span>{t('En cours')}</span>
-              <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                appointmentFilter === 'en_cours' ? 'bg-white/30 text-white' : 'bg-blue-100 text-blue-700'
+              <span className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
+                appointmentFilter === 'en_cours' ? 'bg-white/30 text-white' : 'bg-teal-100 text-teal-700'
               }`}>
                 {myAppointments.filter(a => a.status === 'en_cours').length}
               </span>
               {newNotifications.en_cours && appointmentFilter !== 'en_cours' && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-white animate-pulse"></span>
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border border-white animate-pulse"></span>
               )}
             </button>
             
@@ -1457,47 +1451,44 @@ export default function AppointmentsPage() {
                 setAppointmentFilter('finish');
                 setNewNotifications(prev => ({ ...prev, finish: false }));
               }}
-              className={`flex-1 min-w-[140px] px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 relative ${
+              className={`flex-1 min-w-[140px] px-4 py-2 sm:py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 relative ${
                 appointmentFilter === 'finish'
-                  ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg transform scale-105'
-                  : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                  ? 'bg-teal-600 text-white shadow-sm transform'
+                  : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
               }`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <span>{t('Terminés')}</span>
-              <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                appointmentFilter === 'finish' ? 'bg-white/30 text-white' : 'bg-purple-100 text-purple-700'
+              <span className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
+                appointmentFilter === 'finish' ? 'bg-white/30 text-white' : 'bg-teal-100 text-teal-700'
               }`}>
                 {myAppointments.filter(a => a.status === 'finish').length}
               </span>
               {newNotifications.finish && appointmentFilter !== 'finish' && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-white animate-pulse"></span>
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border border-white animate-pulse"></span>
               )}
             </button>
           </div>
 
           {loadingMyAppointments ? (
-            <div className="flex items-center justify-center py-12">
-              <svg className="animate-spin h-12 w-12 text-teal-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
+            <div className="flex items-center justify-center py-8">
+              <div className="spinner h-8 w-8" />
             </div>
           ) : myAppointments.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-2xl shadow-lg border border-gray-200">
-              <svg className="mx-auto w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="card text-center py-8">
+              <svg className="mx-auto w-10 h-10 text-slate-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <p className="text-gray-600">{t('Aucun rendez-vous trouvé')}</p>
+              <p className="text-slate-600">{t('Aucun rendez-vous trouvé')}</p>
             </div>
           ) : filteredMyAppointments.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-2xl shadow-lg border border-gray-200">
-              <svg className="mx-auto w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="card text-center py-8">
+              <svg className="mx-auto w-10 h-10 text-slate-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <p className="text-gray-600">
+              <p className="text-slate-600">
                 {t('Aucun rendez-vous {status} trouvé', {
                   status:
                     appointmentFilter === 'en_attente'
@@ -1513,17 +1504,17 @@ export default function AppointmentsPage() {
           ) : (
         <div className="space-y-4">
               {filteredMyAppointments.map((appointment: any) => (
-                <div key={appointment._id || appointment.id} className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 hover:shadow-xl transition-all">
-                  <div className="flex flex-col lg:flex-row gap-6">
+                <div key={appointment._id || appointment.id} className="card-hover p-4 transition-all">
+                  <div className="flex flex-col lg:flex-row gap-4">
                     {/* Car Info */}
                     <div className="flex-1">
                       <div className="flex items-start justify-between mb-4">
                         <div>
-                          <h3 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">
+                          <h3 className="text-base font-semibold text-slate-900 mb-2">
                             {appointment.id_car?.brand} {appointment.id_car?.model} {appointment.id_car?.year}
                           </h3>
                           <div className="flex items-center gap-4 mb-3">
-                            <span className={`px-3 py-1.5 rounded-full text-xs font-bold border ${getStatusColor(appointment.status)}`}>
+                            <span className={`px-2 py-0.5 rounded-md text-xs font-semibold border ${getStatusColor(appointment.status)}`}>
                               {getStatusLabel(appointment.status)}
                             </span>
                           </div>
@@ -1531,14 +1522,14 @@ export default function AppointmentsPage() {
                       </div>
 
                       {/* Workshop Information */}
-                      <div className="bg-gray-50 rounded-lg p-4 mb-4">
-                        <h4 className="text-sm font-semibold text-gray-700 mb-3">{t("Informations de l'atelier")}</h4>
+                      <div className="bg-slate-50 rounded-lg p-4 mb-4">
+                        <h4 className="text-sm font-semibold text-slate-700 mb-3">{t("Informations de l'atelier")}</h4>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                           <div className="flex items-center gap-2">
-                            <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                             </svg>
-                            <span className="text-gray-600 font-medium">
+                            <span className="text-slate-600 font-medium">
                               {appointment.id_workshop?.name || t('Atelier')}
                         </span>
                           </div>
@@ -1553,7 +1544,7 @@ export default function AppointmentsPage() {
                             </div>
                           )}
                           <div className="flex items-center gap-2">
-                            <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                             </svg>
                             <a href={`tel:${appointment.id_workshop?.phone}`} className="text-teal-600 hover:text-teal-700 font-medium">
@@ -1561,7 +1552,7 @@ export default function AppointmentsPage() {
                             </a>
                           </div>
                           <div className="flex items-center gap-2">
-                            <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
                             <a href={`mailto:${appointment.id_workshop?.email}`} className="text-teal-600 hover:text-teal-700 font-medium">
@@ -1570,18 +1561,18 @@ export default function AppointmentsPage() {
                           </div>
                           {appointment.id_workshop?.adr && (
                             <div className="flex items-center gap-2">
-                              <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                               </svg>
-                              <span className="text-gray-600">{appointment.id_workshop.adr}</span>
+                              <span className="text-slate-600">{appointment.id_workshop.adr}</span>
                             </div>
                           )}
                         </div>
                       </div>
 
                       {/* Date and Time */}
-                      <div className="flex flex-wrap gap-4 text-sm text-gray-600 mb-4">
+                      <div className="flex flex-wrap gap-4 text-sm text-slate-600 mb-4">
                         <span className="flex items-center gap-2">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -1628,9 +1619,9 @@ export default function AppointmentsPage() {
 
                       {/* Show images and PDF for finished appointments */}
                       {appointment.status === 'finish' && (
-                        <div className="bg-purple-50 rounded-lg p-4 border border-purple-200 mb-4">
-                          <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                            <svg className="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div className="bg-teal-50 rounded-lg p-4 border border-teal-200 mb-4">
+                          <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                            <svg className="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                             {t('Rapport de vérification')}
@@ -1639,17 +1630,17 @@ export default function AppointmentsPage() {
                           {/* Images */}
                           {appointment.images && appointment.images.length > 0 && (
                             <div className="mb-4">
-                              <p className="text-xs text-gray-600 mb-2 font-medium">
+                              <p className="text-xs text-slate-600 mb-2 font-medium">
                                 {t('Images ({n})', { n: appointment.images.length })}
                               </p>
                               <div className="grid grid-cols-3 gap-3">
                                 {appointment.images.map((image: string, index: number) => (
-                                  <div key={index} className="relative h-24 rounded-lg overflow-hidden border border-gray-300 shadow-sm hover:shadow-md transition-shadow cursor-pointer group">
+                                  <div key={index} className="relative h-24 rounded-lg overflow-hidden border border-slate-300 shadow-sm hover:shadow-md transition-shadow cursor-pointer group">
                                     <Image
                                       src={getImageUrl(image) || image}
                                       alt={t('Image de vérification {n}', { n: index + 1 })}
                                       fill
-                                      className="object-cover group-hover:scale-105 transition-transform"
+                                      className="object-cover transition-transform"
                                       unoptimized
                                     />
                                   </div>
@@ -1661,12 +1652,12 @@ export default function AppointmentsPage() {
                           {/* PDF Report */}
                           {appointment.rapport_pdf && (
                             <div>
-                              <p className="text-xs text-gray-600 mb-2 font-medium">{t('Rapport PDF')}</p>
+                              <p className="text-xs text-slate-600 mb-2 font-medium">{t('Rapport PDF')}</p>
                               <a
                                 href={getImageUrl(appointment.rapport_pdf) || appointment.rapport_pdf}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-lg font-semibold transition-colors text-sm"
+                                className="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold transition-colors text-sm"
                               >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -1677,7 +1668,7 @@ export default function AppointmentsPage() {
                           )}
 
                           {(!appointment.images || appointment.images.length === 0) && !appointment.rapport_pdf && (
-                            <p className="text-sm text-gray-500 italic">{t('Aucun fichier disponible pour le moment')}</p>
+                            <p className="text-sm text-slate-500 italic">{t('Aucun fichier disponible pour le moment')}</p>
                           )}
                         </div>
                       )}
@@ -1694,38 +1685,38 @@ export default function AppointmentsPage() {
       {rescheduleTarget && (
         <>
           <div
-            className="fixed inset-0 z-50 bg-gray-500/60 backdrop-blur-sm"
+            className="fixed inset-0 z-50 bg-slate-500/60 backdrop-blur-sm"
             onClick={() => {
               if (!isRescheduling) setRescheduleTarget(null);
             }}
             aria-hidden
           />
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="w-full max-w-lg rounded-2xl border border-gray-200 bg-white shadow-2xl" role="dialog" aria-modal="true">
-              <div className="rounded-t-2xl border-b border-gray-200 bg-gradient-to-r from-teal-500 to-cyan-500 p-5">
-                <h2 className="text-lg font-bold text-white sm:text-xl">{t('Modifier le rendez-vous')}</h2>
+            <div className="card w-full max-w-lg" role="dialog" aria-modal="true">
+              <div className="rounded-t-xl border-b border-slate-200 bg-teal-600 p-5">
+                <h2 className="text-lg font-semibold text-white sm:text-base">{t('Modifier le rendez-vous')}</h2>
                 <p className="mt-1 text-sm text-teal-50">
                   {rescheduleTarget.id_car?.brand} {rescheduleTarget.id_car?.model} — {rescheduleTarget.id_workshop?.name}
                 </p>
               </div>
-              <div className="space-y-4 p-5 sm:p-6">
-                <p className="text-sm text-gray-600">
+              <div className="space-y-4 p-5 sm:p-4">
+                <p className="text-sm text-slate-600">
                   {t("Le statut du rendez-vous repasse en attente de confirmation par l'atelier.")}
                 </p>
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">{t('Date')}</label>
+                  <label className="label">{t('Date')}</label>
                   <input
                     type="date"
                     value={rescheduleDate}
                     min={new Date().toISOString().split('T')[0]}
                     onChange={(e) => setRescheduleDate(e.target.value)}
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                    className="input"
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">{t('Heure')}</label>
+                  <label className="label">{t('Heure')}</label>
                   {loadingRescheduleTimes ? (
-                    <p className="text-sm text-gray-500">{t('Chargement des créneaux...')}</p>
+                    <p className="text-sm text-slate-500">{t('Chargement des créneaux...')}</p>
                   ) : rescheduleAvailableTimes.length === 0 && rescheduleDate ? (
                     <p className="text-sm text-amber-700">{t('Aucun créneau disponible pour cette date')}</p>
                   ) : (
@@ -1738,7 +1729,7 @@ export default function AppointmentsPage() {
                           className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                             rescheduleTime === time
                               ? 'border-teal-500 bg-teal-500 text-white'
-                              : 'border-gray-200 bg-white text-gray-700 hover:border-teal-300'
+                              : 'border-slate-200 bg-white text-slate-700 hover:border-teal-300'
                           }`}
                         >
                           {time}
@@ -1752,7 +1743,7 @@ export default function AppointmentsPage() {
                     type="button"
                     onClick={() => void handleRescheduleSubmit()}
                     disabled={isRescheduling || !rescheduleDate || !rescheduleTime}
-                    className="flex-1 rounded-lg bg-gradient-to-r from-teal-500 to-cyan-500 px-6 py-3 font-semibold text-white shadow-md transition-all hover:from-teal-600 hover:to-cyan-600 disabled:opacity-50"
+                    className="flex-1 rounded-lg bg-teal-600 px-4 py-2 font-semibold text-white shadow-md transition-all hover:bg-teal-700 disabled:opacity-50"
                   >
                     {isRescheduling ? t('Chargement...') : t('Confirmer la modification')}
                   </button>
@@ -1760,7 +1751,7 @@ export default function AppointmentsPage() {
                     type="button"
                     onClick={() => setRescheduleTarget(null)}
                     disabled={isRescheduling}
-                    className="rounded-lg bg-gray-200 px-6 py-3 font-semibold text-gray-700 hover:bg-gray-300 disabled:opacity-50"
+                    className="rounded-lg bg-slate-200 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-300 disabled:opacity-50"
                   >
                     {t('Annuler')}
                   </button>
@@ -1774,29 +1765,29 @@ export default function AppointmentsPage() {
       {cancelTarget && (
         <>
           <div
-            className="fixed inset-0 z-50 bg-gray-500/60 backdrop-blur-sm"
+            className="fixed inset-0 z-50 bg-slate-500/60 backdrop-blur-sm"
             onClick={() => {
               if (!isCancellingRdv) setCancelTarget(null);
             }}
             aria-hidden
           />
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white shadow-2xl" role="dialog" aria-modal="true">
-              <div className="rounded-t-2xl border-b border-gray-200 bg-gradient-to-r from-red-500 to-red-600 p-5">
-                <h2 className="text-lg font-bold text-white sm:text-xl">{t('Annuler le rendez-vous')}</h2>
+            <div className="card w-full max-w-md" role="dialog" aria-modal="true">
+              <div className="rounded-t-xl border-b border-slate-200 bg-red-600 p-5">
+                <h2 className="text-lg font-semibold text-white sm:text-base">{t('Annuler le rendez-vous')}</h2>
               </div>
-              <div className="p-5 sm:p-6">
-                <p className="mb-2 font-semibold text-gray-900">
+              <div className="p-5 sm:p-4">
+                <p className="mb-2 font-semibold text-slate-900">
                   {cancelTarget.id_car?.brand} {cancelTarget.id_car?.model} — {cancelTarget.id_workshop?.name}
                 </p>
-                <p className="mb-6 text-gray-700">{t('Êtes-vous sûr de vouloir annuler ce rendez-vous ?')}</p>
-                <p className="mb-6 text-sm text-gray-600">{t("L'atelier sera notifié de cette annulation.")}</p>
+                <p className="mb-4 text-slate-700">{t('Êtes-vous sûr de vouloir annuler ce rendez-vous ?')}</p>
+                <p className="mb-4 text-sm text-slate-600">{t("L'atelier sera notifié de cette annulation.")}</p>
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <button
                     type="button"
                     onClick={() => void handleCancelRdv()}
                     disabled={isCancellingRdv}
-                    className="flex-1 rounded-lg bg-gradient-to-r from-red-500 to-red-600 px-6 py-3 font-semibold text-white shadow-md hover:from-red-600 hover:to-red-700 disabled:opacity-50"
+                    className="flex-1 rounded-lg bg-red-600 px-4 py-2 font-semibold text-white shadow-md hover:bg-red-700 disabled:opacity-50"
                   >
                     {isCancellingRdv ? t('Suppression...') : t("Confirmer l'annulation")}
                   </button>
@@ -1804,7 +1795,7 @@ export default function AppointmentsPage() {
                     type="button"
                     onClick={() => setCancelTarget(null)}
                     disabled={isCancellingRdv}
-                    className="rounded-lg bg-gray-200 px-6 py-3 font-semibold text-gray-700 hover:bg-gray-300 disabled:opacity-50"
+                    className="rounded-lg bg-slate-200 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-300 disabled:opacity-50"
                   >
                     {t('Annuler')}
                   </button>

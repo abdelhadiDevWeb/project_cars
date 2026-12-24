@@ -5,12 +5,6 @@ import { useState, useEffect } from "react";
 import { useUser } from "../../../contexts/UserContext";
 import { useT } from "../../../utils/i18n";
 import { useLanguage } from "../../../contexts/LanguageContext";
-import {
-  dashboardPageClassWorkshop,
-  dashboardTitleClass,
-  dashboardSubtitleClass,
-  dashboardCardClass,
-} from "../../../hooks/useDashboardSidebar";
 
 interface Facture {
   _id: string;
@@ -239,32 +233,29 @@ export default function FacturesPage() {
 
   if (loading) {
     return (
-      <div className={`${dashboardPageClassWorkshop} flex items-center justify-center min-h-[50vh]`}>
+      <div className="flex min-h-[50vh] items-center justify-center">
         <div className="text-center">
-          <svg className="animate-spin h-12 w-12 text-blue-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          <p className="mt-4 text-gray-600">{t('Chargement...')}</p>
+          <div className="spinner h-8 w-8 mx-auto" />
+          <p className="mt-3 text-sm text-slate-500">{t('Chargement...')}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={dashboardPageClassWorkshop}>
-      <div className="mb-4 sm:mb-6">
-        <h1 className={`${dashboardTitleClass} flex flex-wrap items-center gap-2 sm:gap-3`}>
-          <svg className="w-7 h-7 sm:w-8 sm:h-8 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div className="min-w-0 max-w-full">
+      <div className="mb-4">
+        <h1 className={`text-xl font-semibold text-slate-900 flex flex-wrap items-center gap-2`}>
+          <svg className="w-5 h-5 text-teal-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
           {t('Mes Factures')}
         </h1>
-        <p className={dashboardSubtitleClass}>{t('Gérez et imprimez toutes vos factures')}</p>
+        <p className="mt-0.5 text-sm text-slate-500">{t('Gérez et imprimez toutes vos factures')}</p>
       </div>
 
       {error && (
-        <div className="mb-6 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg flex items-center justify-between" role="alert">
+        <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2.5 rounded-lg flex items-center justify-between" role="alert">
           <span>{error}</span>
           <button onClick={() => setError('')} className="text-red-700 hover:text-red-900">
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -275,64 +266,64 @@ export default function FacturesPage() {
       )}
 
       {factures.length === 0 ? (
-        <div className={`${dashboardCardClass} p-6 sm:p-12 text-center`}>
-          <svg className="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="card p-4 text-center">
+          <svg className="w-10 h-10 mx-auto mb-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
-          <p className="text-lg font-medium text-gray-500">{t('Aucune facture pour le moment')}</p>
-          <p className="text-sm text-gray-400 mt-2">{t('Les factures seront créées automatiquement lors de la finalisation des vérifications')}</p>
+          <p className="text-sm font-medium text-slate-500">{t('Aucune facture pour le moment')}</p>
+          <p className="text-sm text-slate-400 mt-2">{t('Les factures seront créées automatiquement lors de la finalisation des vérifications')}</p>
         </div>
       ) : (
-        <div className={`${dashboardCardClass} overflow-hidden p-0`}>
+        <div className="card overflow-hidden">
           <div className="overflow-x-auto -webkit-overflow-scrolling-touch">
             <table className="w-full min-w-[640px]">
-              <thead className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white">
+              <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
                 <tr>
-                  <th className="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs sm:text-sm font-semibold">{t('Date')}</th>
-                  <th className="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs sm:text-sm font-semibold">{t('Client')}</th>
-                  <th className="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs sm:text-sm font-semibold">{t('Service')}</th>
-                  <th className="px-3 sm:px-6 py-3 sm:py-4 text-right text-xs sm:text-sm font-semibold">{t('Total')}</th>
-                  <th className="px-3 sm:px-6 py-3 sm:py-4 text-center text-xs sm:text-sm font-semibold">{t('Actions')}</th>
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide">{t('Date')}</th>
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide">{t('Client')}</th>
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide">{t('Service')}</th>
+                  <th className="px-3 py-2.5 text-right text-xs font-semibold uppercase tracking-wide">{t('Total')}</th>
+                  <th className="px-3 py-2.5 text-center text-xs font-semibold uppercase tracking-wide">{t('Actions')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-slate-200">
                 {factures.map((facture) => (
-                  <tr key={facture._id || facture.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+                  <tr key={facture._id || facture.id} className="hover:bg-slate-50 transition-colors">
+                    <td className="px-3 py-2.5 whitespace-nowrap text-xs text-slate-700">
                       {new Date(facture.date).toLocaleDateString(language === 'ar' ? 'ar-DZ' : language === 'en' ? 'en-US' : 'fr-FR', {
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric'
                       })}
                     </td>
-                    <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       <div>
-                        <p className="text-sm font-medium text-gray-900">
+                        <p className="text-sm font-medium text-slate-900">
                           {facture.id_user.firstName} {facture.id_user.lastName}
                         </p>
-                        <p className="text-xs text-gray-500">{facture.id_user.email}</p>
+                        <p className="text-xs text-slate-500">{facture.id_user.email}</p>
                       </div>
                     </td>
-                    <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap">
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <span className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
                         facture.service === 'mécanique'
-                          ? 'bg-blue-100 text-blue-700'
+                          ? 'bg-teal-50 text-teal-700'
                           : facture.service === 'vérification peinture'
-                          ? 'bg-purple-100 text-purple-700'
-                          : 'bg-indigo-100 text-indigo-700'
+                          ? 'bg-amber-50 text-amber-700'
+                          : 'bg-slate-100 text-slate-700'
                       }`}>
                         {facture.service}
                       </span>
                     </td>
-                    <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-right">
-                      <p className="text-sm font-bold text-gray-900">
+                    <td className="px-3 py-2.5 whitespace-nowrap text-right">
+                      <p className="text-sm font-semibold text-slate-900">
                         {facture.total.toLocaleString()} {t('DA')}
                       </p>
                     </td>
-                    <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-center">
+                    <td className="px-3 py-2.5 whitespace-nowrap text-center">
                       <button
                         onClick={() => handlePrint(facture)}
-                        className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-2 mx-auto"
+                        className="btn-primary w-full sm:w-auto px-3 py-1.5 text-xs mx-auto"
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />

@@ -371,7 +371,7 @@ export default function WorkshopDashboardLayout({
   ];
 
   return (
-    <div dir={isRTL ? 'rtl' : 'ltr'} className="min-h-screen bg-gray-100 flex">
+    <div dir={isRTL ? 'rtl' : 'ltr'} className="dashboard-zoom min-h-screen bg-gray-100 flex">
       {isMobile && sidebarOpen && (
         <button
           type="button"
@@ -663,7 +663,7 @@ export default function WorkshopDashboardLayout({
             </div>
           </div>
         </header>
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
           {children}
         </main>
       </div>

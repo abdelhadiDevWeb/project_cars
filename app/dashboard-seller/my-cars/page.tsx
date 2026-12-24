@@ -485,29 +485,29 @@ export default function MyCarsPage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'no_proccess':
-        return 'bg-gray-500 text-white';
+        return 'bg-slate-500 text-white';
       case 'en_attente':
-        return 'bg-yellow-500 text-white';
+        return 'bg-amber-500 text-white';
       case 'actif':
-        return 'bg-green-500 text-white';
+        return 'bg-emerald-500 text-white';
       case 'sold':
-        return 'bg-blue-500 text-white';
+        return 'bg-teal-600 text-white';
       default:
-        return 'bg-gray-500 text-white';
+        return 'bg-slate-500 text-white';
     }
   };
 
   return (
     <>
-    <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100">
-      <div className="mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between">
+    <div className="max-w-full overflow-x-hidden">
+      <div className="mb-4 flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between">
         <div>
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">{t('Mes voitures')}</h1>
-          <p className="text-gray-600">{t('Gérez toutes vos annonces de véhicules')}</p>
+          <h1 className="text-xl font-semibold text-slate-900">{t('Mes voitures')}</h1>
+          <p className="mt-0.5 text-sm text-slate-500">{t('Gérez toutes vos annonces de véhicules')}</p>
         </div>
         <Link
           href="/dashboard-seller/add-car"
-          className="w-full sm:w-auto px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors shadow-lg flex items-center justify-center gap-2"
+          className="w-full sm:w-auto px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold transition-colors shadow-sm flex items-center justify-center gap-2"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -516,7 +516,7 @@ export default function MyCarsPage() {
         </Link>
       </div>
         {error && (
-          <div className="mb-6 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg flex items-center justify-between" role="alert">
+          <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-2 rounded-lg flex items-center justify-between" role="alert">
             <span>{error}</span>
             <button onClick={() => setError('')} className="text-red-700 hover:text-red-900">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -527,8 +527,8 @@ export default function MyCarsPage() {
         )}
 
         {/* Filters */}
-        <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 border border-gray-200 mb-6 overflow-x-auto">
-          <div className="flex flex-wrap gap-3 min-w-0">
+        <div className="card p-3 mb-4 overflow-x-auto">
+          <div className="flex flex-wrap gap-2 min-w-0">
             {[
               { value: 'all', label: t('Toutes'), count: myCars.length },
               { value: 'no_proccess', label: t('Non traité'), count: myCars.filter(c => c.status === 'no_proccess').length },
@@ -539,10 +539,10 @@ export default function MyCarsPage() {
               <button
                 key={filterOption.value}
                 onClick={() => setFilterAndUrl(filterOption.value as MyCarsFilter)}
-                className={`px-6 py-2 rounded-lg font-semibold transition-colors ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   filter === filterOption.value
-                    ? 'bg-teal-500 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-teal-600 text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
                 {filterOption.label} ({filterOption.count})
@@ -550,10 +550,10 @@ export default function MyCarsPage() {
             ))}
             <button
               onClick={() => setFilterAndUrl('sponsor')}
-              className={`px-6 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2 ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 ${
                 filter === 'sponsor'
-                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md'
-                  : 'bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200'
+                  ? 'bg-teal-600 text-white shadow-md'
+                  : 'bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200'
               }`}
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -567,20 +567,17 @@ export default function MyCarsPage() {
         {filter === 'sponsor' ? (
           <SponsorSection />
         ) : loading ? (
-          <div className="text-center py-12">
-            <svg className="animate-spin h-12 w-12 text-teal-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-            <p className="mt-4 text-gray-600">{t('Chargement de vos voitures...')}</p>
+          <div className="text-center py-8">
+            <div className="spinner mx-auto" />
+            <p className="mt-4 text-slate-600">{t('Chargement de vos voitures...')}</p>
           </div>
         ) : (
           <>
         {/* Cars Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredCars.map((car) => (
-                <div key={car._id || car.id} className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-200 hover:shadow-xl transition-all">
-              <div className="relative h-48">
+                <div key={car._id || car.id} className="card-hover overflow-hidden">
+              <div className="relative h-40">
                     {car.images && car.images.length > 0 && getImageUrl(car.images[0]) ? (
                 <Image
                         src={getImageUrl(car.images[0])!}
@@ -590,26 +587,26 @@ export default function MyCarsPage() {
                         unoptimized
                 />
                     ) : (
-                      <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                        <svg className="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <div className="w-full h-full bg-slate-200 flex items-center justify-center">
+                        <svg className="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
-                        <span className="ml-2 text-gray-500 text-sm">{t('Aucune image')}</span>
+                        <span className="ml-2 text-slate-500 text-sm">{t('Aucune image')}</span>
                       </div>
                     )}
                 <div className="absolute top-4 left-4">
-                      <span className={`px-3 py-1.5 rounded-full text-xs font-bold ${getStatusColor(car.status)}`}>
+                      <span className={`px-2 py-0.5 rounded-md text-xs font-semibold ${getStatusColor(car.status)}`}>
                         {getStatusLabel(car.status)}
                   </span>
                 </div>
               </div>
               
-              <div className="p-5 space-y-3">
-                    <h3 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)]">
+              <div className="p-4 space-y-2.5">
+                    <h3 className="text-base font-semibold text-slate-900">
                       {car.brand} {car.model} {car.year}
                     </h3>
                 
-                <div className="flex items-center gap-4 text-gray-600 text-sm">
+                <div className="flex items-center gap-4 text-slate-600 text-sm">
                   <span className="flex items-center gap-1">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -634,15 +631,15 @@ export default function MyCarsPage() {
                   </div>
                 )}
                 
-                <div className="text-2xl font-bold text-teal-600 font-[var(--font-poppins)]">
+                <div className="text-lg font-bold text-teal-600">
                       {car.price.toLocaleString()} {t('DA')}
                 </div>
 
                     {/* Show finished appointments with images and PDF */}
                     {carAppointments[car._id]?.some((apt: any) => apt.status === 'finish') && (
-                      <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                        <h4 className="text-xs font-semibold text-gray-700 mb-2 flex items-center gap-1">
-                          <svg className="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <div className="bg-teal-50 rounded-lg p-3 border border-teal-200">
+                        <h4 className="text-xs font-semibold text-slate-700 mb-2 flex items-center gap-1">
+                          <svg className="w-4 h-4 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                           Rapport de vérification
@@ -654,10 +651,10 @@ export default function MyCarsPage() {
                               {/* Images */}
                               {apt.images && apt.images.length > 0 && (
                                 <div>
-                                  <p className="text-xs text-gray-600 mb-1">Images ({apt.images.length})</p>
+                                  <p className="text-xs text-slate-600 mb-1">Images ({apt.images.length})</p>
                                   <div className="grid grid-cols-3 gap-1">
                                     {apt.images.slice(0, 3).map((image: string, imgIdx: number) => (
-                                      <div key={imgIdx} className="relative h-12 rounded overflow-hidden border border-gray-300">
+                                      <div key={imgIdx} className="relative h-12 rounded overflow-hidden border border-slate-300">
                                         <Image
                                           src={getImageUrl(image) || image}
                                           alt={`Image ${imgIdx + 1}`}
@@ -676,7 +673,7 @@ export default function MyCarsPage() {
                                   href={getImageUrl(apt.rapport_pdf) || apt.rapport_pdf}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 px-2 py-1 bg-purple-500 hover:bg-purple-600 text-white rounded text-xs font-medium transition-colors"
+                                  className="inline-flex items-center gap-1 px-2 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded text-xs font-medium transition-colors"
                                 >
                                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -695,13 +692,13 @@ export default function MyCarsPage() {
                           setViewingCar(car);
                           setSelectedImageIndex(0);
                         }}
-                    className="w-full sm:flex-1 px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors text-center text-sm"
+                    className="w-full sm:flex-1 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold transition-colors text-center text-sm"
                   >
                     {t('Voir')}
                       </button>
                       <button 
                         onClick={() => handleEdit(car)}
-                        className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-colors text-sm"
+                        className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold transition-colors text-sm"
                       >
                     {t('Modifier')}
                   </button>
@@ -720,18 +717,18 @@ export default function MyCarsPage() {
 
             {/* Edit Modal */}
             {editingCar && (
-              <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4 animate-fadeIn">
-                <div className="bg-white rounded-3xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto mx-3 sm:mx-4 border border-gray-200 animate-slideUp">
+              <div className="fixed inset-0 bg-slate-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4 animate-fadeIn">
+                <div className="card max-w-5xl w-full max-h-[90vh] overflow-y-auto mx-3 sm:mx-4 animate-slideUp">
                   {/* Header with Gradient */}
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 p-4 sm:p-6 bg-gradient-to-r from-teal-500 via-teal-600 to-cyan-500 rounded-t-3xl">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 p-4 bg-teal-600 rounded-t-xl">
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                        <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                        <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                         </svg>
                       </div>
                       <div>
-                        <h2 className="text-2xl font-bold text-white font-[var(--font-poppins)]">
+                        <h2 className="text-lg font-semibold text-white">
                           {t('Modifier la voiture')}
                         </h2>
                         <p className="text-sm text-teal-50 mt-1">
@@ -743,24 +740,24 @@ export default function MyCarsPage() {
                       onClick={() => setEditingCar(null)}
                       className="text-white/80 hover:text-white hover:bg-white/20 transition-all p-2 rounded-lg"
                     >
-                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                       </svg>
                     </button>
                   </div>
 
-                  <div className="p-4 sm:p-6 space-y-6">
+                  <div className="p-4 space-y-4">
                     {/* Basic Information Card */}
-                    <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 border border-gray-200 shadow-sm">
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 shadow-sm">
+                      <h3 className="text-sm font-semibold text-slate-900 mb-4 flex items-center gap-2">
                         <svg className="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         {t('Informations générales')}
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                          <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                        <div className="card p-4">
+                          <label className="block text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">
                             <svg className="w-4 h-4 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                             </svg>
@@ -772,12 +769,12 @@ export default function MyCarsPage() {
                             required
                             value={editFormData.brand}
                             onChange={handleEditChange}
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all bg-white"
+                            className="input"
                           />
                         </div>
 
-                        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                          <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                        <div className="card p-4">
+                          <label className="block text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">
                             <svg className="w-4 h-4 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
@@ -789,12 +786,12 @@ export default function MyCarsPage() {
                             required
                             value={editFormData.model}
                             onChange={handleEditChange}
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all bg-white"
+                            className="input"
                           />
                         </div>
 
-                        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                          <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                        <div className="card p-4">
+                          <label className="block text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">
                             <svg className="w-4 h-4 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
@@ -808,12 +805,12 @@ export default function MyCarsPage() {
                             max={new Date().getFullYear() + 1}
                             value={editFormData.year}
                             onChange={handleEditChange}
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all bg-white"
+                            className="input"
                           />
                         </div>
 
-                        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                          <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                        <div className="card p-4">
+                          <label className="block text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">
                             <svg className="w-4 h-4 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
@@ -826,12 +823,12 @@ export default function MyCarsPage() {
                             min="0"
                             value={editFormData.km}
                             onChange={handleEditChange}
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all bg-white"
+                            className="input"
                           />
                         </div>
 
-                        <div className="md:col-span-2 bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                          <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                        <div className="card md:col-span-2 p-4">
+                          <label className="block text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">
                             <svg className="w-4 h-4 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
@@ -844,15 +841,15 @@ export default function MyCarsPage() {
                             min="0"
                             value={editFormData.price}
                             onChange={handleEditChange}
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all bg-white"
+                            className="input"
                           />
                         </div>
                       </div>
 
                       {/* Additional Information */}
-                      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="card p-4">
+                          <label className="label">
                             Couleur
                           </label>
                           <input
@@ -860,13 +857,13 @@ export default function MyCarsPage() {
                             name="color"
                             value={editFormData.color}
                             onChange={handleEditChange}
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all bg-white"
+                            className="input"
                             placeholder="Ex: Noir, Blanc"
                           />
                         </div>
 
-                        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <div className="card p-4">
+                          <label className="label">
                             Nombre de portes
                           </label>
                           <input
@@ -876,20 +873,20 @@ export default function MyCarsPage() {
                             max="6"
                             value={editFormData.ports}
                             onChange={handleEditChange}
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all bg-white"
+                            className="input"
                             placeholder="Ex: 3, 4, 5"
                           />
                         </div>
 
-                        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <div className="card p-4">
+                          <label className="label">
                             Boîte de vitesses
                           </label>
                           <select
                             name="boite"
                             value={editFormData.boite}
                             onChange={handleEditChange}
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all bg-white"
+                            className="input"
                           >
                             <option value="">Sélectionner</option>
                             <option value="manuelle">Manuelle</option>
@@ -898,15 +895,15 @@ export default function MyCarsPage() {
                           </select>
                         </div>
 
-                        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <div className="card p-4">
+                          <label className="label">
                             Type de carburant
                           </label>
                           <select
                             name="type_gaz"
                             value={editFormData.type_gaz}
                             onChange={handleEditChange}
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all bg-white"
+                            className="input"
                           >
                             <option value="">Sélectionner</option>
                             <option value="diesel">Diesel</option>
@@ -916,8 +913,8 @@ export default function MyCarsPage() {
                           </select>
                         </div>
 
-                        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <div className="card p-4">
+                          <label className="label">
                             Type de moteur
                           </label>
                           <input
@@ -925,13 +922,13 @@ export default function MyCarsPage() {
                             name="type_enegine"
                             value={editFormData.type_enegine}
                             onChange={handleEditChange}
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all bg-white"
+                            className="input"
                             placeholder="Ex: 1.6L, 2.0L Turbo"
                           />
                         </div>
 
-                        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <div className="card p-4">
+                          <label className="label">
                             Utilisé par
                           </label>
                           <input
@@ -939,28 +936,28 @@ export default function MyCarsPage() {
                             name="usedby"
                             value={editFormData.usedby}
                             onChange={handleEditChange}
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all bg-white"
+                            className="input"
                             placeholder="Ex: Particulier, Professionnel"
                           />
                         </div>
 
-                        <div className="md:col-span-2 bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                        <div className="card md:col-span-2 p-4">
                           <label className="flex items-center gap-3 cursor-pointer">
                             <input
                               type="checkbox"
                               name="accident"
                               checked={editFormData.accident}
                               onChange={handleEditChange}
-                              className="w-5 h-5 text-teal-600 border-gray-300 rounded focus:ring-teal-500"
+                              className="w-5 h-5 text-teal-600 border-slate-300 rounded focus:ring-teal-500"
                             />
-                            <span className="text-sm font-medium text-gray-700">
+                            <span className="text-sm font-medium text-slate-700">
                               Le véhicule a été impliqué dans un accident
                             </span>
                           </label>
                         </div>
 
-                        <div className="md:col-span-2 bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <div className="card md:col-span-2 p-4">
+                          <label className="label">
                             Description
                           </label>
                           <textarea
@@ -969,10 +966,10 @@ export default function MyCarsPage() {
                             onChange={handleEditChange}
                             rows={5}
                             maxLength={2000}
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all bg-white resize-none"
+                            className="input resize-none"
                             placeholder="Décrivez votre véhicule (état, équipements, historique, etc.)"
                           />
-                          <p className="mt-1 text-xs text-gray-500">
+                          <p className="mt-1 text-xs text-slate-500">
                             {(editFormData.description || '').length}/2000 caractères
                           </p>
                         </div>
@@ -980,7 +977,7 @@ export default function MyCarsPage() {
 
                       {/* VIN Display (Read-only) */}
                       {editingCar.vin && (
-                        <div className="mt-4 bg-teal-50 rounded-xl p-4 border-2 border-teal-200">
+                        <div className="mt-4 bg-teal-50 rounded-xl p-4 border border-teal-200">
                           <label className="block text-sm font-medium text-teal-800 mb-2 flex items-center gap-2">
                             <svg className="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -998,8 +995,8 @@ export default function MyCarsPage() {
                     </div>
 
                     {/* Images Section Card */}
-                    <div className="bg-gradient-to-br from-teal-50 to-cyan-50 rounded-2xl p-6 border border-teal-200 shadow-sm">
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <div className="bg-teal-50 rounded-xl p-4 border border-teal-200 shadow-sm">
+                      <h3 className="text-sm font-semibold text-slate-900 mb-4 flex items-center gap-2">
                         <svg className="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
@@ -1007,13 +1004,13 @@ export default function MyCarsPage() {
                       </h3>
                       
                       {existingImages.length > 0 ? (
-                        <div className="mb-6">
-                          <label className="block text-sm font-medium text-gray-700 mb-3">
+                        <div className="mb-4">
+                          <label className="label">
                             Images existantes ({existingImages.length})
                           </label>
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                             {existingImages.map((imagePath, index) => (
-                              <div key={index} className="relative group bg-white rounded-xl p-2 border-2 border-gray-200 hover:border-teal-400 transition-all shadow-sm hover:shadow-md">
+                              <div key={index} className="relative group bg-white rounded-xl p-2 border border-slate-200 hover:border-teal-400 transition-all shadow-sm hover:shadow-md">
                                 <Image
                                   src={getImageUrl(imagePath) || '/images/car1.png'}
                                   alt={`Image ${index + 1}`}
@@ -1025,7 +1022,7 @@ export default function MyCarsPage() {
                                 <button
                                   type="button"
                                   onClick={() => removeExistingImage(imagePath)}
-                                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1.5 hover:bg-red-600 opacity-0 group-hover:opacity-100 transition-all shadow-lg hover:scale-110"
+                                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1.5 hover:bg-red-600 opacity-0 group-hover:opacity-100 transition-all shadow-sm"
                                   title={t('Supprimer cette image')}
                                 >
                                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1037,14 +1034,14 @@ export default function MyCarsPage() {
                           </div>
                         </div>
                       ) : (
-                        <div className="mb-6 p-4 bg-white/50 rounded-xl border border-gray-200">
-                          <p className="text-sm text-gray-500 text-center">{t('Aucune image existante')}</p>
+                        <div className="mb-4 p-4 bg-white/50 rounded-xl border border-slate-200">
+                          <p className="text-sm text-slate-500 text-center">{t('Aucune image existante')}</p>
                         </div>
                       )}
 
                       {/* Images marked for deletion */}
                       {imagesToDelete.length > 0 && (
-                        <div className="mb-6 p-4 bg-red-50 rounded-xl border border-red-200">
+                        <div className="mb-4 p-4 bg-red-50 rounded-xl border border-red-200">
                           <p className="text-sm font-medium text-red-700 mb-3 flex items-center gap-2">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -1057,7 +1054,7 @@ export default function MyCarsPage() {
                                 key={index}
                                 type="button"
                                 onClick={() => restoreExistingImage(imagePath)}
-                                className="px-3 py-2 bg-white text-red-700 rounded-lg text-xs hover:bg-red-100 flex items-center gap-2 border border-red-200 transition-all hover:scale-105"
+                                className="px-3 py-2 bg-white text-red-700 rounded-lg text-xs hover:bg-red-100 flex items-center gap-2 border border-red-200 transition-all"
                               >
                                 <span>Image {index + 1}</span>
                                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1069,8 +1066,8 @@ export default function MyCarsPage() {
                         </div>
                       )}
 
-                      <div className="bg-white rounded-xl p-4 border-2 border-dashed border-teal-300 hover:border-teal-400 transition-colors">
-                        <label className="block text-sm font-medium text-gray-700 mb-3 flex items-center gap-2">
+                      <div className="bg-white rounded-xl p-4 border border-dashed border-teal-300 hover:border-teal-400 transition-colors">
+                        <label className="block text-sm font-medium text-slate-700 mb-3 flex items-center gap-2">
                           <svg className="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                           </svg>
@@ -1081,9 +1078,9 @@ export default function MyCarsPage() {
                           accept="image/*"
                           multiple
                           onChange={handleImageChange}
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all bg-gray-50 hover:bg-white cursor-pointer"
+                          className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all bg-slate-50 hover:bg-white cursor-pointer"
                         />
-                        <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
+                        <p className="text-xs text-slate-500 mt-2 flex items-center gap-1">
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
@@ -1096,7 +1093,7 @@ export default function MyCarsPage() {
                             <p className="text-sm font-medium text-teal-700 mb-3">Nouvelles images ({editImagePreviews.length})</p>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                               {editImagePreviews.map((preview, index) => (
-                                <div key={index} className="relative bg-white rounded-xl p-2 border-2 border-teal-200 hover:border-teal-400 transition-all shadow-sm hover:shadow-md">
+                                <div key={index} className="relative bg-white rounded-xl p-2 border border-teal-200 hover:border-teal-400 transition-all shadow-sm hover:shadow-md">
                                   <Image
                                     src={preview}
                                     alt={`Nouvelle image ${index + 1}`}
@@ -1108,7 +1105,7 @@ export default function MyCarsPage() {
                                   <button
                                     type="button"
                                     onClick={() => removeImagePreview(index)}
-                                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1.5 hover:bg-red-600 shadow-lg hover:scale-110 transition-all"
+                                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1.5 hover:bg-red-600 shadow-sm transition-all"
                                     title={t('Supprimer cette image')}
                                   >
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1124,11 +1121,11 @@ export default function MyCarsPage() {
                     </div>
 
                     {/* Action Buttons */}
-                    <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4 border-t border-gray-200 mt-auto">
+                    <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4 border-t border-slate-200 mt-auto">
                       <button
                         onClick={() => handleUpdate((editingCar._id || editingCar.id)!)}
                         disabled={isUpdating}
-                        className="w-full sm:flex-1 px-6 py-3 bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="w-full sm:flex-1 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-semibold transition-all shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                       >
                         {isUpdating ? (
                           <>
@@ -1149,7 +1146,7 @@ export default function MyCarsPage() {
                       </button>
                       <button
                         onClick={() => setEditingCar(null)}
-                        className="w-full sm:w-auto px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all border border-gray-300 hover:border-gray-400"
+                        className="w-full sm:w-auto px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold transition-all border border-slate-300 hover:border-slate-400"
                       >
                         Annuler
                       </button>
@@ -1161,25 +1158,25 @@ export default function MyCarsPage() {
 
             {/* Car Details Modal */}
             {viewingCar && (
-              <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4 animate-fadeIn">
-                <div className="bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-y-auto mx-3 sm:mx-4 flex flex-col border border-gray-200 animate-slideUp">
-                  <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200 px-4 sm:px-6 pt-4 sm:pt-6">
-                    <h2 className="text-2xl font-bold text-gray-900 font-[var(--font-poppins)]">
+              <div className="fixed inset-0 bg-slate-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4 animate-fadeIn">
+                <div className="card max-w-6xl w-full max-h-[90vh] overflow-y-auto mx-3 sm:mx-4 flex flex-col animate-slideUp">
+                  <div className="flex items-center justify-between mb-4 pb-4 border-b border-slate-200 px-4 pt-4 sm:pt-4">
+                    <h2 className="text-lg font-semibold text-slate-900">
                       Détails de la voiture
                     </h2>
                     <button
                       onClick={() => setViewingCar(null)}
-                      className="text-gray-400 hover:text-gray-600"
+                      className="text-slate-400 hover:text-slate-600"
                     >
-                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                       </svg>
                     </button>
                   </div>
 
-                  <div className="flex-1 space-y-6 px-4 sm:px-6 pb-4 sm:pb-6">
+                  <div className="flex-1 space-y-4 px-4 pb-4 sm:pb-4">
                     {/* Main Image with Navigation */}
-                    <div className="relative h-64 lg:h-96 rounded-2xl overflow-hidden border border-gray-200">
+                    <div className="relative h-64 lg:h-96 rounded-xl overflow-hidden border border-slate-200">
                       {viewingCar.images && viewingCar.images.length > 0 && getImageUrl(viewingCar.images[selectedImageIndex]) ? (
                         <>
                           <Image
@@ -1197,7 +1194,7 @@ export default function MyCarsPage() {
                                 className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full p-3 transition-all"
                                 aria-label="Image précédente"
                               >
-                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                                 </svg>
                               </button>
@@ -1206,7 +1203,7 @@ export default function MyCarsPage() {
                                 className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full p-3 transition-all"
                                 aria-label="Image suivante"
                               >
-                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                                 </svg>
                               </button>
@@ -1218,11 +1215,11 @@ export default function MyCarsPage() {
                           )}
                         </>
                       ) : (
-                        <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                          <svg className="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div className="w-full h-full bg-slate-200 flex items-center justify-center">
+                          <svg className="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
-                          <span className="ml-2 text-gray-500 text-sm">Aucune image</span>
+                          <span className="ml-2 text-slate-500 text-sm">Aucune image</span>
                         </div>
                       )}
                     </div>
@@ -1239,10 +1236,10 @@ export default function MyCarsPage() {
                               <button
                                 key={index}
                                 onClick={() => setSelectedImageIndex(viewingCar.images.indexOf(img))}
-                                className={`relative w-20 h-20 rounded-lg overflow-hidden border-2 flex-shrink-0 transition-all ${
+                                className={`relative w-20 h-20 rounded-lg overflow-hidden border flex-shrink-0 transition-all ${
                                   selectedImageIndex === viewingCar.images.indexOf(img)
-                                    ? 'border-teal-500 scale-105'
-                                    : 'border-gray-200 hover:border-gray-300'
+                                    ? 'border-teal-500'
+                                    : 'border-slate-200 hover:border-slate-300'
                                 }`}
                               >
                                 <Image
@@ -1259,28 +1256,28 @@ export default function MyCarsPage() {
                     )}
 
                     {/* Car Information */}
-                    <div className="bg-gray-50 rounded-2xl p-6 space-y-4">
-                      <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 font-[var(--font-poppins)]">
+                    <div className="bg-slate-50 rounded-xl p-4 space-y-4">
+                      <h3 className="text-base sm:text-sm md:text-xl font-semibold text-slate-900">
                         {viewingCar.brand} {viewingCar.model} {viewingCar.year}
                       </h3>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                         <div className="p-4 bg-white rounded-lg">
-                          <p className="text-sm text-gray-600 mb-1">Année</p>
-                          <p className="text-lg font-semibold text-gray-900">{viewingCar.year}</p>
+                          <p className="text-sm text-slate-600 mb-1">Année</p>
+                          <p className="text-lg font-semibold text-slate-900">{viewingCar.year}</p>
                         </div>
                         <div className="p-4 bg-white rounded-lg">
-                          <p className="text-sm text-gray-600 mb-1">Kilométrage</p>
-                          <p className="text-lg font-semibold text-gray-900">{viewingCar.km.toLocaleString()} km</p>
+                          <p className="text-sm text-slate-600 mb-1">Kilométrage</p>
+                          <p className="text-lg font-semibold text-slate-900">{viewingCar.km.toLocaleString()} km</p>
                         </div>
                         <div className="p-4 bg-white rounded-lg">
-                          <p className="text-sm text-gray-600 mb-1">{t('Statut')}</p>
+                          <p className="text-sm text-slate-600 mb-1">{t('Statut')}</p>
                           <span className={`inline-block px-3 py-1.5 rounded-full text-sm font-bold ${getStatusColor(viewingCar.status)}`}>
                             {getStatusLabel(viewingCar.status)}
                           </span>
                         </div>
                         <div className="p-4 bg-white rounded-lg">
-                          <p className="text-sm text-gray-600 mb-1">Prix</p>
+                          <p className="text-sm text-slate-600 mb-1">Prix</p>
                           <p className="text-lg font-semibold text-teal-600">{viewingCar.price.toLocaleString()} {t('DA')}</p>
                         </div>
                       </div>
@@ -1302,8 +1299,8 @@ export default function MyCarsPage() {
 
                       {/* Additional Information */}
                       {(viewingCar.color || viewingCar.ports || viewingCar.boite || viewingCar.type_gaz || viewingCar.type_enegine || viewingCar.description || viewingCar.accident !== undefined || viewingCar.usedby) && (
-                        <div className="mt-6 bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-6 border border-gray-200">
-                          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                        <div className="mt-4 bg-slate-50 rounded-xl p-4 border border-slate-200">
+                          <h3 className="text-sm font-semibold text-slate-900 mb-4 flex items-center gap-2">
                             <svg className="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
@@ -1311,61 +1308,61 @@ export default function MyCarsPage() {
                           </h3>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {viewingCar.color && (
-                              <div className="bg-white rounded-lg p-3 border border-gray-200">
-                                <p className="text-xs text-gray-500 mb-1">Couleur</p>
-                                <p className="text-sm font-semibold text-gray-900">{viewingCar.color}</p>
+                              <div className="bg-white rounded-lg p-3 border border-slate-200">
+                                <p className="text-xs text-slate-500 mb-1">Couleur</p>
+                                <p className="text-sm font-semibold text-slate-900">{viewingCar.color}</p>
                               </div>
                             )}
                             {viewingCar.ports && (
-                              <div className="bg-white rounded-lg p-3 border border-gray-200">
-                                <p className="text-xs text-gray-500 mb-1">Nombre de portes</p>
-                                <p className="text-sm font-semibold text-gray-900">{viewingCar.ports}</p>
+                              <div className="bg-white rounded-lg p-3 border border-slate-200">
+                                <p className="text-xs text-slate-500 mb-1">Nombre de portes</p>
+                                <p className="text-sm font-semibold text-slate-900">{viewingCar.ports}</p>
                               </div>
                             )}
                             {viewingCar.boite && (
-                              <div className="bg-white rounded-lg p-3 border border-gray-200">
-                                <p className="text-xs text-gray-500 mb-1">Boîte de vitesses</p>
-                                <p className="text-sm font-semibold text-gray-900">
+                              <div className="bg-white rounded-lg p-3 border border-slate-200">
+                                <p className="text-xs text-slate-500 mb-1">Boîte de vitesses</p>
+                                <p className="text-sm font-semibold text-slate-900">
                                   {viewingCar.boite === 'manuelle' ? 'Manuelle' : viewingCar.boite === 'auto' ? 'Automatique' : 'Semi-automatique'}
                                 </p>
                               </div>
                             )}
                             {viewingCar.type_gaz && (
-                              <div className="bg-white rounded-lg p-3 border border-gray-200">
-                                <p className="text-xs text-gray-500 mb-1">Type de carburant</p>
-                                <p className="text-sm font-semibold text-gray-900">
+                              <div className="bg-white rounded-lg p-3 border border-slate-200">
+                                <p className="text-xs text-slate-500 mb-1">Type de carburant</p>
+                                <p className="text-sm font-semibold text-slate-900">
                                   {viewingCar.type_gaz === 'diesel' ? 'Diesel' : viewingCar.type_gaz === 'gaz' ? 'Gaz' : viewingCar.type_gaz === 'essence' ? 'Essence' : 'Électrique'}
                                 </p>
                               </div>
                             )}
                             {viewingCar.type_enegine && (
-                              <div className="bg-white rounded-lg p-3 border border-gray-200">
-                                <p className="text-xs text-gray-500 mb-1">Type de moteur</p>
-                                <p className="text-sm font-semibold text-gray-900">{viewingCar.type_enegine}</p>
+                              <div className="bg-white rounded-lg p-3 border border-slate-200">
+                                <p className="text-xs text-slate-500 mb-1">Type de moteur</p>
+                                <p className="text-sm font-semibold text-slate-900">{viewingCar.type_enegine}</p>
                               </div>
                             )}
                             {viewingCar.usedby && (
-                              <div className="bg-white rounded-lg p-3 border border-gray-200">
-                                <p className="text-xs text-gray-500 mb-1">Utilisé par</p>
-                                <p className="text-sm font-semibold text-gray-900">{viewingCar.usedby}</p>
+                              <div className="bg-white rounded-lg p-3 border border-slate-200">
+                                <p className="text-xs text-slate-500 mb-1">Utilisé par</p>
+                                <p className="text-sm font-semibold text-slate-900">{viewingCar.usedby}</p>
                               </div>
                             )}
                             {viewingCar.accident !== undefined && (
-                              <div className="bg-white rounded-lg p-3 border border-gray-200">
-                                <p className="text-xs text-gray-500 mb-1">Accident</p>
-                                <p className="text-sm font-semibold text-gray-900">
+                              <div className="bg-white rounded-lg p-3 border border-slate-200">
+                                <p className="text-xs text-slate-500 mb-1">Accident</p>
+                                <p className="text-sm font-semibold text-slate-900">
                                   {viewingCar.accident ? (
                                     <span className="text-red-600">Oui</span>
                                   ) : (
-                                    <span className="text-green-600">Non</span>
+                                    <span className="text-emerald-600">Non</span>
                                   )}
                                 </p>
                               </div>
                             )}
                             {viewingCar.description && (
-                              <div className="md:col-span-2 bg-white rounded-lg p-3 border border-gray-200">
-                                <p className="text-xs text-gray-500 mb-1">Description</p>
-                                <p className="text-sm text-gray-900 whitespace-pre-wrap">{viewingCar.description}</p>
+                              <div className="md:col-span-2 bg-white rounded-lg p-3 border border-slate-200">
+                                <p className="text-xs text-slate-500 mb-1">Description</p>
+                                <p className="text-sm text-slate-900 whitespace-pre-wrap">{viewingCar.description}</p>
                               </div>
                             )}
                           </div>
@@ -1373,8 +1370,8 @@ export default function MyCarsPage() {
                       )}
 
                       {viewingCar.createdAt && (
-                        <div className="pt-4 border-t border-gray-200">
-                          <p className="text-sm text-gray-600">
+                        <div className="pt-4 border-t border-slate-200">
+                          <p className="text-sm text-slate-600">
                             Date de création: {new Date(viewingCar.createdAt).toLocaleDateString('fr-FR')}
                           </p>
                         </div>
@@ -1382,22 +1379,22 @@ export default function MyCarsPage() {
 
                       {/* QR Code Section */}
                       {viewingCar.qr && (
-                        <div className="mt-6 bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl p-6 border-2 border-teal-200">
-                          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                        <div className="mt-4 bg-teal-50 rounded-xl p-4 border border-teal-200">
+                          <h3 className="text-sm font-semibold text-slate-900 mb-4 flex items-center gap-2">
                             <svg className="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                             </svg>
                             Code QR de vérification
                           </h3>
                           <div className="flex flex-col items-center gap-3">
-                            <div className="bg-white p-3 rounded-lg border-2 border-teal-300">
+                            <div className="bg-white p-3 rounded-lg border border-teal-300">
                               <img 
                                 src={viewingCar.qr} 
                                 alt="QR Code" 
                                 className="w-40 h-40"
                               />
                             </div>
-                            <p className="text-xs text-gray-600 text-center">
+                            <p className="text-xs text-slate-600 text-center">
                               Scannez ce code pour vérifier le statut
                             </p>
                           </div>
@@ -1406,10 +1403,10 @@ export default function MyCarsPage() {
                     </div>
 
                     {/* Action Buttons - Read-only view, no edit/delete */}
-                    <div className="flex flex-col sm:flex-row justify-end gap-3 sm:gap-4 pt-4 border-t border-gray-200 mt-auto">
+                    <div className="flex flex-col sm:flex-row justify-end gap-3 sm:gap-4 pt-4 border-t border-slate-200 mt-auto">
                       <button
                         onClick={() => setViewingCar(null)}
-                        className="w-full sm:w-auto px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors"
+                        className="w-full sm:w-auto px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold transition-colors"
                       >
                         Fermer
                       </button>
@@ -1422,15 +1419,15 @@ export default function MyCarsPage() {
         )}
 
         {filter !== 'sponsor' && filteredCars.length === 0 && (
-          <div className="text-center py-12 bg-white rounded-2xl shadow-lg border border-gray-200">
-            <svg className="mx-auto w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="card text-center py-8">
+            <svg className="mx-auto w-10 h-10 text-slate-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z" />
             </svg>
-            <p className="text-gray-600 mb-4">Aucune voiture trouvée</p>
+            <p className="text-slate-600 mb-4">Aucune voiture trouvée</p>
             <Link
               href="/dashboard-seller/add-car"
-              className="inline-block px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors"
+              className="inline-block px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold transition-colors"
             >
               Ajouter votre première voiture
             </Link>
@@ -1442,7 +1439,7 @@ export default function MyCarsPage() {
       {carToDelete && (
         <>
           <div
-            className="fixed inset-0 z-50 bg-gray-500/60 backdrop-blur-sm"
+            className="fixed inset-0 z-50 bg-slate-500/60 backdrop-blur-sm"
             onClick={() => {
               if (!deletingCarId) setCarToDelete(null);
             }}
@@ -1450,16 +1447,16 @@ export default function MyCarsPage() {
           />
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div
-              className="w-full max-w-md rounded-2xl border border-gray-200 bg-white shadow-2xl"
+              className="card w-full max-w-md"
               role="dialog"
               aria-modal="true"
               aria-labelledby="delete-car-modal-title"
             >
-              <div className="rounded-t-2xl border-b border-gray-200 bg-gradient-to-r from-red-500 to-red-600 p-5">
+              <div className="rounded-t-xl border-b border-slate-200 bg-red-600 p-5">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20">
-                      <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                       </svg>
                     </div>
@@ -1481,11 +1478,11 @@ export default function MyCarsPage() {
                 </div>
               </div>
 
-              <div className="p-5 sm:p-6">
-                <p className="mb-2 font-semibold text-gray-900">
+              <div className="p-5 sm:p-4">
+                <p className="mb-2 font-semibold text-slate-900">
                   {carToDelete.brand} {carToDelete.model}
                 </p>
-                <p className="mb-6 text-gray-700">
+                <p className="mb-4 text-slate-700">
                   {t('Êtes-vous sûr de vouloir supprimer cette voiture ? Cette action est irréversible.')}
                 </p>
                 <div className="flex flex-col gap-3 sm:flex-row">
@@ -1493,7 +1490,7 @@ export default function MyCarsPage() {
                     type="button"
                     onClick={() => void handleDelete(carToDelete._id || carToDelete.id!)}
                     disabled={!!deletingCarId}
-                    className="flex-1 rounded-lg bg-gradient-to-r from-red-500 to-red-600 px-6 py-3 font-semibold text-white shadow-md transition-all hover:from-red-600 hover:to-red-700 disabled:opacity-50"
+                    className="flex-1 rounded-lg bg-red-600 px-4 py-2 font-semibold text-white shadow-md transition-all hover:bg-red-700 disabled:opacity-50"
                   >
                     {deletingCarId ? t('Suppression...') : t('Supprimer')}
                   </button>
@@ -1501,7 +1498,7 @@ export default function MyCarsPage() {
                     type="button"
                     onClick={() => setCarToDelete(null)}
                     disabled={!!deletingCarId}
-                    className="rounded-lg bg-gray-200 px-6 py-3 font-semibold text-gray-700 transition-colors hover:bg-gray-300 disabled:opacity-50"
+                    className="rounded-lg bg-slate-200 px-4 py-2 font-semibold text-slate-700 transition-colors hover:bg-slate-300 disabled:opacity-50"
                   >
                     {t('Annuler')}
                   </button>

@@ -324,23 +324,20 @@ export default function UserDetailsPage() {
 
   const getCarStatusBadge = (status: string) => {
     if (status === 'actif') {
-      return { label: t('Certifié'), className: 'bg-gradient-to-r from-teal-500 to-cyan-500' };
+      return { label: t('Certifié'), className: 'badge-success' };
     }
     if (status === 'en_attente') {
-      return { label: t('En attente'), className: 'bg-gradient-to-r from-amber-500 to-orange-500' };
+      return { label: t('En attente'), className: 'badge-warning' };
     }
-    return { label: t('Non certifié'), className: 'bg-gradient-to-r from-gray-500 to-gray-600' };
+    return { label: t('Non certifié'), className: 'badge-neutral' };
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="text-center">
-          <svg className="animate-spin h-12 w-12 text-teal-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          <p className="mt-4 text-gray-600">{t('Chargement...')}</p>
+          <div className="spinner mx-auto"></div>
+          <p className="mt-4 text-sm text-slate-500">{t('Chargement...')}</p>
         </div>
       </div>
     );
@@ -348,10 +345,10 @@ export default function UserDetailsPage() {
 
   if (error || !user) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
+        <div className="card p-8 text-center max-w-md w-full">
           <p className="text-red-600 mb-4">{error || t("Utilisateur non trouvé")}</p>
-          <Link href="/" className="text-teal-600 hover:text-teal-700 font-semibold">
+          <Link href="/" className="btn-primary">
             {t("Retour à l'accueil")}
           </Link>
         </div>
@@ -360,20 +357,20 @@ export default function UserDetailsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12">
+    <div className="min-h-screen bg-slate-50 py-10">
       <div className="container mx-auto px-4 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <button
             onClick={() => router.back()}
-            className="text-teal-600 hover:text-teal-700 font-semibold mb-6 inline-block"
+            className="btn-ghost -ms-3 mb-4 px-3 py-2"
           >
             ← {t('Retour')}
           </button>
 
-          <div className="bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
+          <div className="card p-6 sm:p-8">
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6 mb-8">
               {profileImage ? (
-                <div className="relative w-32 h-32 rounded-full overflow-hidden border-4 border-teal-500 shadow-lg">
+                <div className="relative w-28 h-28 rounded-full overflow-hidden ring-1 ring-slate-200 shrink-0">
                   <Image
                     src={getImageUrl(profileImage) || '/images/default-avatar.png'}
                     alt={`${user.firstName} ${user.lastName}`}
@@ -383,33 +380,33 @@ export default function UserDetailsPage() {
                   />
                 </div>
               ) : (
-                <div className="w-32 h-32 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-full flex items-center justify-center text-white font-bold text-4xl shadow-lg border-4 border-teal-500">
+                <div className="w-28 h-28 shrink-0 bg-teal-600 rounded-full flex items-center justify-center text-white font-semibold text-3xl">
                   {user.firstName?.[0] || 'U'}{user.lastName?.[0] || ''}
                 </div>
               )}
               
               <div className="flex-1 text-center md:text-left">
-                <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
-                  <h1 className="text-3xl font-bold text-gray-900 font-[var(--font-poppins)]">
+                <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-1">
+                  <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 font-[var(--font-poppins)]">
                     {user.firstName} {user.lastName}
                   </h1>
                   {user.certifie && (
-                    <span className="inline-flex items-center px-3 py-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-md text-xs font-bold shadow-sm">
-                      <svg className="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <span className="badge-success">
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                       </svg>
                       {t('Certifié')}
                     </span>
                   )}
                 </div>
-                <p className="text-gray-600 mb-4">{user.email}</p>
+                <p className="text-slate-500 mb-4">{user.email}</p>
                 <div className="flex items-center justify-center md:justify-start gap-2">
                   {user.status ? (
-                    <span className="px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-bold">
+                    <span className="badge-success">
                       {t('Compte vérifié')}
                     </span>
                   ) : (
-                    <span className="px-4 py-2 bg-yellow-100 text-yellow-700 rounded-full text-sm font-bold">
+                    <span className="badge-warning">
                       {t('Compte en attente')}
                     </span>
                   )}
@@ -417,30 +414,30 @@ export default function UserDetailsPage() {
               </div>
             </div>
 
-            <div className="border-t border-gray-200 pt-6">
-              <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] mb-4">
+            <div className="border-t border-slate-200 pt-6">
+              <h2 className="text-lg font-semibold tracking-tight text-slate-900 font-[var(--font-poppins)] mb-4">
                 {t('Informations de contact')}
               </h2>
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                   </svg>
-                  <span className="text-gray-700">{user.phone}</span>
+                  <span className="text-sm text-slate-700">{user.phone}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                   </svg>
-                  <span className="text-gray-700">{user.email}</span>
+                  <span className="text-sm text-slate-700 break-all">{user.email}</span>
                 </div>
               </div>
             </div>
 
             {/* Ratings Section */}
-            <div className="border-t border-gray-200 pt-6 mt-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)]">{t('Avis et notes')}</h2>
+            <div className="border-t border-slate-200 pt-6 mt-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <h2 className="text-lg font-semibold tracking-tight text-slate-900 font-[var(--font-poppins)]">{t('Avis et notes')}</h2>
                 {canRate && (
                   <button
                     onClick={() => {
@@ -453,7 +450,7 @@ export default function UserDetailsPage() {
                       }
                       setShowRateModal(true);
                     }}
-                    className="px-4 py-2 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white rounded-lg font-semibold transition-all text-sm flex items-center gap-2"
+                    className="btn-primary px-4 py-2"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
@@ -466,21 +463,18 @@ export default function UserDetailsPage() {
               {/* Average Rating */}
               {loadingRates ? (
                 <div className="text-center py-8">
-                  <svg className="animate-spin h-8 w-8 text-teal-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
+                  <div className="spinner h-8 w-8 mx-auto"></div>
                 </div>
               ) : totalRatings > 0 ? (
                 <>
-                  <div className="flex items-center gap-4 mb-6 p-4 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl border border-yellow-200">
+                  <div className="flex items-center gap-4 mb-6 p-4 bg-slate-50 rounded-xl border border-slate-200">
                     <div className="text-center">
-                      <div className="text-4xl font-bold text-gray-900">{averageRating.toFixed(1)}</div>
+                      <div className="text-3xl font-semibold tracking-tight text-slate-900">{averageRating.toFixed(1)}</div>
                       <div className="flex items-center gap-1 mt-1">
                         {[1, 2, 3, 4, 5].map((star) => (
                           <svg
                             key={star}
-                            className={`w-5 h-5 ${star <= Math.round(averageRating) ? 'text-yellow-400' : 'text-gray-300'}`}
+                            className={`w-5 h-5 ${star <= Math.round(averageRating) ? 'text-amber-400' : 'text-slate-300'}`}
                             fill="currentColor"
                             viewBox="0 0 20 20"
                           >
@@ -488,24 +482,24 @@ export default function UserDetailsPage() {
                           </svg>
                         ))}
                       </div>
-                      <div className="text-sm text-gray-600 mt-1">{totalRatings} {t('avis')}</div>
+                      <div className="text-sm text-slate-500 mt-1">{totalRatings} {t('avis')}</div>
                     </div>
                   </div>
 
                   {/* Ratings List */}
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                     {rates.map((rate) => (
-                      <div key={rate._id || rate.id} className="p-4 bg-gray-50 rounded-xl border border-gray-200">
-                        <div className="flex items-start justify-between mb-2">
+                      <div key={rate._id || rate.id} className="p-4 bg-white rounded-xl border border-slate-200">
+                        <div className="flex items-start justify-between gap-3 mb-2">
                           <div>
-                            <p className="font-semibold text-gray-900">
+                            <p className="font-medium text-slate-900">
                               {rate.id_rater?.firstName} {rate.id_rater?.lastName}
                             </p>
                             <div className="flex items-center gap-1 mt-1">
                               {[1, 2, 3, 4, 5].map((star) => (
                                 <svg
                                   key={star}
-                                  className={`w-4 h-4 ${star <= rate.star ? 'text-yellow-400' : 'text-gray-300'}`}
+                                  className={`w-4 h-4 ${star <= rate.star ? 'text-amber-400' : 'text-slate-300'}`}
                                   fill="currentColor"
                                   viewBox="0 0 20 20"
                                 >
@@ -514,42 +508,39 @@ export default function UserDetailsPage() {
                               ))}
                             </div>
                           </div>
-                          <span className="text-xs text-gray-500">
+                          <span className="text-xs text-slate-400 whitespace-nowrap">
                             {new Date(rate.createdAt).toLocaleDateString('fr-FR')}
                           </span>
                         </div>
                         {rate.message && (
-                          <p className="text-sm text-gray-700 mt-2">{rate.message}</p>
+                          <p className="text-sm text-slate-600 leading-relaxed mt-2">{rate.message}</p>
                         )}
                       </div>
                     ))}
                   </div>
                 </>
               ) : (
-                <div className="text-center py-8">
-                  <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="text-center py-8 rounded-xl border border-dashed border-slate-200 bg-slate-50">
+                  <svg className="w-10 h-10 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                   </svg>
-                  <p className="text-gray-600">{t('Aucun avis pour le moment')}</p>
+                  <p className="text-sm text-slate-600">{t('Aucun avis pour le moment')}</p>
                   {canRate && (
-                    <p className="text-sm text-gray-500 mt-2">{t('Soyez le premier à noter ce vendeur !')}</p>
+                    <p className="text-sm text-slate-500 mt-1">{t('Soyez le premier à noter ce vendeur !')}</p>
                   )}
                 </div>
               )}
             </div>
 
             {/* Seller listings */}
-            <div className="border-t border-gray-200 pt-6 mt-6">
-              <h2 className="text-xl font-bold text-gray-900 font-[var(--font-poppins)] mb-6">
+            <div className="border-t border-slate-200 pt-6 mt-6">
+              <h2 className="text-lg font-semibold tracking-tight text-slate-900 font-[var(--font-poppins)] mb-5">
                 {t('Annonces de ce vendeur')}
               </h2>
 
               {loadingUserCars ? (
                 <div className="text-center py-8">
-                  <svg className="animate-spin h-8 w-8 text-teal-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
+                  <div className="spinner h-8 w-8 mx-auto"></div>
                 </div>
               ) : userCars.length > 0 ? (
                 <div className="grid sm:grid-cols-2 gap-5">
@@ -561,38 +552,38 @@ export default function UserDetailsPage() {
                       <Link
                         key={carId}
                         href={`/cars/${carId}`}
-                        className="group overflow-hidden rounded-2xl border-2 border-gray-100 bg-white shadow-md transition-all hover:-translate-y-1 hover:border-teal-300 hover:shadow-xl"
+                        className="card-hover group overflow-hidden flex flex-col"
                       >
-                        <div className="relative h-44 overflow-hidden bg-gray-100">
+                        <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
                           {imgUrl ? (
                             <Image
                               src={imgUrl}
                               alt={`${car.brand} ${car.model}`}
                               fill
-                              className="object-cover transition-transform duration-300 group-hover:scale-105"
+                              className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                               unoptimized
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-200 to-gray-300">
-                              <svg className="h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div className="flex h-full w-full items-center justify-center bg-slate-100">
+                              <svg className="h-12 w-12 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                               </svg>
                             </div>
                           )}
-                          <div className="absolute bottom-2 right-2 rounded-lg bg-white/90 px-2 py-1 text-xs font-semibold text-gray-800 shadow">
+                          <div className="absolute bottom-3 right-3 rounded-md bg-white/95 px-2 py-0.5 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-inset ring-slate-200">
                             {car.year}
                           </div>
-                          <div className={`absolute top-2 left-2 rounded-full px-3 py-1 text-xs font-bold text-white shadow ${statusBadge.className}`}>
+                          <div className={`absolute top-3 left-3 bg-white/95 shadow-sm ${statusBadge.className}`}>
                             {statusBadge.label}
                           </div>
                         </div>
-                        <div className="p-4">
-                          <h3 className="truncate text-lg font-bold text-gray-900 group-hover:text-teal-700">
+                        <div className="p-4 sm:p-5">
+                          <h3 className="truncate text-base sm:text-lg font-semibold text-slate-900 group-hover:text-teal-700 transition-colors">
                             {car.brand} {car.model}
                           </h3>
-                          <div className="mt-2 flex items-center justify-between gap-2 text-sm text-gray-600">
+                          <div className="mt-2 flex items-center justify-between gap-2 text-sm text-slate-500">
                             <span>{car.km.toLocaleString()} km</span>
-                            <span className="font-bold text-teal-600">
+                            <span className="text-base font-semibold text-teal-700 whitespace-nowrap">
                               {car.price.toLocaleString()} {t('DA')}
                             </span>
                           </div>
@@ -602,12 +593,12 @@ export default function UserDetailsPage() {
                   })}
                 </div>
               ) : (
-                <div className="rounded-xl border border-gray-200 bg-gray-50 py-8 text-center">
-                  <svg className="mx-auto mb-3 h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 py-8 text-center">
+                  <svg className="mx-auto mb-3 h-10 w-10 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10m9 0H6m7 0h5l1.5 4h-6.5" />
                   </svg>
-                  <p className="text-gray-600">{t('Aucune annonce active pour ce vendeur')}</p>
+                  <p className="text-sm text-slate-600">{t('Aucune annonce active pour ce vendeur')}</p>
                 </div>
               )}
             </div>
@@ -617,19 +608,19 @@ export default function UserDetailsPage() {
           {showRateModal && (
             <>
               <div
-                className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm z-50"
+                className="fixed inset-0 bg-slate-900/40 z-50"
                 onClick={() => setShowRateModal(false)}
               ></div>
               <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
-                <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-gray-200">
-                  <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-t-2xl">
+                <div className="bg-white rounded-2xl shadow-xl max-w-md w-full border border-slate-200">
+                  <div className="px-6 py-4 border-b border-slate-200">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-xl font-bold text-white font-[var(--font-poppins)]">
+                      <h2 className="text-lg font-semibold tracking-tight text-slate-900 font-[var(--font-poppins)]">
                         {userRate ? t('Modifier votre note') : t('Noter ce vendeur')}
                       </h2>
                       <button
                         onClick={() => setShowRateModal(false)}
-                        className="text-white/80 hover:text-white hover:bg-white/20 transition-all p-2 rounded-lg"
+                        className="icon-btn"
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -640,19 +631,19 @@ export default function UserDetailsPage() {
 
                   <div className="p-6">
                     <div className="mb-4">
-                      <label className="block text-sm font-semibold text-gray-700 mb-3">
+                      <label className="label mb-3">
                         {t('Votre note (1-5 étoiles)')}
                       </label>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1">
                         {[1, 2, 3, 4, 5].map((star) => (
                           <button
                             key={star}
                             type="button"
                             onClick={() => setRatingStar(star)}
-                            className={`w-12 h-12 transition-all ${
+                            className={`w-10 h-10 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
                               star <= ratingStar
-                                ? 'text-yellow-400 scale-110'
-                                : 'text-gray-300 hover:text-yellow-300'
+                                ? 'text-amber-400'
+                                : 'text-slate-300 hover:text-amber-300'
                             }`}
                           >
                             <svg className="w-full h-full" fill="currentColor" viewBox="0 0 20 20">
@@ -664,18 +655,18 @@ export default function UserDetailsPage() {
                     </div>
 
                     <div className="mb-4">
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <label className="label">
                         {t('Votre avis (optionnel)')}
                       </label>
                       <textarea
                         value={ratingMessage}
                         onChange={(e) => setRatingMessage(e.target.value)}
                         placeholder={t('Partagez votre expérience avec ce vendeur...')}
-                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 resize-none"
+                        className="input resize-none"
                         rows={4}
                         maxLength={500}
                       />
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="text-xs text-slate-500 mt-1">
                         {ratingMessage.length}/500 {t('caractères')}
                       </p>
                     </div>
@@ -684,13 +675,13 @@ export default function UserDetailsPage() {
                       <button
                         onClick={handleSubmitRate}
                         disabled={isSubmittingRate || ratingStar === 0}
-                        className="flex-1 px-6 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white rounded-lg font-semibold transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="btn-primary flex-1"
                       >
                         {isSubmittingRate ? t('Envoi...') : userRate ? t('Mettre à jour') : t('Envoyer')}
                       </button>
                       <button
                         onClick={() => setShowRateModal(false)}
-                        className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition-all"
+                        className="btn-secondary"
                       >
                         {t('Annuler')}
                       </button>

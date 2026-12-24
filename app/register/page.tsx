@@ -443,22 +443,22 @@ export default function RegisterPage() {
 
   if (showVerification) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-md w-full space-y-8">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-md w-full space-y-6">
           <div className="text-center">
-            <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
-              <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="mx-auto w-12 h-12 bg-teal-50 rounded-xl flex items-center justify-center mb-4">
+              <svg className="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
             </div>
-            <h2 className="text-3xl font-bold text-blue-900 font-[var(--font-poppins)] mb-2">
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 font-[var(--font-poppins)] mb-2">
               {t("Vérifiez votre email")}
             </h2>
-            <p className="text-sm text-gray-600 mb-1">
+            <p className="text-sm text-slate-500 mb-1">
               {t("Nous avons envoyé un code de vérification à")}
             </p>
-            <p className="text-sm font-semibold text-teal-600 mb-4">{verificationEmail}</p>
-            <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-left">
+            <p className="text-sm font-semibold text-teal-700 mb-4">{verificationEmail}</p>
+            <div className="mb-6 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-left">
               <svg className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -466,10 +466,10 @@ export default function RegisterPage() {
                 {t("Note : Si vous ne trouvez pas l'email dans votre boîte de réception, vérifiez votre dossier spam (courrier indésirable) — il se trouve généralement dans la colonne de gauche ou de droite de votre messagerie.")}
               </p>
             </div>
-            <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6 ${
+            <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium mb-6 ring-1 ring-inset ${
               timeLeft > 0 
-                ? 'bg-blue-50 text-blue-700' 
-                : 'bg-red-50 text-red-700'
+                ? 'bg-teal-50 text-teal-700 ring-teal-600/20' 
+                : 'bg-red-50 text-red-700 ring-red-600/20'
             }`}>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -484,9 +484,9 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <form onSubmit={handleVerifyEmail} className="bg-white/95 backdrop-blur-md p-8 rounded-3xl shadow-2xl border-2 border-gray-200/50">
+          <form onSubmit={handleVerifyEmail} className="card p-6 sm:p-8">
             <div className="mb-6">
-              <label htmlFor="code" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="code" className="label">
                 {t("Code de vérification (6 chiffres)")}
               </label>
               <input
@@ -500,8 +500,8 @@ export default function RegisterPage() {
                   setVerificationCode(value);
                   setCodeError(""); // Clear error when user types
                 }}
-                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-center text-2xl font-bold tracking-widest ${
-                  codeError ? 'border-red-500' : 'border-gray-300'
+                className={`input py-3 text-center text-2xl font-semibold tracking-widest disabled:bg-slate-50 disabled:text-slate-400 ${
+                  codeError ? 'border-red-500' : 'border-slate-300'
                 }`}
                 placeholder="000000"
                 disabled={timeLeft <= 0}
@@ -519,7 +519,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isVerifying || verificationCode.length !== 6 || timeLeft <= 0}
-              className="w-full py-4 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white rounded-xl font-bold transition-all duration-200 shadow-xl hover:shadow-2xl hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
+              className="btn-primary btn-lg w-full"
             >
               {isVerifying ? (
                 <>
@@ -537,7 +537,7 @@ export default function RegisterPage() {
             </button>
 
             {timeLeft <= 0 && (
-              <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+              <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
                 <p className="text-sm text-red-700 text-center mb-3">
                   {t("Le code a expiré. Veuillez vous réinscrire pour recevoir un nouveau code.")}
                 </p>
@@ -550,7 +550,7 @@ export default function RegisterPage() {
                     setCodeError("");
                     setRegisterAs(null);
                   }}
-                  className="w-full py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-semibold transition-colors text-sm"
+                  className="btn w-full py-2 bg-red-600 hover:bg-red-700 text-white shadow-sm"
                 >
                   {t("Retour à l'inscription")}
                 </button>
@@ -565,7 +565,7 @@ export default function RegisterPage() {
                   setVerificationCode("");
                   setCodeError("");
                 }}
-                className="text-sm text-gray-600 hover:text-teal-600 transition-colors"
+                className="text-sm font-medium text-slate-500 hover:text-teal-700 transition-colors"
               >
                 ← {t("Retour au formulaire")}
               </button>
@@ -577,27 +577,21 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-cyan-50 to-teal-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-teal-200 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
-        <div className="absolute bottom-20 right-10 w-72 h-72 bg-cyan-200 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
-      </div>
-
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       <div
-        className={`w-full space-y-8 relative z-10 ${registerAs === "workshop" ? "max-w-2xl" : "max-w-md"}`}
+        className={`w-full space-y-6 relative z-10 ${registerAs === "workshop" ? "max-w-2xl" : "max-w-md"}`}
       >
         {/* Logo and Header */}
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-2xl mb-4 shadow-xl">
-            <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="inline-flex items-center justify-center w-12 h-12 bg-teal-50 rounded-xl mb-4">
+            <svg className="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
             </svg>
           </div>
-          <h2 className="text-4xl font-bold bg-gradient-to-r from-blue-900 via-teal-700 to-cyan-600 bg-clip-text text-transparent font-[var(--font-poppins)] mb-2">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 font-[var(--font-poppins)] mb-2">
             {t("Créer un compte")}
           </h2>
-          <p className="text-base text-gray-600">
+          <p className="text-sm text-slate-500">
             {t("Rejoignez CarSure DZ et commencez à acheter/vendre des véhicules certifiés")}
           </p>
         </div>
@@ -607,52 +601,52 @@ export default function RegisterPage() {
           <button
             type="button"
             onClick={() => setRegisterAs("client")}
-            className={`p-6 rounded-2xl border-2 text-left transition-all duration-200 hover:scale-105 ${
+            className={`p-4 sm:p-5 rounded-xl border bg-white text-left transition-colors duration-150 ${
               registerAs === "client"
-                ? "border-teal-500 bg-white shadow-xl scale-105"
-                : "border-gray-200 bg-white/80 hover:bg-white hover:shadow-lg"
+                ? "border-teal-600 ring-2 ring-teal-600/20 shadow-sm"
+                : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
             }`}
           >
-            <div className={`w-14 h-14 rounded-xl flex items-center justify-center mb-4 transition-all ${
+            <div className={`w-10 h-10 rounded-lg flex items-center justify-center mb-3 transition-colors ${
               registerAs === "client"
-                ? "bg-gradient-to-br from-teal-500 to-cyan-500 shadow-lg"
-                : "bg-gradient-to-br from-gray-200 to-gray-300"
+                ? "bg-teal-600"
+                : "bg-slate-100"
             }`}>
-              <svg className={`w-7 h-7 ${registerAs === "client" ? "text-white" : "text-gray-500"}`} fill="currentColor" viewBox="0 0 20 20">
+              <svg className={`w-5 h-5 ${registerAs === "client" ? "text-white" : "text-slate-500"}`} fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
               </svg>
             </div>
-            <p className="font-bold text-gray-900 text-lg">{t("Client")}</p>
-            <p className="text-xs text-gray-600 mt-1">{t("Acheteur / vendeur")}</p>
+            <p className="font-semibold text-slate-900">{t("Client")}</p>
+            <p className="text-xs text-slate-500 mt-0.5">{t("Acheteur / vendeur")}</p>
           </button>
 
           <button
             type="button"
             onClick={() => setRegisterAs("workshop")}
-            className={`p-6 rounded-2xl border-2 text-left transition-all duration-200 hover:scale-105 ${
+            className={`p-4 sm:p-5 rounded-xl border bg-white text-left transition-colors duration-150 ${
               registerAs === "workshop"
-                ? "border-teal-500 bg-white shadow-xl scale-105"
-                : "border-gray-200 bg-white/80 hover:bg-white hover:shadow-lg"
+                ? "border-teal-600 ring-2 ring-teal-600/20 shadow-sm"
+                : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
             }`}
           >
-            <div className={`w-14 h-14 rounded-xl flex items-center justify-center mb-4 transition-all ${
+            <div className={`w-10 h-10 rounded-lg flex items-center justify-center mb-3 transition-colors ${
               registerAs === "workshop"
-                ? "bg-gradient-to-br from-blue-600 to-indigo-600 shadow-lg"
-                : "bg-gradient-to-br from-gray-200 to-gray-300"
+                ? "bg-teal-600"
+                : "bg-slate-100"
             }`}>
-              <svg className={`w-7 h-7 ${registerAs === "workshop" ? "text-white" : "text-gray-500"}`} fill="currentColor" viewBox="0 0 20 20">
+              <svg className={`w-5 h-5 ${registerAs === "workshop" ? "text-white" : "text-slate-500"}`} fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
               </svg>
             </div>
-            <p className="font-bold text-gray-900 text-lg">{t("Atelier")}</p>
-            <p className="text-xs text-gray-600 mt-1">{t("Partenaire / inspection")}</p>
+            <p className="font-semibold text-slate-900">{t("Atelier")}</p>
+            <p className="text-xs text-slate-500 mt-0.5">{t("Partenaire / inspection")}</p>
           </button>
         </div>
 
         {/* Register Form */}
-        <form className="mt-2 space-y-6 bg-white/95 backdrop-blur-md p-8 rounded-3xl shadow-2xl border-2 border-gray-200/50" onSubmit={handleSubmit}>
+        <form className="card space-y-6 p-6 sm:p-8" onSubmit={handleSubmit}>
           {formError && (
-            <div className="p-4 bg-gradient-to-r from-red-50 to-pink-50 border-2 border-red-200 rounded-xl">
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
               <div className="flex items-start gap-3">
                 <svg className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
@@ -685,7 +679,7 @@ export default function RegisterPage() {
 
           {!registerAs && (
             <div className="text-center py-6">
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-slate-500">
                 {t("Choisissez d'abord le type de compte (Client ou Atelier).")}
               </p>
             </div>
@@ -695,7 +689,7 @@ export default function RegisterPage() {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="firstName" className="label">
                   Prénom
                 </label>
                 <input
@@ -705,13 +699,13 @@ export default function RegisterPage() {
                   required
                   value={userData.firstName}
                   onChange={handleUserChange}
-                  className="appearance-none relative block w-full px-4 py-3.5 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 placeholder-gray-400 text-gray-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all shadow-sm hover:shadow-md"
+                  className="input appearance-none relative block"
                   placeholder="Prénom"
                 />
               </div>
 
               <div>
-                <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="lastName" className="label">
                   Nom
                 </label>
                 <input
@@ -721,14 +715,14 @@ export default function RegisterPage() {
                   required
                   value={userData.lastName}
                   onChange={handleUserChange}
-                  className="appearance-none relative block w-full px-4 py-3.5 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 placeholder-gray-400 text-gray-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all shadow-sm hover:shadow-md"
+                  className="input appearance-none relative block"
                   placeholder="Nom"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="email" className="label">
                 Email *
               </label>
               <input
@@ -738,13 +732,13 @@ export default function RegisterPage() {
                 required
                 value={userData.email}
                 onChange={handleUserChange}
-                className="appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-colors"
+                className="input appearance-none relative block"
                 placeholder="votre@email.com"
               />
             </div>
 
             <div>
-              <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="phone" className="label">
                 Téléphone
               </label>
               <input
@@ -754,13 +748,13 @@ export default function RegisterPage() {
                 required
                 value={userData.phone}
                 onChange={handleUserChange}
-                className="appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-colors"
+                className="input appearance-none relative block"
                 placeholder="+213 XXX XX XX XX"
               />
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="password" className="label">
                 Mot de passe
               </label>
               <div className="relative">
@@ -772,13 +766,13 @@ export default function RegisterPage() {
                   required
                   value={userData.password}
                   onChange={handleUserChange}
-                  className="appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-colors pr-12"
+                  className="input appearance-none relative block pr-11"
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-700"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
                 >
                   {showPassword ? (
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -795,7 +789,7 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="confirmPassword" className="label">
                 Confirmer le mot de passe
               </label>
               <div className="relative">
@@ -807,13 +801,13 @@ export default function RegisterPage() {
                   required
                   value={userData.confirmPassword}
                   onChange={handleUserChange}
-                  className="appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-colors pr-12"
+                  className="input appearance-none relative block pr-11"
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-700"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
                 >
                   {showConfirmPassword ? (
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -834,7 +828,7 @@ export default function RegisterPage() {
           {registerAs === "workshop" && (
             <div className="space-y-4">
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="name" className="label">
                   Nom de l&apos;atelier
                 </label>
                 <input
@@ -844,13 +838,13 @@ export default function RegisterPage() {
                   required
                   value={workshopData.name}
                   onChange={handleWorkshopChange}
-                  className="appearance-none relative block w-full px-4 py-3.5 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 placeholder-gray-400 text-gray-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all shadow-sm hover:shadow-md"
+                  className="input appearance-none relative block"
                   placeholder="Nom de l'atelier"
                 />
               </div>
 
               <div>
-                <label htmlFor="w_type" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="w_type" className="label">
                   Type d&apos;atelier *
                 </label>
                 <select
@@ -859,7 +853,7 @@ export default function RegisterPage() {
                   required
                   value={workshopData.type}
                   onChange={handleWorkshopChange}
-                  className="appearance-none relative block w-full px-4 py-3 border border-gray-300 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-colors bg-white"
+                  className="input relative block"
                 >
                   <option value="">Sélectionner un type</option>
                   <option value="mechanic">Mécanique</option>
@@ -869,7 +863,7 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="w_email" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="w_email" className="label">
                   Email *
                 </label>
                 <input
@@ -879,13 +873,13 @@ export default function RegisterPage() {
                   required
                   value={workshopData.email}
                   onChange={handleWorkshopChange}
-                  className="appearance-none relative block w-full px-4 py-3.5 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 placeholder-gray-400 text-gray-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all shadow-sm hover:shadow-md"
+                  className="input appearance-none relative block"
                   placeholder="atelier@email.com"
                 />
               </div>
 
               <div>
-                <label htmlFor="adr" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="adr" className="label">
                   Adresse
                 </label>
                 <input
@@ -895,16 +889,16 @@ export default function RegisterPage() {
                   required
                   value={workshopData.adr}
                   onChange={handleWorkshopChange}
-                  className="appearance-none relative block w-full px-4 py-3.5 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 placeholder-gray-400 text-gray-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all shadow-sm hover:shadow-md"
+                  className="input appearance-none relative block"
                   placeholder="Adresse"
                 />
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1.5 text-xs text-slate-500">
                   Affinez la position sur la carte ci-dessous ; l’adresse peut être mise à jour automatiquement.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-teal-100 bg-teal-50/40 p-4">
-                <p className="mb-3 text-sm font-semibold text-gray-800">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p className="mb-3 text-sm font-medium text-slate-700">
                   Localisation de l’atelier sur la carte *
                 </p>
                 <WorkshopLocationPicker
@@ -916,7 +910,7 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="w_phone" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="w_phone" className="label">
                   Téléphone
                 </label>
                 <input
@@ -929,13 +923,13 @@ export default function RegisterPage() {
                   maxLength={10}
                   inputMode="numeric"
                   pattern="0[0-9]{9}"
-                  className="appearance-none relative block w-full px-4 py-3.5 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 placeholder-gray-400 text-gray-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all shadow-sm hover:shadow-md"
+                  className="input appearance-none relative block"
                   placeholder="0XXXXXXXXX"
                 />
               </div>
 
               <div>
-                <label htmlFor="w_password" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="w_password" className="label">
                   Mot de passe
                 </label>
                 <div className="relative">
@@ -947,13 +941,13 @@ export default function RegisterPage() {
                     required
                     value={workshopData.password}
                     onChange={handleWorkshopChange}
-                    className="appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-colors pr-12"
+                    className="input appearance-none relative block pr-11"
                     placeholder="••••••••"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-700"
+                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
                   >
                     {showPassword ? (
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -970,7 +964,7 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="w_confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="w_confirmPassword" className="label">
                   Confirmer le mot de passe
                 </label>
                 <div className="relative">
@@ -982,13 +976,13 @@ export default function RegisterPage() {
                     required
                     value={workshopData.confirmPassword}
                     onChange={handleWorkshopChange}
-                    className="appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-colors pr-12"
+                    className="input appearance-none relative block pr-11"
                     placeholder="••••••••"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-700"
+                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
                   >
                     {showConfirmPassword ? (
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1012,15 +1006,15 @@ export default function RegisterPage() {
               name="terms"
               type="checkbox"
               required
-              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-slate-300 rounded"
             />
-            <label htmlFor="terms" className="ml-2 block text-sm text-gray-700">
+            <label htmlFor="terms" className="ml-2 block text-sm text-slate-600">
               {t("J'accepte les")}{" "}
-              <Link href="/terms" className="text-teal-600 hover:text-teal-500">
+              <Link href="/terms" className="font-medium text-teal-700 hover:text-teal-800">
                 {t("conditions d'utilisation")}
               </Link>{" "}
               {t("et la")}{" "}
-              <Link href="/privacy" className="text-teal-600 hover:text-teal-500">
+              <Link href="/privacy" className="font-medium text-teal-700 hover:text-teal-800">
                 {t("politique de confidentialité")}
               </Link>
             </label>
@@ -1030,7 +1024,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={!registerAs || isSubmitting}
-              className="group relative w-full flex justify-center items-center gap-2 py-4 px-6 border border-transparent text-base font-bold rounded-xl text-white bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-all duration-200 shadow-xl hover:shadow-2xl hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+              className="btn-primary btn-lg w-full"
             >
               {isSubmitting ? (
                 <>
@@ -1047,9 +1041,9 @@ export default function RegisterPage() {
           </div>
 
           <div className="text-center">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-slate-600">
               Vous avez déjà un compte?{" "}
-              <Link href="/login" className="font-medium text-teal-600 hover:text-teal-500">
+              <Link href="/login" className="font-medium text-teal-700 hover:text-teal-800">
                 Se connecter
               </Link>
             </p>
@@ -1058,7 +1052,7 @@ export default function RegisterPage() {
 
         {/* Back to Home */}
         <div className="text-center">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-teal-600 transition-colors font-medium">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-teal-700 transition-colors font-medium">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
@@ -1070,7 +1064,7 @@ export default function RegisterPage() {
       {/* Success Modal - Email Verified */}
       {showSuccessModal && (
         <div 
-          className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
+          className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-[100] p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget && !isEnteringPlatform) {
               setShowSuccessModal(false);
@@ -1078,58 +1072,58 @@ export default function RegisterPage() {
             }
           }}
         >
-          <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl max-w-md w-full p-8 transform transition-all border-2 border-gray-200/50">
+          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 sm:p-8 border border-slate-200">
             <div className="text-center">
               {/* Success Icon */}
-              <div className="mx-auto w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6 animate-bounce">
-                <svg className="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="mx-auto w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center mb-5">
+                <svg className="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
 
               {/* Title */}
-              <h2 className="text-2xl font-bold text-gray-900 mb-4 font-[var(--font-poppins)]">
+              <h2 className="text-xl font-semibold tracking-tight text-slate-900 mb-3 font-[var(--font-poppins)]">
                 {t("Compte créé avec succès !")}
               </h2>
 
               {/* Message */}
-              <div className="text-gray-600 mb-6 space-y-3">
-                <p className="text-base leading-relaxed">
+              <div className="text-slate-600 mb-6 space-y-3">
+                <p className="text-sm leading-relaxed">
                   {t("Votre compte a été créé et votre email est vérifié.")}
                 </p>
                 {verifyAccessGranted ? (
                   <>
                     {verifyStarterPlan && (
-                      <div className="mt-4 p-4 bg-teal-50 rounded-lg border border-teal-200 text-left">
-                        <p className="text-sm font-bold text-gray-900 mb-1">{verifyStarterPlan.name}</p>
+                      <div className="mt-4 p-4 bg-slate-50 rounded-lg border border-slate-200 text-left">
+                        <p className="text-sm font-semibold text-slate-900 mb-1">{verifyStarterPlan.name}</p>
                         {(verifyStarterPlan.isFree || verifyStarterPlan.price === 0) && (
-                          <span className="inline-block px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-bold mb-2">
+                          <span className="badge-success mb-2">
                             {t("Gratuit")}
                           </span>
                         )}
-                        <p className="text-sm text-gray-700">
+                        <p className="text-sm text-slate-600">
                           {t("Durée : {days} jours (1 an)", { days: verifyStarterPlan.time || 365 })}
                         </p>
                       </div>
                     )}
-                    <p className="text-base leading-relaxed text-green-700 font-medium">
+                    <p className="text-sm leading-relaxed text-emerald-700 font-medium">
                       {t("Vous avez accès à votre plateforme.")}
                     </p>
                   </>
                 ) : (
                   <>
-                    <p className="text-base leading-relaxed">
+                    <p className="text-sm leading-relaxed">
                       {verifyStarterPlanBlocked
                         ? t("L'abonnement Starter Plan n'est pas disponible pour le moment. Veuillez contacter l'administrateur.")
                         : t("Vous devez attendre que l'admin active votre compte.")}
                     </p>
-                    <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                      <p className="text-sm text-gray-700 mb-2 font-medium">
+                    <div className="mt-4 p-4 bg-slate-50 rounded-lg border border-slate-200">
+                      <p className="text-sm text-slate-700 mb-2 font-medium">
                         {t("Besoin d'aide ?")}
                       </p>
                       <a
                         href="tel:0562232628"
-                        className="text-teal-600 hover:text-teal-700 font-semibold text-lg flex items-center justify-center gap-2"
+                        className="text-teal-700 hover:text-teal-800 font-semibold text-base flex items-center justify-center gap-2"
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -1152,7 +1146,7 @@ export default function RegisterPage() {
                   }
                 }}
                 disabled={isEnteringPlatform}
-                className="w-full py-3.5 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white rounded-xl font-bold transition-all duration-200 shadow-xl hover:shadow-2xl hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn-primary w-full"
               >
                 {verifyAccessGranted
                   ? isEnteringPlatform

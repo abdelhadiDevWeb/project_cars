@@ -491,15 +491,15 @@ export default function AddCarPage() {
   };
 
   return (
-    <div className="p-3 sm:p-4 md:p-6 max-w-full overflow-x-hidden bg-gradient-to-br from-gray-50 via-teal-50/30 to-gray-100">
-      <div className="mb-6">
-        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 font-[var(--font-poppins)] mb-2">{t('Ajouter une voiture')}</h1>
-        <p className="text-gray-600">{t('Remplissez les informations de votre véhicule')}</p>
+    <div className="max-w-full overflow-x-hidden">
+      <div className="mb-4">
+        <h1 className="text-xl font-semibold text-slate-900">{t('Ajouter une voiture')}</h1>
+        <p className="mt-0.5 text-sm text-slate-500">{t('Remplissez les informations de votre véhicule')}</p>
       </div>
 
       <div className="max-w-4xl mx-auto">
         {error && (
-          <div className="mb-6 bg-gradient-to-br from-red-50 to-pink-50 border-2 border-red-300 text-red-800 px-6 py-4 rounded-xl shadow-sm" role="alert">
+          <div className="mb-4 bg-red-50 border border-red-300 text-red-800 px-3 py-2.5 rounded-xl shadow-sm" role="alert">
             <div className="flex items-start gap-3">
               <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
                 <svg className="w-5 h-5 text-red-600" fill="currentColor" viewBox="0 0 20 20">
@@ -520,14 +520,14 @@ export default function AddCarPage() {
         )}
 
         {successMessage && (
-          <div className="mb-6 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg flex items-center justify-between" role="alert">
+          <div className="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm px-4 py-2 rounded-lg flex items-center justify-between" role="alert">
             <div className="flex items-center gap-2">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
               </svg>
               <span>{successMessage}</span>
             </div>
-            <button onClick={() => setSuccessMessage('')} className="text-green-700 hover:text-green-900">
+            <button onClick={() => setSuccessMessage('')} className="text-emerald-700 hover:text-emerald-900">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
               </svg>
@@ -535,14 +535,14 @@ export default function AddCarPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {/* Basic Information */}
-          <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
-            <h2 className="text-xl font-bold text-gray-900 mb-6 font-[var(--font-poppins)]">{t('Informations de base')}</h2>
+          <div className="card p-4">
+            <h2 className="text-base font-semibold text-slate-900 mb-3">{t('Informations de base')}</h2>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="brand" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="brand" className="label">
                   {t('Marque')} *
                 </label>
                 <select
@@ -551,7 +551,7 @@ export default function AddCarPage() {
                   required
                   value={showCustomBrand ? 'other' : formData.brand}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  className="input"
                 >
                   <option value="">{t('Sélectionner une marque')}</option>
                   <option value="Volkswagen">Volkswagen</option>
@@ -573,13 +573,13 @@ export default function AddCarPage() {
                     value={customBrand}
                     onChange={handleCustomBrandChange}
                     placeholder={t('Entrez le nom de la marque')}
-                    className="w-full mt-2 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                    className="input"
                   />
                 )}
               </div>
 
               <div>
-                <label htmlFor="model" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="model" className="label">
                   {t('Modèle')} *
                 </label>
                 <input
@@ -589,13 +589,13 @@ export default function AddCarPage() {
                   required
                   value={formData.model}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  className="input"
                   placeholder={t('Ex: Golf, Tucson, Clio')}
                 />
               </div>
 
               <div>
-                <label htmlFor="year" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="year" className="label">
                   {t('Année')} *
                 </label>
                 <input
@@ -607,12 +607,12 @@ export default function AddCarPage() {
                   max={new Date().getFullYear() + 1}
                   value={formData.year}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  className="input"
                 />
               </div>
 
               <div>
-                <label htmlFor="price" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="price" className="label">
                   {t('Prix (DA) *')}
                 </label>
                 <input
@@ -624,20 +624,20 @@ export default function AddCarPage() {
                   step="0.01"
                   value={formData.price}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 ${
+                  className={`input ${
                     formData.price && parseFloat(formData.price) < 200000
                       ? 'border-red-500 bg-red-50'
-                      : 'border-gray-300'
+                      : 'border-slate-300'
                   }`}
                   placeholder={t('Ex: 2200000')}
                 />
                 <div className="mt-1 flex items-center gap-1">
-                  <span className="text-xs text-gray-500">{t('Format:')}</span>
-                  <span className="text-xs font-semibold text-gray-700">
+                  <span className="text-xs text-slate-500">{t('Format:')}</span>
+                  <span className="text-xs font-semibold text-slate-700">
                     {formData.price || '0'},00 {t('DA')}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 text-xs text-slate-500">
                   {t('Prix minimum: 200,000.00 DA')}
                 </p>
                 {formData.price && parseFloat(formData.price) < 200000 && (
@@ -648,7 +648,7 @@ export default function AddCarPage() {
               </div>
 
               <div>
-                <label htmlFor="km" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="km" className="label">
                   {t('Kilométrage (km)')} *
                 </label>
                 <input
@@ -659,13 +659,13 @@ export default function AddCarPage() {
                   min="0"
                   value={formData.km}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  className="input"
                   placeholder={t('Ex: 80000')}
                 />
               </div>
 
               <div>
-                <label htmlFor="vin" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="vin" className="label">
                   {t("VIN (Numéro d'identification du véhicule)")}
                 </label>
                 <div className="relative">
@@ -676,30 +676,30 @@ export default function AddCarPage() {
                     value={formData.vin}
                     onChange={handleVinChange}
                     maxLength={17}
-                    className={`w-full px-4 py-3 pr-12 border-2 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 uppercase transition-colors ${
+                    className={`input pr-12 uppercase ${
                       vinValid === false 
-                        ? 'border-orange-500 bg-orange-50 focus:border-orange-500 focus:ring-orange-500' 
+                        ? 'border-amber-500 bg-amber-50 focus:border-amber-500 focus:ring-amber-500' 
                         : vinValid === true 
-                        ? 'border-green-500 bg-green-50 focus:border-green-500 focus:ring-green-500' 
-                        : 'border-gray-300'
+                        ? 'border-emerald-500 bg-emerald-50 focus:border-emerald-500 focus:ring-emerald-500' 
+                        : 'border-slate-300'
                     }`}
                     placeholder={t('Ex: 1HGBH41JXMN109186')}
                   />
                   {vinValidating && (
                     <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                      <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-teal-500"></div>
+                      <div className="spinner h-5 w-5"></div>
                     </div>
                   )}
                   {vinValid === true && !vinValidating && (
                     <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                      <svg className="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                      <svg className="w-5 h-5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                       </svg>
                     </div>
                   )}
                   {vinValid === false && !vinValidating && formData.vin.length === 17 && (
                     <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                      <svg className="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                      <svg className="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                       </svg>
                     </div>
@@ -707,15 +707,15 @@ export default function AddCarPage() {
                 </div>
                 {vinValidating && (
                   <div className="mt-2 flex items-center gap-2 text-sm text-teal-600">
-                    <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-teal-500"></div>
+                    <div className="spinner h-4 w-4"></div>
                     <span>{t('Vérification du VIN en cours...')}</span>
                   </div>
                 )}
                 {vinError && vinValid === false && !vinValidating && !bypassVin && (
-                  <div className="mt-2 p-4 bg-gradient-to-br from-red-50 to-pink-50 border-2 border-red-300 rounded-xl shadow-sm animate-fade-in">
+                  <div className="mt-2 p-4 bg-red-50 border border-red-300 rounded-xl shadow-sm animate-fade-in">
                     <div className="flex items-start gap-3">
                       <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
-                        <svg className="w-6 h-6 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+                        <svg className="w-5 h-5 text-red-600" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                         </svg>
                       </div>
@@ -728,7 +728,7 @@ export default function AddCarPage() {
                             setBypassVin(true);
                             setError('');
                           }}
-                          className="px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-lg text-sm font-semibold transition-all duration-200 shadow-md hover:shadow-lg flex items-center gap-2"
+                          className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-sm font-semibold transition-all duration-200 shadow-sm flex items-center gap-2"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -740,21 +740,21 @@ export default function AddCarPage() {
                   </div>
                 )}
                 {bypassVin && vinValid === false && (
-                  <div className="mt-2 p-4 bg-gradient-to-br from-orange-50 to-yellow-50 border-2 border-orange-300 rounded-xl shadow-sm">
+                  <div className="mt-2 p-4 bg-amber-50 border border-amber-300 rounded-xl shadow-sm">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0">
-                        <svg className="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                      <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <svg className="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                         </svg>
                       </div>
                       <div className="flex-1">
-                        <p className="text-sm font-bold text-orange-900">{t('Mode contournement activé')}</p>
-                        <p className="text-sm text-orange-800">{t('Le véhicule sera créé sans vérification du VIN')}</p>
+                        <p className="text-sm font-bold text-amber-900">{t('Mode contournement activé')}</p>
+                        <p className="text-sm text-amber-800">{t('Le véhicule sera créé sans vérification du VIN')}</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => setBypassVin(false)}
-                        className="text-orange-600 hover:text-orange-800 font-semibold text-sm"
+                        className="text-amber-600 hover:text-amber-800 font-semibold text-sm"
                       >
                         {t('Annuler')}
                       </button>
@@ -762,86 +762,86 @@ export default function AddCarPage() {
                   </div>
                 )}
                 {vinValid === true && !vinValidating && (
-                  <div className="mt-2 p-4 bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-300 rounded-xl shadow-sm">
+                  <div className="mt-2 p-4 bg-emerald-50 border border-emerald-300 rounded-xl shadow-sm">
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                        <svg className="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                      <div className="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <svg className="w-5 h-5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                         </svg>
                       </div>
                       <div className="flex-1">
-                        <p className="text-sm font-bold text-green-900 mb-2">{t('VIN valide et vérifié ✓')}</p>
+                        <p className="text-sm font-bold text-emerald-900 mb-2">{t('VIN valide et vérifié ✓')}</p>
                         {vinRemark && (
-                          <p className="text-sm text-green-800 font-semibold mb-3">{vinRemark}</p>
+                          <p className="text-sm text-emerald-800 font-semibold mb-3">{vinRemark}</p>
                         )}
                         {vinDetails && (
-                          <div className="mt-3 pt-3 border-t border-green-200">
-                            <p className="text-xs font-semibold text-green-900 mb-2 uppercase tracking-wide">{t('Détails du véhicule :')}</p>
+                          <div className="mt-3 pt-3 border-t border-emerald-200">
+                            <p className="text-xs font-semibold text-emerald-900 mb-2 uppercase tracking-wide">{t('Détails du véhicule :')}</p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                               {vinDetails.make && (
                                 <div className="flex items-center gap-2">
-                                  <span className="text-green-700 font-medium min-w-[80px]">{t('Marque:')}</span>
-                                  <span className="text-green-900">{vinDetails.make}</span>
+                                  <span className="text-emerald-700 font-medium min-w-[80px]">{t('Marque:')}</span>
+                                  <span className="text-emerald-900">{vinDetails.make}</span>
                                 </div>
                               )}
                               {vinDetails.model && (
                                 <div className="flex items-center gap-2">
-                                  <span className="text-green-700 font-medium min-w-[80px]">{t('Modèle:')}</span>
-                                  <span className="text-green-900">{vinDetails.model}</span>
+                                  <span className="text-emerald-700 font-medium min-w-[80px]">{t('Modèle:')}</span>
+                                  <span className="text-emerald-900">{vinDetails.model}</span>
                                 </div>
                               )}
                               {vinDetails.year && (
                                 <div className="flex items-center gap-2">
-                                  <span className="text-green-700 font-medium min-w-[80px]">{t('Année:')}</span>
-                                  <span className="text-green-900">{vinDetails.year}</span>
+                                  <span className="text-emerald-700 font-medium min-w-[80px]">{t('Année:')}</span>
+                                  <span className="text-emerald-900">{vinDetails.year}</span>
                                 </div>
                               )}
                               {vinDetails.bodyType && (
                                 <div className="flex items-center gap-2">
-                                  <span className="text-green-700 font-medium min-w-[80px]">{t('Type:')}</span>
-                                  <span className="text-green-900">{vinDetails.bodyType}</span>
+                                  <span className="text-emerald-700 font-medium min-w-[80px]">{t('Type:')}</span>
+                                  <span className="text-emerald-900">{vinDetails.bodyType}</span>
                                 </div>
                               )}
                               {vinDetails.engine && (
                                 <div className="flex items-center gap-2">
-                                  <span className="text-green-700 font-medium min-w-[80px]">{t('Moteur:')}</span>
-                                  <span className="text-green-900">{vinDetails.engine}</span>
+                                  <span className="text-emerald-700 font-medium min-w-[80px]">{t('Moteur:')}</span>
+                                  <span className="text-emerald-900">{vinDetails.engine}</span>
                                 </div>
                               )}
                               {vinDetails.transmission && (
                                 <div className="flex items-center gap-2">
-                                  <span className="text-green-700 font-medium min-w-[80px]">{t('Transmission:')}</span>
-                                  <span className="text-green-900">{vinDetails.transmission}</span>
+                                  <span className="text-emerald-700 font-medium min-w-[80px]">{t('Transmission:')}</span>
+                                  <span className="text-emerald-900">{vinDetails.transmission}</span>
                                 </div>
                               )}
                               {vinDetails.driveType && (
                                 <div className="flex items-center gap-2">
-                                  <span className="text-green-700 font-medium min-w-[80px]">{t('Traction:')}</span>
-                                  <span className="text-green-900">{vinDetails.driveType}</span>
+                                  <span className="text-emerald-700 font-medium min-w-[80px]">{t('Traction:')}</span>
+                                  <span className="text-emerald-900">{vinDetails.driveType}</span>
                                 </div>
                               )}
                               {vinDetails.fuelType && (
                                 <div className="flex items-center gap-2">
-                                  <span className="text-green-700 font-medium min-w-[80px]">{t('Carburant:')}</span>
-                                  <span className="text-green-900">{vinDetails.fuelType}</span>
+                                  <span className="text-emerald-700 font-medium min-w-[80px]">{t('Carburant:')}</span>
+                                  <span className="text-emerald-900">{vinDetails.fuelType}</span>
                                 </div>
                               )}
                               {vinDetails.doors && (
                                 <div className="flex items-center gap-2">
-                                  <span className="text-green-700 font-medium min-w-[80px]">{t('Portes:')}</span>
-                                  <span className="text-green-900">{vinDetails.doors}</span>
+                                  <span className="text-emerald-700 font-medium min-w-[80px]">{t('Portes:')}</span>
+                                  <span className="text-emerald-900">{vinDetails.doors}</span>
                                 </div>
                               )}
                               {vinDetails.seats && (
                                 <div className="flex items-center gap-2">
-                                  <span className="text-green-700 font-medium min-w-[80px]">{t('Places:')}</span>
-                                  <span className="text-green-900">{vinDetails.seats}</span>
+                                  <span className="text-emerald-700 font-medium min-w-[80px]">{t('Places:')}</span>
+                                  <span className="text-emerald-900">{vinDetails.seats}</span>
                                 </div>
                               )}
                               {vinDetails.color && (
                                 <div className="flex items-center gap-2">
-                                  <span className="text-green-700 font-medium min-w-[80px]">{t('Couleur:')}</span>
-                                  <span className="text-green-900">{vinDetails.color}</span>
+                                  <span className="text-emerald-700 font-medium min-w-[80px]">{t('Couleur:')}</span>
+                                  <span className="text-emerald-900">{vinDetails.color}</span>
                                 </div>
                               )}
                             </div>
@@ -852,24 +852,24 @@ export default function AddCarPage() {
                   </div>
                 )}
                 {formData.vin.length > 0 && formData.vin.length < 17 && (
-                  <p className="mt-1 text-sm text-gray-500">
+                  <p className="mt-1 text-sm text-slate-500">
                     {formData.vin.length}/17 caractères
                   </p>
                 )}
                 {formData.vin.length === 0 && (
-                  <p className="mt-1 text-xs text-gray-500">{t('17 caractères alphanumériques (sans I, O, Q)')}</p>
+                  <p className="mt-1 text-xs text-slate-500">{t('17 caractères alphanumériques (sans I, O, Q)')}</p>
                 )}
               </div>
             </div>
           </div>
 
           {/* Additional Information */}
-          <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
-            <h2 className="text-xl font-bold text-gray-900 mb-6 font-[var(--font-poppins)]">{t('Informations supplémentaires')}</h2>
+          <div className="card p-4">
+            <h2 className="text-base font-semibold text-slate-900 mb-3">{t('Informations supplémentaires')}</h2>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="color" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="color" className="label">
                   {t('Couleur')}
                 </label>
                 <select
@@ -878,7 +878,7 @@ export default function AddCarPage() {
                   value={formData.color ?? ''}
                   onChange={handleChange}
                   disabled={colorsLoading}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 disabled:bg-gray-100 disabled:cursor-wait"
+                  className="input disabled:bg-slate-100 disabled:cursor-wait"
                 >
                   <option value="">
                     {colorsLoading ? t('Chargement...') : t('Sélectionner une couleur')}
@@ -897,7 +897,7 @@ export default function AddCarPage() {
               </div>
 
               <div>
-                <label htmlFor="ports" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="ports" className="label">
                   {t('Nombre de portes')}
                 </label>
                 <input
@@ -908,13 +908,13 @@ export default function AddCarPage() {
                   max="6"
                   value={formData.ports ?? ''}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  className="input"
                   placeholder={t('Ex: 3, 4, 5')}
                 />
               </div>
 
               <div>
-                <label htmlFor="boite" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="boite" className="label">
                   {t('Boîte de vitesses')}
                 </label>
                 <select
@@ -922,7 +922,7 @@ export default function AddCarPage() {
                   name="boite"
                   value={formData.boite ?? ''}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  className="input"
                 >
                   <option value="">{t('Sélectionner')}</option>
                   <option value="manuelle">{t('Manuelle')}</option>
@@ -932,7 +932,7 @@ export default function AddCarPage() {
               </div>
 
               <div>
-                <label htmlFor="type_gaz" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="type_gaz" className="label">
                   {t('Type de carburant')}
                 </label>
                 <select
@@ -940,7 +940,7 @@ export default function AddCarPage() {
                   name="type_gaz"
                   value={formData.type_gaz ?? ''}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  className="input"
                 >
                   <option value="">{t('Sélectionner')}</option>
                   <option value="diesel">{t('Diesel')}</option>
@@ -951,7 +951,7 @@ export default function AddCarPage() {
               </div>
 
               <div>
-                <label htmlFor="type_enegine" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="type_enegine" className="label">
                   {t('Type de moteur')}
                 </label>
                 <input
@@ -960,13 +960,13 @@ export default function AddCarPage() {
                   name="type_enegine"
                   value={formData.type_enegine ?? ''}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  className="input"
                   placeholder={t('Ex: 1.6L, 2.0L Turbo')}
                 />
               </div>
 
               <div>
-                <label htmlFor="usedby" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="usedby" className="label">
                   {t('Utilisé par')}
                 </label>
                 <input
@@ -975,7 +975,7 @@ export default function AddCarPage() {
                   name="usedby"
                   value={formData.usedby ?? ''}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  className="input"
                   placeholder={t('Ex: Particulier, Professionnel')}
                 />
               </div>
@@ -988,16 +988,16 @@ export default function AddCarPage() {
                     name="accident"
                     checked={formData.accident}
                     onChange={(e) => setFormData({ ...formData, accident: e.target.checked })}
-                    className="w-5 h-5 text-teal-600 border-gray-300 rounded focus:ring-teal-500"
+                    className="w-5 h-5 text-teal-600 border-slate-300 rounded focus:ring-teal-500"
                   />
-                  <span className="text-sm font-medium text-gray-700">
+                  <span className="text-sm font-medium text-slate-700">
                     {t('Le véhicule a été impliqué dans un accident')}
                   </span>
                 </label>
               </div>
 
               <div className="md:col-span-2">
-                <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="description" className="label">
                   {t('Description')}
                 </label>
                 <textarea
@@ -1007,10 +1007,10 @@ export default function AddCarPage() {
                   onChange={handleChange}
                   rows={5}
                   maxLength={2000}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 resize-none"
+                  className="input resize-none"
                   placeholder={t('Décrivez votre véhicule (état, équipements, historique, etc.)')}
                 />
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 text-xs text-slate-500">
                   {t('{n}/2000 caractères', { n: (formData.description || '').length })}
                 </p>
               </div>
@@ -1018,11 +1018,11 @@ export default function AddCarPage() {
           </div>
 
           {/* Location */}
-          <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
-            <h2 className="text-xl font-bold text-gray-900 mb-2 font-[var(--font-poppins)]">
+          <div className="card p-4">
+            <h2 className="text-base font-semibold text-slate-900 mb-2">
               {t('Localisation du véhicule')} *
             </h2>
-            <p className="text-sm text-gray-600 mb-6">
+            <p className="text-sm text-slate-600 mb-4">
               {t('Recherchez sur la carte : la commune, la wilaya et la daïra seront remplies automatiquement. Vous pouvez les modifier.')}
             </p>
             <CarLocationPicker
@@ -1033,11 +1033,11 @@ export default function AddCarPage() {
           </div>
 
           {/* Images */}
-          <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
-            <h2 className="text-xl font-bold text-gray-900 mb-6 font-[var(--font-poppins)]">{t('Photos *')}</h2>
-            <p className="text-sm text-gray-600 mb-4">{t('Téléchargez au moins une image (maximum 10 images, 5MB par image)')}</p>
+          <div className="card p-4">
+            <h2 className="text-base font-semibold text-slate-900 mb-3">{t('Photos *')}</h2>
+            <p className="text-sm text-slate-600 mb-4">{t('Téléchargez au moins une image (maximum 10 images, 5MB par image)')}</p>
             <div className="mb-4">
-              <label className="block w-full px-6 py-12 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-teal-500 transition-colors text-center">
+              <label className="block w-full px-4 py-8 border border-dashed border-slate-300 rounded-lg cursor-pointer hover:border-teal-500 transition-colors text-center">
                 <input
                   type="file"
                   multiple
@@ -1046,20 +1046,20 @@ export default function AddCarPage() {
                   className="hidden"
                 />
                 <div className="space-y-2">
-                  <svg className="mx-auto w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="mx-auto w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                   </svg>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-slate-600">
                     {t('Cliquez pour télécharger ou glissez-déposez')}
                   </p>
-                  <p className="text-xs text-gray-500">{t("JPEG, PNG, WEBP, GIF jusqu'à 5MB par image")}</p>
+                  <p className="text-xs text-slate-500">{t("JPEG, PNG, WEBP, GIF jusqu'à 5MB par image")}</p>
                 </div>
               </label>
             </div>
             {images.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 {images.map((image, index) => (
-                  <div key={index} className="relative aspect-square rounded-lg overflow-hidden border border-gray-200 group">
+                  <div key={index} className="relative aspect-square rounded-lg overflow-hidden border border-slate-200 group">
                     <Image
                       src={URL.createObjectURL(image)}
                       alt={t('Aperçu {n}', { n: index + 1 })}
@@ -1088,7 +1088,7 @@ export default function AddCarPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full sm:flex-1 px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg font-semibold transition-colors shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full sm:flex-1 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 <>
@@ -1104,7 +1104,7 @@ export default function AddCarPage() {
             </button>
             <Link
               href="/dashboard-seller/my-cars"
-              className="w-full sm:w-auto text-center px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-colors"
+              className="w-full sm:w-auto text-center px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold transition-colors"
             >
               {t('Annuler')}
             </Link>

@@ -365,7 +365,7 @@ export default function SponsorSection() {
       {/* Create button */}
       <button
         onClick={openCreateModal}
-        className="mb-6 w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+        className="mb-4 w-full sm:w-auto px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-semibold transition-all shadow-sm hover:shadow-md flex items-center justify-center gap-2"
       >
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -374,31 +374,28 @@ export default function SponsorSection() {
       </button>
 
       {loadingSponsors ? (
-        <div className="text-center py-12">
-          <svg className="animate-spin h-12 w-12 text-purple-500 mx-auto" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-          </svg>
-          <p className="mt-4 text-gray-600">{t('Chargement...')}</p>
+        <div className="text-center py-8">
+          <div className="spinner h-8 w-8 mx-auto" />
+          <p className="mt-4 text-slate-600">{t('Chargement...')}</p>
         </div>
       ) : sponsors.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-2xl shadow-lg border border-gray-200">
-          <svg className="mx-auto w-16 h-16 text-purple-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="card text-center py-8">
+          <svg className="mx-auto w-10 h-10 text-teal-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
           </svg>
-          <p className="text-gray-600 mb-2 font-semibold">{t('Aucun sponsor')}</p>
-          <p className="text-sm text-gray-500">{t('Sponsorisez une voiture pour la mettre en avant')}</p>
+          <p className="text-slate-600 mb-2 font-semibold">{t('Aucun sponsor')}</p>
+          <p className="text-sm text-slate-500">{t('Sponsorisez une voiture pour la mettre en avant')}</p>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Pending payment */}
           {pendingSponsors.length > 0 && (
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
                 {t('En attente de paiement')} ({pendingSponsors.length})
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {pendingSponsors.map((s) => (
                   <SponsorCard
                     key={s._id || s.id}
@@ -415,11 +412,11 @@ export default function SponsorSection() {
           {/* Active sponsors */}
           {activeSponsors.length > 0 && (
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse" />
+              <h3 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                 {t('Sponsors actifs')} ({activeSponsors.length})
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {activeSponsors.map((s) => (
                   <SponsorCard key={s._id || s.id} sponsor={s} now={now} t={t} />
                 ))}
@@ -430,11 +427,11 @@ export default function SponsorSection() {
           {/* Inactive sponsors */}
           {inactiveSponsors.length > 0 && (
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-gray-400" />
+              <h3 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-slate-400" />
                 {t('Sponsors expirés / annulés')} ({inactiveSponsors.length})
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {inactiveSponsors.map((s) => (
                   <SponsorCard key={s._id || s.id} sponsor={s} now={now} t={t} />
                 ))}
@@ -446,17 +443,17 @@ export default function SponsorSection() {
 
       {/* ─── Create Sponsor Modal ─── */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto mx-3 sm:mx-4 flex flex-col border border-gray-200">
+        <div className="fixed inset-0 bg-slate-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
+          <div className="card max-w-2xl w-full max-h-[90vh] overflow-y-auto mx-3 sm:mx-4 flex flex-col">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 sm:p-6 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-t-3xl">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 bg-teal-600 rounded-t-xl">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
                   <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                   </svg>
                 </div>
-                <h2 className="text-xl font-bold text-white">{t('Créer un sponsor')}</h2>
+                <h2 className="text-base font-semibold text-white">{t('Créer un sponsor')}</h2>
               </div>
               <button onClick={() => setShowCreateModal(false)} className="text-white/80 hover:text-white p-2 rounded-lg hover:bg-white/20 transition-all">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -465,20 +462,20 @@ export default function SponsorSection() {
               </button>
             </div>
 
-            <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
+            <div className="p-4 overflow-y-auto flex-1 space-y-4">
               {createError && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{createError}</div>
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-xl text-sm">{createError}</div>
               )}
 
               {/* Step 1 — Pick a car */}
               <div>
-                <h3 className="font-semibold text-gray-900 mb-3">{t('Choisir une voiture')}</h3>
+                <h3 className="font-semibold text-slate-900 mb-3">{t('Choisir une voiture')}</h3>
                 {loadingCars ? (
-                  <div className="flex justify-center py-6"><svg className="animate-spin h-8 w-8 text-purple-500" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg></div>
+                  <div className="flex justify-center py-4"><svg className="animate-spin h-5 w-5 text-teal-500" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg></div>
                 ) : sponsorableCars.length === 0 ? (
-                  <div className="text-center py-6 bg-gray-50 rounded-xl border border-gray-200">
-                    <p className="text-gray-500 text-sm">{t('Aucune voiture éligible')}</p>
-                    <p className="text-xs text-gray-400 mt-1">{t('Vos voitures actives qui n\'ont pas de sponsor actif apparaîtront ici')}</p>
+                  <div className="text-center py-4 bg-slate-50 rounded-xl border border-slate-200">
+                    <p className="text-slate-500 text-sm">{t('Aucune voiture éligible')}</p>
+                    <p className="text-xs text-slate-400 mt-1">{t('Vos voitures actives qui n\'ont pas de sponsor actif apparaîtront ici')}</p>
                   </div>
                 ) : (
                   <div className="space-y-2 max-h-48 overflow-y-auto">
@@ -489,30 +486,30 @@ export default function SponsorSection() {
                         <button
                           key={car.id}
                           onClick={() => setSelectedCarId(car.id)}
-                          className={`w-full flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left ${
+                          className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all text-left ${
                             selected
-                              ? 'border-purple-500 bg-purple-50 shadow-md'
-                              : 'border-gray-200 bg-white hover:border-purple-300 hover:bg-purple-50/30'
+                              ? 'border-teal-500 bg-teal-50 shadow-md'
+                              : 'border-slate-200 bg-white hover:border-teal-300 hover:bg-teal-50/30'
                           }`}
                         >
-                          <div className="relative w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+                          <div className="relative w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100">
                             {img ? (
                               <Image src={img} alt={`${car.brand} ${car.model}`} fill className="object-cover" unoptimized />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center">
-                                <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                                <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                               </div>
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="font-semibold text-gray-900 text-sm truncate">{car.brand} {car.model} {car.year}</p>
+                            <p className="font-semibold text-slate-900 text-sm truncate">{car.brand} {car.model} {car.year}</p>
                             {car.had_previous_sponsor && car.previous_sponsor_end_date ? (
-                              <p className="text-xs text-purple-600">{t('Précédent sponsor terminé le')} {new Date(car.previous_sponsor_end_date).toLocaleDateString('fr-FR')}</p>
+                              <p className="text-xs text-teal-600">{t('Précédent sponsor terminé le')} {new Date(car.previous_sponsor_end_date).toLocaleDateString('fr-FR')}</p>
                             ) : (
-                              <p className="text-xs text-gray-400">{t('Jamais sponsorisé')}</p>
+                              <p className="text-xs text-slate-400">{t('Jamais sponsorisé')}</p>
                             )}
                           </div>
-                          <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${selected ? 'border-purple-500 bg-purple-500' : 'border-gray-300'}`}>
+                          <div className={`w-5 h-5 rounded-full border flex items-center justify-center flex-shrink-0 ${selected ? 'border-teal-500 bg-teal-500' : 'border-slate-300'}`}>
                             {selected && <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>}
                           </div>
                         </button>
@@ -524,12 +521,12 @@ export default function SponsorSection() {
 
               {/* Step 2 — Pick a plan */}
               <div>
-                <h3 className="font-semibold text-gray-900 mb-3">{t('Choisir un plan')}</h3>
+                <h3 className="font-semibold text-slate-900 mb-3">{t('Choisir un plan')}</h3>
                 {loadingPlans ? (
-                  <div className="flex justify-center py-6"><svg className="animate-spin h-8 w-8 text-purple-500" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg></div>
+                  <div className="flex justify-center py-4"><svg className="animate-spin h-5 w-5 text-teal-500" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg></div>
                 ) : sponsorPlans.length === 0 ? (
-                  <div className="text-center py-6 bg-gray-50 rounded-xl border border-gray-200">
-                    <p className="text-gray-500 text-sm">{t('Aucun plan disponible')}</p>
+                  <div className="text-center py-4 bg-slate-50 rounded-xl border border-slate-200">
+                    <p className="text-slate-500 text-sm">{t('Aucun plan disponible')}</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
@@ -539,15 +536,15 @@ export default function SponsorSection() {
                         <button
                           key={plan.id}
                           onClick={() => setSelectedPlanId(plan.id)}
-                          className={`p-4 rounded-xl border-2 transition-all text-center ${
+                          className={`p-4 rounded-xl border transition-all text-center ${
                             selected
-                              ? 'border-purple-500 bg-purple-50 shadow-md'
-                              : 'border-gray-200 bg-white hover:border-purple-300 hover:bg-purple-50/30'
+                              ? 'border-teal-500 bg-teal-50 shadow-md'
+                              : 'border-slate-200 bg-white hover:border-teal-300 hover:bg-teal-50/30'
                           }`}
                         >
-                          <p className="text-2xl font-bold text-purple-700">{plan.duration}</p>
-                          <p className="text-xs text-gray-500 mb-2">{t('jours')}</p>
-                          <p className="text-sm font-bold text-gray-900">{plan.price.toLocaleString()} DA</p>
+                          <p className="text-lg font-bold text-teal-700">{plan.duration}</p>
+                          <p className="text-xs text-slate-500 mb-2">{t('jours')}</p>
+                          <p className="text-sm font-bold text-slate-900">{plan.price.toLocaleString()} DA</p>
                         </button>
                       );
                     })}
@@ -557,17 +554,17 @@ export default function SponsorSection() {
             </div>
 
             {/* Footer */}
-            <div className="p-4 sm:p-6 border-t border-gray-200 flex flex-col sm:flex-row gap-3">
+            <div className="p-4 border-t border-slate-200 flex flex-col sm:flex-row gap-3">
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="w-full sm:w-auto px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all"
+                className="w-full sm:w-auto px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold transition-all"
               >
                 {t('Annuler')}
               </button>
               <button
                 onClick={submitCreate}
                 disabled={!selectedCarId || !selectedPlanId || creating}
-                className="w-full sm:flex-1 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="w-full sm:flex-1 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-semibold transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {creating ? (
                   <>
@@ -585,41 +582,38 @@ export default function SponsorSection() {
 
       {/* ─── Payment Modal ─── */}
       {showPaymentModal && (
-        <div className="fixed inset-0 bg-gray-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto mx-3 sm:mx-4 border border-gray-200">
+        <div className="fixed inset-0 bg-slate-500/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
+          <div className="card max-w-md w-full max-h-[90vh] overflow-y-auto mx-3 sm:mx-4">
             {verifyingPayment ? (
-              <div className="p-4 sm:p-8 text-center">
-                <svg className="animate-spin h-12 w-12 text-purple-500 mx-auto mb-4" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                </svg>
-                <h2 className="text-xl font-bold text-gray-900 mb-2">{t('Vérification du paiement...')}</h2>
-                <p className="text-sm text-gray-500">{t('Merci de patienter')}</p>
+              <div className="p-4 sm:p-5 text-center">
+                <div className="spinner h-8 w-8 mx-auto mb-3" />
+                <h2 className="text-base font-semibold text-slate-900 mb-2">{t('Vérification du paiement...')}</h2>
+                <p className="text-sm text-slate-500">{t('Merci de patienter')}</p>
               </div>
             ) : !paymentDone ? (
               <>
-                <div className="p-4 sm:p-8 text-center">
-                  <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                    <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="p-4 sm:p-5 text-center">
+                  <div className="w-10 h-10 bg-teal-600 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-sm">
+                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                     </svg>
                   </div>
-                  <h2 className="text-xl font-bold text-gray-900 mb-1">{t('Paiement du sponsor')}</h2>
-                  <p className="text-sm text-gray-500 mb-2">
+                  <h2 className="text-base font-semibold text-slate-900 mb-1">{t('Paiement du sponsor')}</h2>
+                  <p className="text-sm text-slate-500 mb-2">
                     {paymentCar ? `${paymentCar.brand} ${paymentCar.model}` : '—'}
                   </p>
-                  <p className="text-xs text-teal-600 font-medium mb-6">
+                  <p className="text-xs text-teal-600 font-medium mb-4">
                     {t('Paiement sécurisé via Chargily Pay (CIB / Edahabia)')}
                   </p>
 
-                  <div className="bg-gray-50 rounded-xl p-4 space-y-3 text-left mb-4">
+                  <div className="bg-slate-50 rounded-xl p-4 space-y-3 text-left mb-4">
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-500">{t('Durée')}</span>
-                      <span className="font-semibold text-gray-900">{paymentPlan?.duration} {t('jours')}</span>
+                      <span className="text-slate-500">{t('Durée')}</span>
+                      <span className="font-semibold text-slate-900">{paymentPlan?.duration} {t('jours')}</span>
                     </div>
-                    <div className="flex justify-between text-sm border-t border-gray-200 pt-3">
-                      <span className="text-gray-500">{t('Total à payer')}</span>
-                      <span className="font-bold text-purple-700 text-lg">{paymentPlan?.price.toLocaleString()} DA</span>
+                    <div className="flex justify-between text-sm border-t border-slate-200 pt-3">
+                      <span className="text-slate-500">{t('Total à payer')}</span>
+                      <span className="font-bold text-teal-700 text-lg">{paymentPlan?.price.toLocaleString()} DA</span>
                     </div>
                   </div>
 
@@ -632,7 +626,7 @@ export default function SponsorSection() {
                   <button
                     onClick={handlePayNow}
                     disabled={payingNow || !createdSponsorId}
-                    className="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition-all shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="w-full px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-semibold transition-all shadow-sm disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     {payingNow ? (
                       <>
@@ -647,24 +641,24 @@ export default function SponsorSection() {
                   <button
                     type="button"
                     onClick={() => setShowPaymentModal(false)}
-                    className="mt-3 w-full py-2 text-sm text-gray-500 hover:text-gray-700"
+                    className="mt-3 w-full py-2 text-sm text-slate-500 hover:text-slate-700"
                   >
                     {t('Payer plus tard')}
                   </button>
                 </div>
               </>
             ) : (
-              <div className="p-4 sm:p-8 text-center">
-                <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                  <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="p-4 sm:p-5 text-center">
+                <div className="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-sm">
+                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <h2 className="text-xl font-bold text-gray-900 mb-2">{t('Paiement réussi')}</h2>
-                <p className="text-sm text-gray-500 mb-6">{t('Votre sponsor est maintenant actif. Merci !')}</p>
+                <h2 className="text-base font-semibold text-slate-900 mb-2">{t('Paiement réussi')}</h2>
+                <p className="text-sm text-slate-500 mb-4">{t('Votre sponsor est maintenant actif. Merci !')}</p>
                 <button
                   onClick={() => setShowPaymentModal(false)}
-                  className="w-full px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white rounded-xl font-semibold transition-all shadow-lg"
+                  className="w-full px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold transition-all shadow-sm"
                 >
                   {t('Fermer')}
                 </button>
@@ -696,30 +690,30 @@ function SponsorCard({
   const expired = sponsor.status && sponsor.payment_status === 'paid' && new Date(sponsor.end_date).getTime() <= now;
 
   return (
-    <div className={`bg-white rounded-2xl shadow-lg border overflow-hidden transition-all hover:shadow-xl ${active ? 'border-purple-200' : 'border-gray-200'}`}>
+    <div className={`bg-white rounded-xl shadow-sm border overflow-hidden transition-all hover:shadow-md ${active ? 'border-teal-200' : 'border-slate-200'}`}>
       {/* Car image */}
-      <div className="relative h-40 bg-gray-100">
+      <div className="relative h-40 bg-slate-100">
         {info.image ? (
           <Image src={info.image} alt={`${info.brand} ${info.model}`} fill className="object-cover" unoptimized />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <svg className="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+            <svg className="w-10 h-10 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
           </div>
         )}
 
         {/* Status badge */}
         <div className="absolute top-3 left-3">
           {active ? (
-            <span className="px-3 py-1 bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold rounded-full shadow-md flex items-center gap-1">
+            <span className="px-3 py-1 bg-teal-600 text-white text-xs font-bold rounded-full shadow-md flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
               {t('Actif')}
             </span>
           ) : pending ? (
             <span className="px-3 py-1 bg-amber-500 text-white text-xs font-bold rounded-full">{t('En attente')}</span>
           ) : cancelled ? (
-            <span className="px-3 py-1 bg-gray-500 text-white text-xs font-bold rounded-full">{t('Annulé')}</span>
+            <span className="px-3 py-1 bg-slate-500 text-white text-xs font-bold rounded-full">{t('Annulé')}</span>
           ) : (
-            <span className="px-3 py-1 bg-gray-500 text-white text-xs font-bold rounded-full">{t('Expiré')}</span>
+            <span className="px-3 py-1 bg-slate-500 text-white text-xs font-bold rounded-full">{t('Expiré')}</span>
           )}
         </div>
 
@@ -732,30 +726,30 @@ function SponsorCard({
       </div>
 
       <div className="p-4 space-y-3">
-        <h4 className="font-bold text-gray-900">{info.brand} {info.model}</h4>
+        <h4 className="font-bold text-slate-900">{info.brand} {info.model}</h4>
 
         {/* Info rows */}
-        <div className="bg-gray-50 rounded-xl p-3 space-y-2 text-sm">
+        <div className="bg-slate-50 rounded-xl p-3 space-y-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-gray-500">{t('Début')}</span>
-            <span className="font-medium text-gray-900">
+            <span className="text-slate-500">{t('Début')}</span>
+            <span className="font-medium text-slate-900">
               {pending ? t('Après paiement') : new Date(sponsor.start_date).toLocaleDateString('fr-FR')}
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-500">{t('Fin')}</span>
-            <span className="font-medium text-gray-900">
+            <span className="text-slate-500">{t('Fin')}</span>
+            <span className="font-medium text-slate-900">
               {pending ? t('Après paiement') : new Date(sponsor.end_date).toLocaleDateString('fr-FR')}
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-500">{t('Durée')}</span>
-            <span className="font-medium text-gray-900">{sponsor.duration} {t('jours')}</span>
+            <span className="text-slate-500">{t('Durée')}</span>
+            <span className="font-medium text-slate-900">{sponsor.duration} {t('jours')}</span>
           </div>
           {sponsor.price > 0 && (
             <div className="flex justify-between">
-              <span className="text-gray-500">{t('Prix')}</span>
-              <span className="font-bold text-purple-700">{sponsor.price.toLocaleString()} DA</span>
+              <span className="text-slate-500">{t('Prix')}</span>
+              <span className="font-bold text-teal-700">{sponsor.price.toLocaleString()} DA</span>
             </div>
           )}
         </div>
@@ -770,24 +764,24 @@ function SponsorCard({
               <button
                 type="button"
                 onClick={onPay}
-                className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl text-sm font-semibold transition-all"
+                className="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-sm font-semibold transition-all"
               >
                 {t('Payer avec Chargily')}
               </button>
             )}
           </div>
         ) : active ? (
-          <div className="bg-purple-50 border border-purple-200 rounded-xl p-3 text-center">
-            <p className="text-xs text-purple-600 font-medium">{t('Temps restant')}</p>
-            <p className="text-lg font-bold text-purple-700">{formatCountdown(sponsor.end_date, now)}</p>
+          <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 text-center">
+            <p className="text-xs text-teal-600 font-medium">{t('Temps restant')}</p>
+            <p className="text-lg font-bold text-teal-700">{formatCountdown(sponsor.end_date, now)}</p>
           </div>
         ) : expired ? (
-          <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 text-center">
-            <p className="text-sm font-semibold text-gray-500">{t('Expiré')}</p>
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+            <p className="text-sm font-semibold text-slate-500">{t('Expiré')}</p>
           </div>
         ) : (
-          <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 text-center">
-            <p className="text-sm font-semibold text-gray-500">{t('Annulé')}</p>
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+            <p className="text-sm font-semibold text-slate-500">{t('Annulé')}</p>
           </div>
         )}
       </div>

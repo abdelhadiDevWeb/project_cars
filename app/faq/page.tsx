@@ -26,7 +26,7 @@ export default function FAQPage() {
       title: t("FAQ_OPT_CREATE_ACCOUNT_TITLE"),
       description: t("FAQ_OPT_CREATE_ACCOUNT_DESC"),
       icon: (
-        <svg className="w-12 h-12 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
         </svg>
       )
@@ -35,7 +35,7 @@ export default function FAQPage() {
       title: t("FAQ_OPT_CONTACT_SELLERS_TITLE"),
       description: t("FAQ_OPT_CONTACT_SELLERS_DESC"),
       icon: (
-        <svg className="w-12 h-12 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
         </svg>
       )
@@ -44,7 +44,7 @@ export default function FAQPage() {
       title: t("FAQ_OPT_SELL_VEHICLE_TITLE"),
       description: t("FAQ_OPT_SELL_VEHICLE_DESC"),
       icon: (
-        <svg className="w-12 h-12 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       )
@@ -53,7 +53,7 @@ export default function FAQPage() {
       title: t("FAQ_OPT_WORKSHOP_VERIF_TITLE"),
       description: t("FAQ_OPT_WORKSHOP_VERIF_DESC"),
       icon: (
-        <svg className="w-12 h-12 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
       )
@@ -62,7 +62,7 @@ export default function FAQPage() {
       title: t("FAQ_OPT_TOTAL_TRANSPARENCY_TITLE"),
       description: t("FAQ_OPT_TOTAL_TRANSPARENCY_DESC"),
       icon: (
-        <svg className="w-12 h-12 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
         </svg>
       )
@@ -143,14 +143,14 @@ export default function FAQPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-cyan-50 to-teal-50">
+    <div className="min-h-screen bg-slate-50">
       {/* Header */}
-      <header className="bg-white/98 backdrop-blur-lg border-b border-gray-200/60 shadow-md">
+      <header className="bg-white border-b border-slate-200">
         <div className="container mx-auto px-4 lg:px-8 py-12">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent font-[var(--font-poppins)] text-center mb-4">
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900 font-[var(--font-poppins)] text-center mb-3">
             {t("FAQ_TITLE")}
           </h1>
-          <p className="text-gray-600 text-center max-w-2xl mx-auto">
+          <p className="text-slate-500 text-center max-w-2xl mx-auto">
             {t("FAQ_SUBTITLE")}
           </p>
         </div>
@@ -159,33 +159,27 @@ export default function FAQPage() {
       {/* Content */}
       <div className="container mx-auto px-4 lg:px-8 py-12">
         {/* Options Section */}
-        <div className="bg-white rounded-3xl shadow-xl p-8 md:p-12 mb-12 border border-gray-200 overflow-hidden relative">
-          {/* Decorative Background */}
-          <div className="absolute inset-0 opacity-5">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500 rounded-full blur-3xl"></div>
-            <div className="absolute bottom-0 left-0 w-96 h-96 bg-cyan-500 rounded-full blur-3xl"></div>
-          </div>
-          
-          <div className="relative z-10 max-w-6xl mx-auto">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8 text-center font-[var(--font-poppins)] animate-fade-in">
+        <div className="card p-6 md:p-10 mb-12">
+          <div className="max-w-6xl mx-auto">
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-slate-900 mb-8 text-center font-[var(--font-poppins)] animate-fade-in">
               {t("FAQ_HOW_TO_USE_TITLE")}
             </h2>
-            <div ref={optionsRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div ref={optionsRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {options.map((option, index) => (
                 <div
                   key={index}
-                  className={`option-card bg-gradient-to-br from-white to-gray-50 rounded-2xl p-6 border-2 border-gray-200 hover:border-teal-400 shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 ${
+                  className={`option-card bg-white rounded-xl p-6 border border-slate-200 hover:border-slate-300 shadow-sm hover:shadow-md transition-all duration-500 ${
                     visibleOptions[index] ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
                   }`}
                   style={{ transitionDelay: `${index * 100}ms` }}
                 >
-                  <div className="mb-4 flex items-center justify-center animate-bounce" style={{ animationDelay: `${index * 200}ms`, animationDuration: '2s' }}>
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
                     {option.icon}
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-3 font-[var(--font-poppins)]">
+                  <h3 className="text-base font-semibold text-slate-900 mb-2 font-[var(--font-poppins)]">
                     {option.title}
                   </h3>
-                  <p className="text-gray-700 leading-relaxed">
+                  <p className="text-sm text-slate-600 leading-relaxed">
                     {option.description}
                   </p>
                 </div>
@@ -195,23 +189,23 @@ export default function FAQPage() {
         </div>
 
         {/* FAQ Accordion */}
-        <div className="max-w-4xl mx-auto space-y-4">
+        <div className="max-w-3xl mx-auto space-y-3">
           {faqs.map((faq, index) => (
             <div
               key={index}
-              className={`bg-white rounded-2xl shadow-lg border-2 border-gray-200 overflow-hidden transition-all duration-500 hover:shadow-2xl hover:border-teal-400 transform hover:scale-[1.02] animate-fade-in`}
+              className={`card overflow-hidden transition-colors duration-200 hover:border-slate-300 animate-fade-in`}
               style={{ animationDelay: `${index * 50}ms` }}
             >
               <button
                 onClick={() => toggleFAQ(index)}
-                className="w-full px-6 py-5 text-left flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 group"
+                className="w-full px-5 py-4 text-left flex items-center justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500 group"
               >
-                <span className="text-lg font-semibold text-gray-900 pr-8 group-hover:text-teal-600 transition-colors">
+                <span className="text-base font-medium text-slate-900 pr-8 group-hover:text-teal-700 transition-colors">
                   {faq.question}
                 </span>
                 <svg
-                  className={`w-6 h-6 text-teal-600 flex-shrink-0 transition-all duration-500 ${
-                    openIndex === index ? 'rotate-180 scale-110' : 'scale-100'
+                  className={`w-5 h-5 text-slate-400 flex-shrink-0 transition-transform duration-300 ${
+                    openIndex === index ? 'rotate-180' : ''
                   }`}
                   fill="none"
                   stroke="currentColor"
@@ -221,11 +215,11 @@ export default function FAQPage() {
                 </svg>
               </button>
               <div
-                className={`overflow-hidden transition-all duration-500 ease-in-out ${
+                className={`overflow-hidden transition-all duration-300 ease-in-out ${
                   openIndex === index ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
                 }`}
               >
-                <div className="px-6 pb-5 text-gray-700 leading-relaxed">
+                <div className="px-5 pb-5 text-sm text-slate-600 leading-relaxed">
                   {faq.answer}
                 </div>
               </div>
@@ -234,30 +228,24 @@ export default function FAQPage() {
         </div>
 
         {/* CTA Section */}
-        <div className="mt-12 bg-gradient-to-r from-teal-500 via-cyan-500 to-teal-500 rounded-3xl shadow-2xl p-8 md:p-12 text-center text-white overflow-hidden relative animate-fade-in">
-          {/* Animated Background */}
-          <div className="absolute inset-0 opacity-20">
-            <div className="absolute top-0 left-0 w-72 h-72 bg-white rounded-full blur-3xl animate-pulse"></div>
-            <div className="absolute bottom-0 right-0 w-72 h-72 bg-white rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-          </div>
-          
-          <div className="relative z-10">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 font-[var(--font-poppins)]">
+        <div className="mt-12 max-w-4xl mx-auto bg-teal-600 rounded-2xl shadow-sm p-8 md:p-12 text-center text-white animate-fade-in">
+          <div>
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mb-3 font-[var(--font-poppins)]">
               {t("FAQ_CTA_TITLE")}
             </h2>
-            <p className="text-teal-50 mb-8 max-w-2xl mx-auto text-lg">
+            <p className="text-teal-50 mb-8 max-w-2xl mx-auto">
               {t("FAQ_CTA_DESC")}
             </p>
-            <div className="flex flex-wrap justify-center gap-4">
+            <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/register"
-                className="px-8 py-4 bg-white text-teal-600 rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-2xl hover:scale-110 transform"
+                className="btn btn-lg bg-white text-teal-700 shadow-sm hover:bg-teal-50"
               >
                 {t("FAQ_CTA_CREATE_ACCOUNT")}
               </Link>
               <Link
                 href="/"
-                className="px-8 py-4 bg-teal-600/20 backdrop-blur-sm text-white border-2 border-white rounded-xl font-semibold transition-all duration-300 hover:bg-teal-600/30 hover:scale-110 transform"
+                className="btn btn-lg border border-white/60 text-white hover:bg-white/10"
               >
                 {t("FAQ_CTA_VIEW_CARS")}
               </Link>
